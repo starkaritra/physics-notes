@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physics — Teach-Styled Study Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#e9e6dc;--muted:#9aa6b8;--line:#333a46;--soft:#1f232d;--bg:#14161b;--accent:#6ea8fe;--accent2:#c8a2ff;
+    --hand:'Atkinson Hyperlegible',system-ui,-apple-system,sans-serif;--head:'Caveat','Atkinson Hyperlegible',cursive}
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px);background-size:100% 32px;
+    line-height:1.65;font-size:18px;font-family:var(--hand)}
+  .wrap{max-width:920px;margin:0 auto;padding:44px 24px 100px}
+  .hero{border:1px solid var(--line);border-radius:18px;padding:34px 34px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:28px;box-shadow:0 12px 34px rgba(0,0,0,.4)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:52px;line-height:1;margin:8px 0 10px;font-weight:700}
+  .sub{color:#cfcabf;font-size:21px;margin:0}
+  h2{font-family:var(--head);font-size:34px;margin:40px 0 6px;font-weight:700;border-top:1px solid var(--line);padding-top:22px}
+  h2 .c{color:var(--accent2);font-size:15px;font-family:var(--hand);letter-spacing:.08em;text-transform:uppercase;display:block;border:none}
+  p{margin:10px 0}
+  .path{display:grid;gap:12px;margin-top:8px}
+  a.card{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:14px;
+    padding:15px 20px;background:var(--soft);transition:.15s}
+  a.card:hover{border-color:var(--accent);box-shadow:0 8px 26px rgba(0,0,0,.4);transform:translateY(-1px)}
+  .card .n{display:inline-block;min-width:32px;height:32px;line-height:32px;text-align:center;border-radius:9px;
+    background:var(--accent);color:#0c0f16;font-family:var(--head);font-weight:700;font-size:19px;margin-right:12px}
+  .card h3{display:inline;font-family:var(--head);font-size:24px;font-weight:700}
+  .card .tag{float:right;color:var(--muted);font-size:13px;margin-top:6px}
+  .card p{color:var(--muted);font-size:15px;margin:8px 0 0}
+  .note{background:var(--soft);border-left:4px solid var(--accent);border-radius:0 12px 12px 0;padding:15px 20px;font-size:16.5px}
+  .foot{margin-top:50px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:15px;color:#e7d8b8}
+  ul{padding-left:22px} li{margin:6px 0} strong{color:#fff}
+  @media print{body{background:#fff;color:#111;background-image:none} .hero{background:none;box-shadow:none} a.card{background:#f5f5f5}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="series">C:\Code\Data-Acc\Physics · Research Portfolio</div>
+    <h1>Physics — Study Notes</h1>
+    <p class="sub">43 teach-styled notes across black-hole information, quantum gravity, cosmology, computational astrophysics, particle physics, and the foundations of computation — each built ground-up: WHY before HOW, worked example, trace, and check-yourself.</p>
+  </div>
+
+  <div class="note">
+    <strong>How to use these:</strong> read <em>in order within an area</em> — each note builds context.
+    At every "✓ Check yourself" box, answer <em>before</em> expanding. Close each note with its
+    "Recap — rebuild it yourself" questions. Every note is <strong>print-to-PDF ready</strong>
+    (Ctrl/Cmd-P → Save as PDF). Honesty tags appear throughout:
+    <code>[settled]</code> <code>[believed]</code> <code>[contested]</code> <code>[speculative]</code>
+    for physics, <code>[verified]</code>/<code>[unverified]</code> for research-planning docs.
+  </div>
+
+  <h2><span class="c">Black Hole · Information Paradox</span>Does gravity destroy information?</h2>
+  <div class="path">
+    <a class="card" href="bh-op1.html"><span class="n">1</span><h3>The Factorization Puzzle</h3><span class="tag">OP1</span><p>Two black holes that never touch keep getting linked by a wormhole — which looks like an average over many universes, not one theory.</p></a>
+    <a class="card" href="bh-op2.html"><span class="n">2</span><h3>Retrieval &amp; the Interior</h3><span class="tag">OP2</span><p>We proved information survives, but can't write the decoder that reads it back — "recoverable but practically uncrackable."</p></a>
+    <a class="card" href="bh-op3.html"><span class="n">3</span><h3>Holography as Quantum Error Correction</h3><span class="tag">OP3</span><p>Spacetime as an error-correcting code: how a boundary encodes the bulk, and "geometry from entanglement."</p></a>
+    <a class="card" href="bh-op4.html"><span class="n">4</span><h3>Firewalls &amp; the AMPS Paradox</h3><span class="tag">OP4</span><p>Monogamy of entanglement vs. a smooth horizon — the trilemma that forced a wall of fire (or a rethink).</p></a>
+    <a class="card" href="bh-op5.html"><span class="n">5</span><h3>ER = EPR</h3><span class="tag">OP5</span><p>Entanglement <em>is</em> a wormhole: the conjecture that dissolves the firewall by geometrizing correlation.</p></a>
+  </div>
+
+  <h2><span class="c">Black Hole · Cosmological Horizons</span>Holography for an expanding universe</h2>
+  <div class="path">
+    <a class="card" href="bh-op6.html"><span class="n">6</span><h3>The Entropy of de Sitter Space</h3><span class="tag">OP6</span><p>Our accelerating universe has a horizon with entropy too — but whose microstates, and where's the boundary?</p></a>
+    <a class="card" href="bh-op7.html"><span class="n">7</span><h3>Cosmological Islands</h3><span class="tag">OP7</span><p>Do the island/QES rules that fixed black holes carry over to cosmological horizons? A young, contested area.</p></a>
+    <a class="card" href="bh-op8.html"><span class="n">8</span><h3>Static-Patch Holography</h3><span class="tag">OP8</span><p>The stretched horizon, monolayer/bilayer proposals, and TT̄/dS — holography without a nice boundary.</p></a>
+  </div>
+
+  <h2><span class="c">Black Hole · Microstates &amp; Symmetries</span>Counting the states, hiding the hair</h2>
+  <div class="path">
+    <a class="card" href="bh-op9.html"><span class="n">9</span><h3>Strominger–Vafa Microstate Counting</h3><span class="tag">OP9</span><p>The 1996 landmark: D-branes reproduce the exact Bekenstein–Hawking entropy S=A/4 for BPS black holes.</p></a>
+    <a class="card" href="bh-op10.html"><span class="n">10</span><h3>Fuzzballs</h3><span class="tag">OP10</span><p>What if there's no horizon at all — just horizonless, singularity-free microstate geometries?</p></a>
+    <a class="card" href="bh-op11.html"><span class="n">11</span><h3>Soft Hair</h3><span class="tag">OP11</span><p>BMS symmetry and the infrared triangle: can soft photons/gravitons store the missing information?</p></a>
+  </div>
+
+  <h2><span class="c">Black Hole · Induction</span>ML conjectures, humans prove</h2>
+  <div class="path">
+    <a class="card" href="bh-strategy.html"><span class="n">12</span><h3>The Barbell Strategy</h3><span class="tag">strategy</span><p>One toy-model engine, two papers: ML-forward discovery + theory-forward derivation. How to buy both doors.</p></a>
+    <a class="card" href="bh-ind-hc.html"><span class="n">13</span><h3>Lane · Holographic Complexity</h3><span class="tag">SCOPING</span><p>Symbolic regression on circuit-complexity growth — the locked first trunk, and its narrow white-space.</p></a>
+    <a class="card" href="bh-ind-pc.html"><span class="n">14</span><h3>Lane · Page-Curve Corrections</h3><span class="tag">SCOPING</span><p>Finite-size / 1-N corrections to entanglement entropy in random states &amp; SYK — the higher-ceiling trunk.</p></a>
+    <a class="card" href="bh-ind-syk.html"><span class="n">15</span><h3>Lane · SYK Chaos &amp; Scrambling</h3><span class="tag">SCOPING</span><p>Fine structure of the chaos bound λ≤2πT from OTOC data — where's the provable correction?</p></a>
+    <a class="card" href="bh-ind-sff.html"><span class="n">16</span><h3>Lane · Spectral Form Factor</h3><span class="tag">SCOPING</span><p>The slope-dip-ramp-plateau of random matrices — conjecturing finite-N timing laws.</p></a>
+    <a class="card" href="bh-ind-rtn.html"><span class="n">17</span><h3>Lane · Random Tensor Networks</h3><span class="tag">SCOPING</span><p>Corrections to Ryu–Takayanagi / min-cut entanglement from laptop-trivial network data.</p></a>
+  </div>
+
+  <h2><span class="c">holoflow</span>Is a generative model's depth a physical scale?</h2>
+  <div class="path">
+    <a class="card" href="hf-readme.html"><span class="n">18</span><h3>Is Depth a Physical Scale?</h3><span class="tag">README</span><p>The dangerous idea (depth ↔ RG/holographic scale) and the three firewalls that keep it science, not numerology.</p></a>
+    <a class="card" href="hf-cfes.html"><span class="n">19</span><h3>Landscape · CFES</h3><span class="tag">landscape</span><p>Cosmological field-evolution targets for a $0/single-GPU solo project.</p></a>
+    <a class="card" href="hf-edcs.html"><span class="n">20</span><h3>Kill-Sweep · EDCS</h3><span class="tag">landscape</span><p>The deliberate attempt to <em>kill</em> the emergent-dimension idea — and the one foothold that survived.</p></a>
+    <a class="card" href="hf-mera.html"><span class="n">21</span><h3>Landscape · MERA &amp; Emergent Geometry</h3><span class="tag">landscape</span><p>Does the tensor-network depth↔radial-scale link ground the premise — or just reinforce the AdS≠dS firewall?</p></a>
+    <a class="card" href="hf-t1.html"><span class="n">22</span><h3>Pre-registration T1 · Rediscover the Equations</h3><span class="tag">prereg</span><p>The falsifiable test: does symbolic regression recover the <em>known</em> growth equation before any residual is trusted?</p></a>
+    <a class="card" href="hf-t2.html"><span class="n">23</span><h3>Pre-registration T2 · Is Depth a Scale?</h3><span class="tag">prereg</span><p>Pre-committing the mapping, the null-to-beat, and the PASS/KILL rule for "denoising step ↔ physical scale."</p></a>
+    <a class="card" href="hf-pinn.html"><span class="n">24</span><h3>Scoping · PINN Equation-Recovery</h3><span class="tag">SCOPING</span><p>Physics-informed constraints + symbolic regression as a validation instrument, not a discovery engine.</p></a>
+  </div>
+
+  <h2><span class="c">Quantum Gravity</span>Reconciling quantum mechanics with relativity</h2>
+  <div class="path">
+    <a class="card" href="qgr-land.html"><span class="n">25</span><h3>Landscape · Reconciling QM &amp; Relativity</h3><span class="tag">landscape</span><p>Why gravity and quantum mechanics clash, the map of approaches, and where a solo contributor can actually help.</p></a>
+    <a class="card" href="qgr-dc.html"><span class="n">26</span><h3>Lane · Amplitudes &amp; the Double Copy</h3><span class="tag">SCOPING</span><p>"Gravity = gauge²": color-kinematics duality and a solo-tractable classical-double-copy sub-problem.</p></a>
+    <a class="card" href="qgr-tt.html"><span class="n">27</span><h3>Lane · Tabletop Quantum Gravity</h3><span class="tag">SCOPING</span><p>The BMV proposal: if two masses entangle via gravity alone, gravity must be non-classical.</p></a>
+    <a class="card" href="qgr-sf.html"><span class="n">28</span><h3>Lane · Spin-Foam Numerics</h3><span class="tag">SCOPING</span><p>Loop quantum gravity's EPRL amplitudes and their semiclassical limit — a computational contribution.</p></a>
+    <a class="card" href="qgr-iq.html"><span class="n">29</span><h3>Lane · It from Qubit</h3><span class="tag">SCOPING</span><p>Spacetime from entanglement: Ryu–Takayanagi, the QES/island program, and a scoped sub-problem.</p></a>
+  </div>
+
+  <h2><span class="c">Computational Astrophysics</span>ML &amp; large data as a wedge into the field</h2>
+  <div class="path">
+    <a class="card" href="ca-land.html"><span class="n">30</span><h3>Landscape · Computational Astrophysics</h3><span class="tag">landscape</span><p>Where an ML/eval specialist fits: foundation models, real-time AI, and the fastest door-openers.</p></a>
+    <a class="card" href="ca-gw.html"><span class="n">31</span><h3>Project · ML Gravitational Waves</h3><span class="tag">SCOPING</span><p>MLGWSC + neural posterior estimation on open LIGO data — a citable benchmark entry.</p></a>
+    <a class="card" href="ca-fm.html"><span class="n">32</span><h3>Project · Foundation-Model Evaluation</h3><span class="tag">SCOPING</span><p>The wedge: an eval suite for astronomy foundation models — leakage, calibration, OOD, scaling.</p></a>
+    <a class="card" href="ca-ariel.html"><span class="n">33</span><h3>Project · Exoplanet Ariel Challenge</h3><span class="tag">SCOPING</span><p>Decoding exoplanet-atmosphere spectra — an uncertainty-first Kaggle entry that signals credibility to ESA.</p></a>
+  </div>
+
+  <h2><span class="c">Particle Physics</span>The Standard Model's open problems</h2>
+  <div class="path">
+    <a class="card" href="pp-land.html"><span class="n">34</span><h3>Landscape · Open Problems</h3><span class="tag">landscape</span><p>The Standard Model as triumph and as puzzle: the map of what's unsolved and where the experiments are.</p></a>
+    <a class="card" href="pp-hier.html"><span class="n">35</span><h3>The Hierarchy Problem</h3><span class="tag">OP</span><p>Why is the Higgs so light? Naturalness, SUSY, and the crisis after the LHC found nothing new.</p></a>
+    <a class="card" href="pp-cp.html"><span class="n">36</span><h3>Strong-CP &amp; the Axion</h3><span class="tag">OP</span><p>Why doesn't the strong force break CP? The Peccei–Quinn fix, the axion, and dark-matter searches.</p></a>
+    <a class="card" href="pp-nu.html"><span class="n">37</span><h3>Neutrino Mass</h3><span class="tag">OP</span><p>Why are neutrinos so light? Dirac vs. Majorana, the seesaw, and neutrinoless double-beta decay.</p></a>
+    <a class="card" href="pp-g2.html"><span class="n">38</span><h3>The Muon g−2 Anomaly</h3><span class="tag">OP</span><p>The anomaly that largely faded: the 2025 lattice consensus that moved it to ~0.9σ — a theory-vs-theory dispute.</p></a>
+    <a class="card" href="pp-flav.html"><span class="n">39</span><h3>Flavor &amp; the CKM Puzzle</h3><span class="tag">OP</span><p>The fermion mass hierarchy, mixing, and the B-anomalies that cooled (R_K gone, R(D*) at ~2–3σ).</p></a>
+    <a class="card" href="pp-ind.html"><span class="n">40</span><h3>ML for Collider Anomaly Detection</h3><span class="tag">SCOPING</span><p>Model-independent new-physics searches: the Dark Machines / LHC Olympics on-ramp.</p></a>
+  </div>
+
+  <h2><span class="c">Gödel · QM · Consciousness</span>A parked foundational side-quest</h2>
+  <div class="path">
+    <a class="card" href="gd-park.html"><span class="n">41</span><h3>Parked Idea · Gödel × QM → Consciousness</h3><span class="tag">parked</span><p>The Lucas–Penrose lineage and the sharpest possibly-novel inversion — captured skeptically for later.</p></a>
+    <a class="card" href="gd-calc.html"><span class="n">42</span><h3>The Calculus of Reasoning</h3><span class="tag">parked</span><p>Leibniz's dream → Hilbert's program → Gödel/Turing: where a mechanical logic of reasoning provably breaks.</p></a>
+    <a class="card" href="gd-nc.html"><span class="n">43</span><h3>The Non-Computability Map</h3><span class="tag">parked</span><p>What "non-algorithmic" really means: BQP is still Turing-computable; only genuine non-computability would help.</p></a>
+  </div>
+
+  <h2>What each note contains</h2>
+  <ul>
+    <li><strong>Sections &amp; subsections</strong> with a clickable table of contents.</li>
+    <li><strong>Visuals</strong> — Mermaid diagrams and rendered equations (MathJax).</li>
+    <li><strong>Learning scaffolding</strong> — WHY-before-HOW, a running analogy, a prerequisites refresher,
+        a worked numeric example, an end-to-end trace, "check yourself" prompts, and a recap you reconstruct.</li>
+    <li><strong>Glossary</strong> and <strong>References</strong> (sources named + best follow-ups), with honesty tags preserved.</li>
+  </ul>
+
+  <div class="foot">
+    C:\Code\Data-Acc\Physics — teach-styled study notes · 43 notes · rendering requires internet (MathJax &amp; Mermaid load from CDN) ·
+    print any note to export a clean PDF.
+  </div>
+</div>
+</body>
+</html>

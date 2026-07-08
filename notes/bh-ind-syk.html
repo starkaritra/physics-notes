@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lane · SYK Chaos & Scrambling</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc"><p class="kicker">On this page</p><a href="#hook">Why this matters</a><a href="#prereq">Prerequisites (30-sec)</a><a href="#s1">1 · Chaos and OTOCs</a><a href="#s2">2 · Proven ceiling</a><a href="#s3">3 · Narrow white-space</a><a href="#s4">4 · Laptop tractability</a><a href="#worked">5 · Worked example</a><a href="#trace">6 · End-to-end trace</a><a href="#recap">Recap (as questions)</a><a href="#glossary">Glossary</a><a href="#refs">References</a><p class="prog">Black Hole · Induction · Note 15 of 43</p></nav><article>
+<div class="hero"><div class="series">Black Hole · Induction · Lane</div><h1>Lane · SYK Chaos &amp; Scrambling</h1><p class="lead">SYK nearly saturates the quantum chaos bound; the research opening is not the bound, but the finite-N and finite-q deviation from it.</p><div class="meta"><span class="pill">🔥 OTOCs</span><span class="pill">🧬 SYK model</span><span class="pill">📄 Source: syk-chaos-scrambling\SCOPING.md</span></div></div>
+<section id="hook"><div class="box why"><span class="lbl">Why this matters</span><ul><li>Black holes are the fastest scramblers we know how to model.</li><li>The SYK model gives a laptop-friendly arena where chaos, thermodynamics, and near-AdS2 gravity meet.</li><li>The MSS chaos bound $\lambda_L\le 2\pi k_BT/\hbar$ is already proven; SR rediscovering it is not a paper. <span class="tt">[known]</span></li><li>The proposed target is the <strong>fine structure</strong>: how $\lambda_L$ approaches the bound at finite $N$ and finite $q$. <span class="tt">[believed open]</span></li></ul></div><div class="box analogy"><span class="lbl">Running analogy — ink in a blender</span><p>The bound says the blender has a maximum speed. The open problem is the tiny lag: how blade shape, jar size, and viscosity keep the ink from reaching that max instantly.</p></div></section>
+<div class="box prereq" id="prereq"><span class="lbl">Prerequisites — 30-second refresher</span><ul><li><strong>OTOC</strong> — out-of-time-order correlator; measures how quickly initially commuting operators fail to commute.</li><li><strong>Lyapunov exponent</strong> — exponential growth rate $\lambda_L$ extracted from the OTOC.</li><li><strong>SYK</strong> — $N$ Majorana fermions with random $q$-body couplings; a solvable chaotic toy model.</li><li><strong>Scrambling time</strong> — roughly $t_*\sim(\beta/2\pi)\log N$ when perturbations become system-wide.</li><li><strong>Large-q expansion</strong> — analytic handle on SYK; needed because leading large-q behavior is solved.</li></ul></div>
+<h2 id="s1"><span class="num">1.</span>Chaos and OTOCs from the ground up</h2><ul><li>In a chaotic quantum system, a small operator grows into a complicated many-body operator.</li><li>The diagnostic is an OTOC such as $F(t)=\langle W(t)V(0)W(t)V(0)\rangle$.</li><li>Early deviation often looks exponential: the commutator grows like $e^{\lambda_L t}$ until it saturates.</li><li>Black-hole-like systems maximize this growth rate.</li></ul><div class="box eqn"><span class="lbl">Key equation — bound and deviation</span><p>$$ \lambda_L \le \frac{2\pi k_B T}{\hbar},\qquad \Delta(T,q,N)=\frac{2\pi k_BT}{\hbar}-\lambda_L. $$</p><ul><li>$\lambda_L$ — quantum Lyapunov exponent from OTOC growth.</li><li>$T$ — temperature; $k_B$ and $\hbar$ keep units honest.</li><li>$\Delta$ — the gap below maximal chaos; this, not the bound, is the target.</li><li>$q,N$ — SYK interaction size and number of Majoranas.</li></ul></div><details class="check"><summary>✓ Check yourself — what is the research object: $\lambda_L\le2\pi T$ or $\Delta$?</summary><p>$\Delta$, the finite-coupling / finite-q / finite-N deviation. The bound itself is proven.</p></details>
+<h2 id="s2"><span class="num">2.</span>Proven ceiling and solved large-q core</h2><ul><li>Maldacena–Shenker–Stanford <span class="tt">1503.01409</span>: chaos bound via OTOC analyticity. <span class="tt">[known]</span></li><li>Maldacena–Stanford <span class="tt">1604.07818</span>: large-q SYK closed forms and crossover toward maximal chaos. <span class="tt">[known]</span></li><li>Kitaev–Suh <span class="tt">1711.08467</span>: Schwarzian soft mode explains near-extremal maximal chaos.</li><li>Rozenbaum–Ganeshan–Galitski <span class="tt">1609.01707</span>: OTOC growth rate as chaos diagnostic, not SR conjecture-generation.</li></ul><figure><div class="mermaid">flowchart LR
+A["OTOC data"] --> B["extract λ_L"]
+B --> C["known ceiling<br/>2πT"]
+B --> D["gap Δ=2πT-λ_L"]
+D --> E["finite-q / finite-N law"]
+E --> F["derive one correction"]
+</div></figure><figcaption>The useful path subtracts the known ceiling and studies the residual structure.</figcaption>
+<h2 id="s3"><span class="num">3.</span>Narrow white-space</h2><ul><li><strong>Method × domain</strong>: no concrete SR paper for chaos-bound deviation from OTOC/Lyapunov data. <span class="tt">[believed; High on arXiv, Med globally — no second index cross-check]</span></li><li><strong>Core #1</strong>: finite-coupling / finite-q correction to $\Delta(T)$. <span class="tt">[believed open]</span></li><li><strong>Core #2</strong>: finite-N onset amplitude / start-time offset in early OTOC growth. <span class="tt">[believed open]</span></li><li><strong>Core #3</strong>: random-circuit butterfly-front timing law. <span class="tt">[guess]</span></li></ul><div class="box pitfall"><span class="lbl">Wrong mental model — "SYK chaos is open from scratch"</span><p>No. The bound and large-q SYK crossover are solved. The lane survives only if it extracts a subleading correction that is not already written down.</p></div><details class="check"><summary>✓ Check yourself — why is large-q both useful and dangerous?</summary><p>Useful because it gives analytic machinery; dangerous because many leading formulas are already closed form, so SR must target next-order structure.</p></details>
+<h2 id="s4"><span class="num">4.</span>Laptop tractability</h2><ul><li><strong>SYK ED</strong>: exact diagonalization to $N\approx26$–$30$ Majoranas is feasible.</li><li><strong>Large-q route</strong>: one-dimensional Schwinger–Dyson equation solved quickly; sweep $(\beta J,q,N)$.</li><li><strong>Random circuits</strong>: Clifford/stabilizer OTOCs are polynomial-time; non-Clifford small-$n$ fills amplitude data.</li><li><strong>Debts</strong>: retry Semantic Scholar/INSPIRE; full-read <span class="tt">1604.07818</span> and <span class="tt">1711.08467</span>; check Lieb–Robinson/operator-growth literature for core #3.</li></ul><div class="box check"><span class="lbl">Honest verdict</span><p>Higher ceiling than holographic complexity, but verification is heavier. It is publishable only as a correction-to-the-correction story, not as rediscovery of maximal chaos.</p></div>
+<h2 id="worked"><span class="num">5.</span>Worked example — extracting a Lyapunov exponent</h2><div class="box eqn"><span class="lbl">Step-by-step with real numbers</span><p>Suppose early OTOC deviation is $D(t)=\epsilon e^{\lambda t}$ with $\epsilon=10^{-3}$.</p><p>At $t=0$: $$D(0)=10^{-3}.$$</p><p>At $t=2$, imagine data gives $D(2)=10^{-2}$.</p><p>Then $$\frac{D(2)}{D(0)}=10=e^{2\lambda} \Rightarrow \lambda=\frac{\ln 10}{2}\approx1.151.$$</p><p>If the bound at this temperature is $2\pi T=1.5$, then</p><p>$$\Delta=1.5-1.151=0.349.$$</p></div><details class="check"><summary>✓ Check yourself — if $D(2)/D(0)=e^4$, what is $\lambda$?</summary><p>$e^{2\lambda}=e^4$, so $\lambda=2$.</p></details>
+<h2 id="trace"><span class="num">6.</span>End-to-end trace — chaos-bound correction pipeline</h2><table><tr><th>Step</th><th>What happens</th><th>State/value</th></tr><tr><td>0 · model</td><td>Choose SYK $(N,q,\beta J)$</td><td class="tt">specified ensemble</td></tr><tr><td>1 · compute</td><td>Generate OTOC curves</td><td class="tt">$F(t)$</td></tr><tr><td>2 · extract</td><td>Fit early exponential window</td><td class="tt">$\lambda_L$</td></tr><tr><td>3 · subtract</td><td>Compute $\Delta=2\pi T-\lambda_L$</td><td class="tt">deviation</td></tr><tr><td>4 · SR</td><td>Conjecture $1/q,1/N$ form</td><td class="tt">candidate correction</td></tr><tr><td>5 · proof</td><td>Derive leading term from large-q SD / Schwarzian tools</td><td class="tt">analytic core</td></tr></table><div class="box intuition"><span class="lbl">What the trace reveals</span><p>The right observable is a residual after subtracting known physics. That makes the project honest and harder.</p></div><details class="check"><summary>✓ Check yourself — what should be tagged if an ID is not fetched?</summary><p><span class="tt">[unverified]</span>. The source explicitly warns to treat unfetched IDs this way.</p></details>
+<h2 id="recap">Recap — rebuild it yourself</h2><div class="box check"><span class="lbl">Reconstruct the chain</span><ol><li>What does an OTOC diagnose? <a class="ref" href="#s1">(§1)</a></li><li>What exactly did MSS prove? <a class="ref" href="#s2">(§2)</a></li><li>Name the safest candidate analytic core. <a class="ref" href="#s3">(§3)</a></li><li>Why is the lane laptop-tractable? <a class="ref" href="#s4">(§4)</a></li><li>Teach it back using the blender analogy.</li></ol></div>
+<h2 id="glossary">Glossary</h2><table><tr><th>Term</th><th>Plain meaning</th></tr><tr><td>OTOC</td><td>Correlator with unusual time order that measures operator growth.</td></tr><tr><td>Lyapunov exponent</td><td>Rate of early exponential chaos growth.</td></tr><tr><td>Chaos bound</td><td>Maximum quantum chaos rate $2\pi k_BT/\hbar$.</td></tr><tr><td>SYK</td><td>Random all-to-all Majorana fermion model.</td></tr><tr><td>Schwarzian</td><td>Low-energy effective mode governing near-AdS2/SYK dynamics.</td></tr></table>
+<h2 id="refs">References &amp; further study</h2><h4>Sources named in the note</h4><ol class="refs"><li>MSS <a class="ref" href="https://arxiv.org/abs/1503.01409" target="_blank">1503.01409</a> <span class="tt">[verified]</span>.</li><li>Maldacena–Stanford <a class="ref" href="https://arxiv.org/abs/1604.07818" target="_blank">1604.07818</a> <span class="tt">[verified]</span>.</li><li>Kitaev–Suh <a class="ref" href="https://arxiv.org/abs/1711.08467" target="_blank">1711.08467</a> <span class="tt">[verified]</span>.</li><li>Rozenbaum–Ganeshan–Galitski <a class="ref" href="https://arxiv.org/abs/1609.01707" target="_blank">1609.01707</a> <span class="tt">[verified]</span>.</li><li>Method: AI Feynman <a class="ref" href="https://arxiv.org/abs/1905.11481" target="_blank">1905.11481</a>; PySR <a class="ref" href="https://arxiv.org/abs/2305.01582" target="_blank">2305.01582</a>; Cranmer et al. <a class="ref" href="https://arxiv.org/abs/2006.11287" target="_blank">2006.11287</a> <span class="tt">[verified]</span>.</li></ol><h4>Best next things to read</h4><ol class="refs"><li>Previous → <a class="ref" href="bh-ind-pc.html">Lane · Page-Curve Corrections</a>; Next → <a class="ref" href="bh-ind-sff.html">Lane · Spectral Form Factor</a>.</li></ol><div class="navbtns"><a href="bh-ind-pc.html">◀ Lane · Page-Curve Corrections</a><a class="r" href="bh-ind-sff.html">Lane · Spectral Form Factor ▶</a></div><div class="foot">Black Hole induction — study notes · Note 15 · Built for learning (WHY→HOW · worked example · trace · check-yourself).</div></article>
+</div>
+</body>
+</html>

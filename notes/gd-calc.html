@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Calculus of Reasoning</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc">
+  <p class="kicker">On this page</p>
+  <a href="#hook">Why this matters</a>
+  <a href="#prereq">Prerequisites (30-sec)</a>
+  <a href="#s1">1 · The dream</a>
+  <a href="#s2">2 · Hilbert makes it precise</a>
+  <a href="#s3">3 · Gödel's ceiling</a>
+  <a href="#s4">4 · Church and Turing</a>
+  <a href="#s5">5 · Weaker live versions</a>
+  <a href="#worked">6 · Worked example</a>
+  <a href="#trace">7 · End-to-end trace</a>
+  <a href="#recap">Recap (as questions)</a>
+  <a href="#glossary">Glossary</a>
+  <a href="#refs">References</a>
+  <p class="prog">Gödel · QM · Consciousness · Note 42 of 43</p>
+</nav>
+
+<article>
+
+<div class="hero">
+  <div class="series">Gödel · QM · Consciousness · Idea 2</div>
+  <h1>The Calculus of Reasoning</h1>
+  <p class="lead">The old dream was "let us calculate" for thought itself; Gödel and Turing do not make reasoning useless, but they kill the strongest version of a complete mechanical rulebook.</p>
+  <div class="meta">
+    <span class="pill">Status: PARKED</span>
+    <span class="pill">Hilbert → Gödel → Turing</span>
+    <span class="pill">📄 Source: calculus-of-reasoning.md</span>
+  </div>
+</div>
+
+<section id="hook">
+<div class="box why">
+  <span class="lbl">Why this matters</span>
+  <ul>
+    <li>The source idea asks for a <strong>formal calculus of reasoning</strong>: a mechanical system of rules that can carry out or check reasoning itself.</li>
+    <li>This is not a new dream; it is the central logic story from Leibniz through Hilbert to Gödel, Church, and Turing.</li>
+    <li>The key lesson is not "reasoning is impossible." It is sharper:
+      <ul>
+        <li>one fixed, complete, consistent, decidable calculus for all arithmetic-level reasoning is impossible;</li>
+        <li>bounded, partial, self-extending, and meta-reasoning systems remain live.</li>
+      </ul>
+    </li>
+  </ul>
+</div>
+<div class="box analogy">
+  <span class="lbl">Running analogy — the universal courtroom manual</span>
+  <p>Imagine a court manual that should settle every possible dispute by mechanical lookup: no judgment, no intuition, just rules. Gödel says that once the manual can talk about arithmetic, some valid cases cannot be settled from inside it. Turing says there is no general clerk-algorithm that always decides validity either.</p>
+</div>
+</section>
+
+<div class="box prereq" id="prereq">
+  <span class="lbl">Prerequisites — 30-second refresher</span>
+  <ul>
+    <li><strong>Axiom</strong> — starting statement accepted by the system; needed because proofs begin from fixed premises.</li>
+    <li><strong>Rule of inference</strong> — mechanical step from old statements to new ones; needed because the calculus must be checkable.</li>
+    <li><strong>Complete</strong> — proves every statement or its negation; needed because this is the strong dream Gödel blocks.</li>
+    <li><strong>Consistent</strong> — never proves both \(P\) and \(\neg P\); needed because inconsistency makes every statement provable.</li>
+    <li><strong>Decidable</strong> — an algorithm gives yes/no for every input; needed because Hilbert's Entscheidungsproblem asked for exactly this.</li>
+    <li><strong>Semi-decidable</strong> — positives can be found by search, negatives may run forever; needed to understand theorem proving.</li>
+  </ul>
+</div>
+
+<h2 id="s1"><span class="num">1.</span>The dream: reasoning as symbol-pushing</h2>
+<ul>
+  <li><strong>Leibniz's vision:</strong> a universal symbolic language plus a calculus of reasoning, so disputes end with "let us calculate." <span class="tt">[unverified — not opened in source session]</span></li>
+  <li><strong>Modern restatement:</strong> reduce inference to finite formal moves, like arithmetic reduces number manipulation to rules.</li>
+  <li><strong>Why this is attractive:</strong>
+    <ul>
+      <li>proof checking becomes mechanical;</li>
+      <li>machines can search for derivations;</li>
+      <li>mathematics gains guarantees instead of persuasion.</li>
+    </ul>
+  </li>
+  <li><strong>Why it is dangerous:</strong> if the calculus claims unlimited coverage and perfect soundness, Gödel and Turing bite.</li>
+</ul>
+<div class="box eqn">
+  <span class="lbl">Key object — a formal system</span>
+  <p>$$ F=(A,R,\text{Lang}) $$</p>
+  <ul>
+    <li>\(F\) — the formal system.</li>
+    <li>\(A\) — decidable set of axioms: an algorithm can tell whether a proposed line is an axiom.</li>
+    <li>\(R\) — mechanical inference rules: an algorithm can check whether each proof step is legal.</li>
+    <li>\(\text{Lang}\) — the symbolic language in which statements are written.</li>
+  </ul>
+  <p>A proof is then just a finite list of lines where every line is either in \(A\) or follows by \(R\).</p>
+</div>
+<details class="check"><summary>✓ Check yourself — why must axioms and rules be mechanically checkable?</summary>
+<p>Because the idea is a calculus, not a human oracle. If recognizing an axiom or a valid step requires open-ended insight, then proof checking is no longer the promised mechanical procedure.</p></details>
+
+<figure>
+<div class="mermaid">
+flowchart LR
+    A["Leibniz:<br/>let us calculate"] --> B["Hilbert:<br/>complete consistent foundations"]
+    B --> C["Gödel 1931:<br/>incompleteness"]
+    B --> D["Entscheidungsproblem"]
+    D --> E["Church & Turing 1936:<br/>no general decision procedure"]
+    C --> F["Live weaker forms:<br/>fragments, proof assistants,<br/>self-extending ladders"]
+    E --> F
+</div>
+</figure>
+<figcaption>The source's arc: the dream becomes precise under Hilbert, then splits into impossibility for the strong form and engineering for weaker forms.</figcaption>
+
+<h2 id="s2"><span class="num">2.</span>Hilbert makes the dream precise</h2>
+<ul>
+  <li><strong>Hilbert's program:</strong> place mathematics on a complete, consistent, mechanically checkable axiomatic foundation and prove consistency by finitary means. <span class="tt">[verified: SEP Computability; SEP Turing Machine]</span></li>
+  <li><strong>Entscheidungsproblem:</strong> find an algorithm deciding validity for every first-order logic formula. <span class="tt">[verified]</span></li>
+  <li><strong>Strong target:</strong>
+    <ul>
+      <li>complete — every truth derivable;</li>
+      <li>consistent — no contradictions;</li>
+      <li>decidable — a procedure settles each case;</li>
+      <li>general — not just a toy fragment.</li>
+    </ul>
+  </li>
+</ul>
+<div class="box pitfall">
+  <span class="lbl">Wrong mental model — "Hilbert just wanted better notation"</span>
+  <p>No. The load-bearing target was a foundation with guarantees: complete enough to cover mathematics, consistent enough not to explode, and mechanical enough to be checked without ingenuity. That is why Gödel's and Turing's results are foundational blows, not style critiques.</p>
+</div>
+
+<h2 id="s3"><span class="num">3.</span>Gödel's ceiling: true statements can outrun fixed proof systems</h2>
+<ul>
+  <li><strong>First theorem:</strong> for any consistent, effectively axiomatized system strong enough for arithmetic, some arithmetic statement is true but unprovable in that system. <span class="tt">[verified: SEP Gödel]</span></li>
+  <li><strong>Second theorem:</strong> the system cannot prove its own consistency. <span class="tt">[verified: SEP Gödel]</span></li>
+  <li><strong>Core trick:</strong> encode syntax as arithmetic so a system can talk about its own proofs.</li>
+  <li><strong>Schematic Gödel sentence:</strong> "This sentence is not provable in \(F\)." If \(F\) proved it, \(F\) would be inconsistent; if \(F\) is consistent, \(F\) does not prove it.</li>
+</ul>
+<div class="box eqn">
+  <span class="lbl">The incompleteness pattern</span>
+  <p>$$ \operatorname{Con}(F)\ \Rightarrow\ F\nvdash G_F $$</p>
+  <p>$$ \operatorname{Con}(F)\ \Rightarrow\ G_F\text{ is true in the intended arithmetic model} $$</p>
+  <ul>
+    <li>\(\operatorname{Con}(F)\) — the claim that \(F\) is consistent.</li>
+    <li>\(F\nvdash G_F\) — \(F\) does not prove its Gödel sentence.</li>
+    <li>\(G_F\) — a sentence constructed to say, in arithmetic coding, "I am not provable in \(F\)."</li>
+  </ul>
+</div>
+<details class="check"><summary>✓ Check yourself — why does the theorem require a system strong enough for arithmetic?</summary>
+<p>Because the self-reference is built by arithmetizing syntax: proofs, formulas, and provability are encoded as numbers. Weak systems that cannot represent enough arithmetic may avoid this exact trap, but then they also cannot serve as a full calculus of mathematical reasoning.</p></details>
+
+<h2 id="s4"><span class="num">4.</span>Church and Turing: no universal decision procedure</h2>
+<ul>
+  <li><strong>Church 1936:</strong> used the \(\lambda\)-calculus to show the decision problem has no solution. <span class="tt">[verified: SEP Church–Turing; SEP Computability]</span></li>
+  <li><strong>Turing 1936:</strong> introduced Turing machines and proved the same kind of undecidability through machine computation. <span class="tt">[verified]</span></li>
+  <li><strong>Church–Turing thesis:</strong> "effectively calculable" matches Turing-computable. It is a thesis connecting informal and formal notions, not a theorem. <span class="tt">[verified: SEP Church–Turing]</span></li>
+  <li><strong>Practical fallout:</strong> theorem provers can search for proofs, but no algorithm decides every first-order validity case with a guaranteed yes/no halt.</li>
+</ul>
+<div class="box pitfall">
+  <span class="lbl">Wrong mental model — "undecidable means unknowable forever"</span>
+  <p>Undecidable usually means no single general algorithm settles all cases. Individual cases may still be proved, refuted, solved by stronger axioms, or handled in restricted fragments. The impossibility is global and uniform.</p>
+</div>
+<details class="check"><summary>✓ Check yourself — what is the difference between decidable and semi-decidable proof search?</summary>
+<p>Decidable means the procedure halts with yes/no for every input. Semi-decidable means it halts when it finds a proof, but if no proof exists it may search forever.</p></details>
+
+<h2 id="s5"><span class="num">5.</span>Weaker live versions: the sharp seam</h2>
+<p>The source identifies the possibly-novel seam by refusing the dead strong form:</p>
+<ul>
+  <li><strong>Dead strong form:</strong> one fixed, complete, consistent, decidable calculus of all reasoning. <span class="tt">[ruled out for arithmetic-strength systems]</span></li>
+  <li><strong>Live form 1 — bounded fragments:</strong> SAT, SMT, type systems, and decidable logics trade coverage for guarantees. <span class="tt">[unverified background in source]</span></li>
+  <li><strong>Live form 2 — proof assistants:</strong> Lean, Coq, Isabelle check formal proofs but do not magically find all truths. <span class="tt">[unverified background in source]</span></li>
+  <li><strong>Live form 3 — open-ended ladders:</strong> a system can add reflection principles or new axioms, then repeat; the live question is whether climbing the ladder is itself algorithmic.</li>
+  <li><strong>Live form 4 — provability logic:</strong> reason formally about what is provable, capturing the shape of Gödelian limits inside a calculus.</li>
+</ul>
+<div class="box check">
+  <span class="lbl">Connection to the consciousness side-quest</span>
+  <p>The side-quest tries to jump the ladder by physical means: if a fixed calculus lacks some truths, could a non-algorithmic quantum component supply a step no formal rulebook contains? That is speculative, but it is the clean seam linking the documents.</p>
+</div>
+
+<h2 id="worked"><span class="num">6.</span>Worked example — a tiny self-reference sketch</h2>
+<p>This is not a full Gödel proof; it is the smallest honest schema showing the trap.</p>
+<div class="box eqn">
+  <span class="lbl">Toy provability predicate</span>
+  <p>Let \(P(n)\) mean "the sentence with code number \(n\) is provable in system \(F\)." Suppose a special sentence has code \(g=17\) and says:</p>
+  <p>$$G_{17}: \neg P(17).$$</p>
+  <p>Read it aloud:</p>
+  <p>$$G_{17}=\text{"Sentence number 17 is not provable in }F\text{."}$$</p>
+  <p>But sentence number 17 <em>is</em> \(G_{17}\), so:</p>
+  <p>$$G_{17}=\text{"}G_{17}\text{ is not provable in }F\text{."}$$</p>
+  <p>Now compute the two branches:</p>
+  <p>$$\text{If }F\vdash G_{17},\text{ then }F\vdash \neg P(17),\text{ while }P(17)\text{ is true by the proof.}$$</p>
+  <p>That makes \(F\) unsound/inconsistent. So if \(F\) is consistent:</p>
+  <p>$$F\nvdash G_{17}.$$</p>
+  <p>And then what \(G_{17}\) says is correct:</p>
+  <p>$$G_{17}\text{ is true but unprovable in }F.$$</p>
+</div>
+<details class="check"><summary>✓ Check yourself — change the code number from \(17\) to \(42\). What has to remain true?</summary>
+<p>The number itself is arbitrary. What matters is fixed-point self-reference: sentence \(G_{42}\) must be the sentence with code \(42\), and it must say \(\neg P(42)\). Then it still says of itself, "I am not provable in \(F\)."</p></details>
+
+<h2 id="trace"><span class="num">7.</span>End-to-end trace — designing a calculus without overclaiming</h2>
+<table>
+  <tr><th>Step</th><th>What happens</th><th>State/value</th></tr>
+  <tr><td>0 · dream</td><td>Ask for a mechanical calculus of reasoning</td><td class="tt">unbounded ambition</td></tr>
+  <tr><td>1 · formalize</td><td>Choose axioms, rules, and a language</td><td class="tt">formal system F</td></tr>
+  <tr><td>2 · demand</td><td>Want complete + consistent + decidable</td><td class="tt">Hilbert target</td></tr>
+  <tr><td>3 · Gödel</td><td>Arithmetic-strength \(F\) has a true unprovable sentence</td><td class="tt">incomplete</td></tr>
+  <tr><td>4 · Turing</td><td>No general decision procedure settles all validity</td><td class="tt">undecidable</td></tr>
+  <tr><td>5 · salvage</td><td>Restrict scope or climb a reflection ladder</td><td class="tt">weaker live project</td></tr>
+  <tr><td>6 · link</td><td>Ask whether ladder-climbing is algorithmic or needs something else</td><td class="tt">side-quest hinge</td></tr>
+</table>
+<div class="box intuition">
+  <span class="lbl">What the trace reveals</span>
+  <p>The viable project is not "defeat Gödel." It is <strong>design a reasoning system that knows which guarantees it gives up</strong>: coverage, decidability, soundness, or fixedness. Gödel turns the dream into a design trade-off.</p>
+</div>
+
+<h2 id="recap">Recap — rebuild it yourself</h2>
+<div class="box check">
+  <span class="lbl">Reconstruct the chain</span>
+  <ol>
+    <li>What was the calculus-of-reasoning dream in Leibniz/Hilbert terms? <a class="ref" href="#s1">(§1)</a></li>
+    <li>What did Hilbert's program and the Entscheidungsproblem ask for? <a class="ref" href="#s2">(§2)</a></li>
+    <li>How does the Gödel sentence create a true-but-unprovable limit? <a class="ref" href="#s3">(§3)</a></li>
+    <li>What did Church and Turing add beyond Gödel's incompleteness? <a class="ref" href="#s4">(§4)</a></li>
+    <li>Teach it back: use the courtroom-manual analogy to explain why weaker calculi remain useful.</li>
+  </ol>
+</div>
+
+<h2 id="glossary">Glossary</h2>
+<table>
+  <tr><th>Term</th><th>Plain meaning</th></tr>
+  <tr><td>Calculus ratiocinator</td><td>Leibniz's dream of a symbolic calculus for reasoning. <span class="tt">[unverified in source]</span></td></tr>
+  <tr><td>Hilbert's program</td><td>Program to formalize mathematics on complete, consistent, mechanically checkable foundations.</td></tr>
+  <tr><td>Entscheidungsproblem</td><td>The decision problem: find an algorithm deciding validity of formulas in first-order logic.</td></tr>
+  <tr><td>Formal system</td><td>Axioms plus mechanical rules in a symbolic language.</td></tr>
+  <tr><td>Complete</td><td>Every statement or its negation is provable.</td></tr>
+  <tr><td>Consistent</td><td>No contradiction is provable.</td></tr>
+  <tr><td>Provability logic</td><td>Modal logic that reasons about what is provable.</td></tr>
+  <tr><td>Reflection ladder</td><td>Sequence of stronger systems that add consistency/truth-like principles and continue upward.</td></tr>
+</table>
+
+<h2 id="refs">References &amp; further study</h2>
+<h4>Sources actually opened in the source session</h4>
+<ol class="refs">
+  <li><span class="tt">[verified]</span> SEP, <strong>Gödel's Incompleteness Theorems</strong> — <a class="ref" href="https://plato.stanford.edu/entries/goedel-incompleteness/" target="_blank">https://plato.stanford.edu/entries/goedel-incompleteness/</a></li>
+  <li><span class="tt">[verified]</span> SEP, <strong>The Church–Turing Thesis</strong> — <a class="ref" href="https://plato.stanford.edu/entries/church-turing/" target="_blank">https://plato.stanford.edu/entries/church-turing/</a></li>
+  <li><span class="tt">[verified]</span> SEP, <strong>Computability and Complexity / Turing's analysis</strong> — <a class="ref" href="https://plato.stanford.edu/entries/computability/" target="_blank">https://plato.stanford.edu/entries/computability/</a></li>
+  <li><span class="tt">[verified]</span> SEP, <strong>Turing Machines</strong> — <a class="ref" href="https://plato.stanford.edu/entries/turing-machine/" target="_blank">https://plato.stanford.edu/entries/turing-machine/</a></li>
+  <li><span class="tt">[unverified]</span> Leibniz calculus ratiocinator; ATP tools; neuro-symbolic / LLM reasoning — cited as background, not opened in the source session.</li>
+</ol>
+<h4>Best next things to read</h4>
+<ol class="refs">
+  <li>Previous → <a class="ref" href="gd-park.html">Parked Idea · Gödel × QM → Consciousness</a>; Next → <a class="ref" href="gd-nc.html">The Non-Computability Map</a>.</li>
+</ol>
+
+<div class="navbtns">
+  <a href="gd-park.html">◀ Parked Idea · Gödel × QM</a>
+  <a class="r" href="gd-nc.html">The Non-Computability Map ▶</a>
+</div>
+
+<div class="foot">
+  Gödel · QM · Consciousness — study notes · Note 42 · Built for learning (WHY→HOW · worked example · trace · check-yourself). Diagrams: Mermaid · Equations: MathJax.
+</div>
+
+</article>
+</div>
+</body>
+</html>

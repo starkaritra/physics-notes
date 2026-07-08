@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OP2 · Retrieval & the Interior</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<!-- TOC -->
+<nav class="toc">
+  <p class="kicker">On this page</p>
+  <a href="#hook">Why this matters</a>
+  <a href="#prereq">Prerequisites (30-sec)</a>
+  <a href="#s1">1 · Amount vs. mechanism</a>
+  <a href="#s2">2 · The ideas you need</a>
+  <a href="#s3">3 · Why retrieval is hard</a>
+  <a href="#s4">4 · Python's Lunch</a>
+  <a href="#worked">5 · Worked example</a>
+  <a href="#trace">6 · End-to-end trace</a>
+  <a href="#recap">Recap (as questions)</a>
+  <a href="#glossary">Glossary</a>
+  <a href="#refs">References</a>
+  <p class="prog">Black Hole · Note 2 of 43</p>
+</nav>
+
+<article>
+
+<div class="hero">
+  <div class="series">Black Hole · Information Paradox · OP2</div>
+  <h1>Retrieval &amp; the Interior</h1>
+  <p class="lead">We proved information survives a black hole. We still cannot write down the machine that reads it back out — nor cleanly describe the smooth interior it passed through. Knowing <em>how much</em> ≠ knowing <em>how</em>.</p>
+  <div class="meta">
+    <span class="pill">🕳 Quantum gravity</span>
+    <span class="pill">🔓 The missing decoder</span>
+    <span class="pill">📄 Source: OP2-retrieval-and-interior.md</span>
+  </div>
+</div>
+
+<section id="hook">
+<div class="box why">
+  <span class="lbl">Why this matters</span>
+  <ul>
+    <li>OP1 showed gravity reproduces the <strong>Page curve</strong> — the proof that information isn't destroyed.</li>
+    <li>But that's an <em>accountant's</em> statement: it says the books balance, not <em>by what mechanism</em> the money moved.</li>
+    <li>Two pieces are still missing: <strong>(1) the decoder</strong> — the explicit operation that un-scrambles your message out of the radiation; and <strong>(2) the interior state</strong> — a plain quantum description of the smooth inside an astronaut would fall through.</li>
+  </ul>
+  <p>OP2 is the part of the paradox that <em>survives</em> the Page-curve victory.</p>
+</div>
+<div class="box analogy">
+  <span class="lbl">Running analogy — the burned book in a locked safe</span>
+  <p>Burn a book: the pages aren't gone, they're scrambled into smoke, ash and light — reversible <em>in principle</em>. A black hole is the same, <strong>except the reconstruction is locked in a safe whose combination has ~$10^{S}$ settings.</strong> The message is recoverable; the key is astronomically hard to find. Hold that image — "recoverable but practically uncrackable" — throughout.</p>
+</div>
+</section>
+
+<div class="box prereq" id="prereq">
+  <span class="lbl">Prerequisites — 30-second refresher</span>
+  <ul>
+    <li><strong>Von Neumann entropy</strong> $S(\rho)=-\text{Tr}\,\rho\ln\rho$ — measures how entangled a subsystem is; zero if pure.</li>
+    <li><strong>Monogamy of entanglement</strong> — if A is <em>maximally</em> entangled with B, it has none left for C. This one rule drives the firewall.</li>
+    <li><strong>Unitarity</strong> — quantum evolution $U^\dagger U=\mathbb 1$ is perfectly reversible; information hides but never erases.</li>
+    <li><strong>Scrambling</strong> — a black hole spreads infallen bits across all its parts in time $t_{\text{scr}}\sim\frac{1}{2\pi T}\ln S$ (fast!).</li>
+    <li><strong>Circuit complexity</strong> — how many elementary gates a task needs; can be $\sim e^{S}$ even when the state is well-defined.</li>
+    <li><strong>Entanglement wedge</strong> — a boundary region secretly encodes a whole <em>wedge</em> of interior; the Page-time twist is that an interior <em>island</em> joins the <em>radiation's</em> wedge.</li>
+  </ul>
+</div>
+
+<h2 id="s1"><span class="num">1.</span>Amount vs. mechanism — the precise gap</h2>
+<p>The island / quantum-extremal-surface (QES) formula reproduces the Page <em>curve</em>. Read it carefully and you'll see what it does and doesn't deliver:</p>
+<div class="box eqn">
+  <span class="lbl">Key equation — the island formula</span>
+  <p>$$ S(\rho_R)=\min_{\mathcal I}\,\text{ext}_{\mathcal I}\left[\frac{\text{Area}(\partial\mathcal I)}{4G_N}+S_{\text{bulk}}(R\cup\mathcal I)\right] $$</p>
+  <ul>
+    <li>$\rho_R$ — the state of the Hawking radiation; $S(\rho_R)$ — its fine-grained entropy.</li>
+    <li>$\mathcal I$ — an <strong>island</strong>, a region <em>inside</em> the horizon that (after the Page time) counts as part of the radiation.</li>
+    <li>$\min\,\text{ext}$ — you <em>minimize/extremize over geometry</em>. That's the tell:</li>
+  </ul>
+  <p>This is a statement about <strong>areas and geometry</strong>, not an operator equation. It gives the number $S(\rho_R)$ — but <em>not</em> the decoding map $U_{\text{decode}}:\mathcal H_R\to\mathcal H_{\text{message}}$.</p>
+</div>
+<ul>
+  <li><strong>Known:</strong> the amount of recoverable information (the entropy) — <span class="tt">[settled]</span></li>
+  <li><strong>Unknown:</strong> the explicit decoder, and a manifestly-smooth description of the interior state — <span class="tt">[open]</span></li>
+</ul>
+
+<figure>
+<div class="mermaid">
+flowchart LR
+    A["message thrown in"] --> B["scrambled across BH<br/>after t_scr ~ ln S"]
+    B --> C["after Page time:<br/>info in radiation's wedge"]
+    C --> D["decoder EXISTS<br/>(Petz map)"]
+    D --> E["...but complexity ~ e^S<br/>(Python's Lunch)"]
+</div>
+</figure>
+<figcaption>The information's journey: in → scrambled → (post-Page) provably inside the radiation's entanglement wedge → a decoder is <em>guaranteed to exist</em> → but running it is exponentially hard. Existence ≠ feasibility.</figcaption>
+
+<h2 id="s2"><span class="num">2.</span>The ideas you need</h2>
+<ul>
+  <li><strong>Hawking pairs are entangled</strong> — each escaping quantum is born entangled with an infallen partner; tracing out the partner makes the outside look thermal (the entropy rise). <span class="tt">[settled]</span></li>
+  <li><strong>Page time</strong> — the turnover point where radiation carries more than half the entropy; after it, the interior island "belongs" to the radiation. <span class="tt">[settled]</span></li>
+  <li><strong>Black holes are mirrors</strong> (Hayden–Preskill) — drop a message into an <em>old</em> hole and, once scrambled, it re-emerges in the <em>new</em> radiation almost immediately — <em>if</em> you already hold all the early radiation. <span class="tt">[settled in the model]</span></li>
+  <li><strong>Reconstruction exists</strong> — the <strong>Petz recovery map</strong> is an explicit formula proving a decoder exists once the island is in the radiation's wedge. Existence, not a practical circuit. <span class="tt">[settled existence]</span></li>
+  <li><strong>Complexity is the catch</strong> (Harlow–Hayden) — distilling the partner from the early radiation is as hard as inverting a scrambler: plausibly $\sim e^{S}$ gates. <span class="tt">[believed]</span></li>
+</ul>
+
+<h2 id="s3"><span class="num">3.</span>Why retrieval is genuinely hard — the firewall pressure</h2>
+<p>The AMPS "firewall" argument is pure monogamy, and it's <em>why</em> the interior is so subtle:</p>
+<ul>
+  <li>To keep the Page curve on track, a late Hawking quantum $b$ must be nearly maximally entangled with the <strong>early radiation</strong> $R_{\text{early}}$.</li>
+  <li>But a <strong>smooth horizon</strong> ("no drama") requires that same $b$ be maximally entangled with its <strong>interior partner</strong> $\tilde b$.</li>
+  <li>Monogamy forbids $b$ from being maximally entangled with <em>two</em> partners. Something must give.</li>
+</ul>
+<div class="box pitfall">
+  <span class="lbl">Common misconception</span>
+  <p>"Since a decoder <em>exists</em>, the interior is understood and there's no problem." <strong>No.</strong> Existence (Petz) and feasibility (complexity) are different worlds. The decoder can be a well-defined unitary that would take longer than the universe's age to run. The physics question — <em>is the horizon smooth, and what state is actually there?</em> — is not answered by "a map exists."</p>
+</div>
+
+<h2 id="s4"><span class="num">4.</span>Python's Lunch — recoverable but uncrackable</h2>
+<ul>
+  <li>When the reconstruction wedge has a <strong>non-minimal</strong> QES (a "bulge" between two extremal surfaces), the decoding map's complexity jumps to <strong>exponential in $S$</strong>.</li>
+  <li>Picture a python that swallowed prey: the bulge in the middle is the region whose reconstruction is exponentially hard — hence "Python's Lunch."</li>
+  <li>Resolution on offer: the horizon <em>is</em> smooth <em>and</em> information does escape — but the operation that would <em>reveal</em> a contradiction is too complex to ever perform. The paradox is "hidden behind complexity."</li>
+</ul>
+<details class="check"><summary>✓ Check yourself — why doesn't "the Petz map exists" settle whether there's a firewall?</summary>
+<p>Because the firewall question is about the <em>physical state at the horizon</em> and whether an infalling observer hits high-energy quanta. The Petz map only guarantees that <em>some</em> unitary reconstructs the interior from the radiation; it says nothing about whether performing it is feasible, and a decoder that needs $e^{S}$ gates can never be run to test the horizon in practice. Amount/existence ≠ mechanism/feasibility.</p></details>
+
+<h2 id="worked"><span class="num">5.</span>Worked example — Hayden–Preskill counting</h2>
+<p>How much new radiation do you need to read back a $k$-qubit message dropped into an old black hole? Do the smallest honest count.</p>
+<div class="box eqn">
+  <span class="lbl">Step-by-step with real numbers</span>
+  <ul>
+    <li>You drop in a message of $k=3$ qubits (so $6$ bits of quantum info to recover).</li>
+    <li>You already hold the black hole's <em>earlier</em> radiation $R_{\text{early}}$ as a perfectly entangled reference.</li>
+    <li>Hayden–Preskill: once the message is scrambled, you can decode it after collecting only <strong>$k+c$</strong> new qubits, where $c$ is a small constant "safety margin."</li>
+  </ul>
+  <p>$$ \text{new qubits needed}\;\approx\;k+c\;=\;3+\text{(a few)}\;\approx\;5\text{–}6, $$</p>
+  <p>not the full $\sim S$ qubits of the whole cloud. The mirror returns your message <em>almost immediately</em> after scrambling — <strong>provided</strong> you (a) hold all of $R_{\text{early}}$ and (b) can apply the (possibly $e^{S}$-complex) decoding unitary. Strip either assumption and retrieval collapses.</p>
+</div>
+<details class="check"><summary>✓ Check yourself — redo the count for a $k=10$ qubit message, and name the two assumptions that make it work</summary>
+<p>Need $\approx 10+c\approx 12$–$13$ new qubits. Assumptions: <strong>(1)</strong> you possess the entire early radiation as reference, and <strong>(2)</strong> you can implement an arbitrary decoding unitary (which Harlow–Hayden argue is $\sim e^{S}$ hard). Both are why "in principle" recovery isn't "in practice" recovery.</p></details>
+
+<h2 id="trace"><span class="num">6.</span>End-to-end trace — follow one infallen qubit</h2>
+<table>
+  <tr><th>Step</th><th>What happens</th><th>Where the info lives</th></tr>
+  <tr><td>0 · drop</td><td>A qubit crosses the horizon of an old (post-Page) hole</td><td class="tt">localized inside</td></tr>
+  <tr><td>1 · scramble</td><td>After $t_{\text{scr}}\sim\frac{1}{2\pi T}\ln S$, spread over all DOF</td><td class="tt">delocalized in BH</td></tr>
+  <tr><td>2 · emit</td><td>New Hawking quanta come out, entangled with early radiation</td><td class="tt">BH + radiation</td></tr>
+  <tr><td>3 · island jump</td><td>Post-Page, interior island joins radiation's wedge</td><td class="tt">in radiation's wedge</td></tr>
+  <tr><td>4 · decode exists</td><td>Petz map: a reconstructing unitary provably exists</td><td class="tt">readable in principle</td></tr>
+  <tr><td>5 · complexity wall</td><td>Running it costs $\sim e^{S}$ gates (Python's Lunch)</td><td class="tt">uncrackable in practice</td></tr>
+</table>
+<div class="box intuition">
+  <span class="lbl">What the trace reveals</span>
+  <p>Every step is <em>settled physics</em> — until step 5, where "in principle" and "in practice" split apart. The open problem isn't whether information is there (it is, step 4); it's that our proof of unitarity currently stops at <strong>existence</strong> and never reaches a <strong>mechanism</strong> you could actually run.</p>
+</div>
+
+<h2 id="recap">Recap — rebuild it yourself</h2>
+<div class="box check">
+  <span class="lbl">Reconstruct the chain</span>
+  <ol>
+    <li>What does the island formula give you, and what does it pointedly <em>not</em> give? <a class="ref" href="#s1">(§1)</a></li>
+    <li>State the AMPS monogamy trilemma in one sentence. <a class="ref" href="#s3">(§3)</a></li>
+    <li>Distinguish "a decoder exists" (Petz) from "a decoder is feasible" (Harlow–Hayden). <a class="ref" href="#s4">(§4)</a></li>
+    <li>In Hayden–Preskill, why do you only need $\sim k$ new qubits, and on what two assumptions? <a class="ref" href="#worked">(worked)</a></li>
+    <li>Teach it back: explain "recoverable but uncrackable" using the burned-book-in-a-safe analogy.</li>
+  </ol>
+</div>
+
+<h2 id="glossary">Glossary</h2>
+<table>
+  <tr><th>Term</th><th>Plain meaning</th></tr>
+  <tr><td>Fine-grained entropy</td><td>The exact von Neumann entropy $S(\rho)$ — the "true" information content.</td></tr>
+  <tr><td>Island</td><td>An interior region that counts as part of the radiation after the Page time.</td></tr>
+  <tr><td>Entanglement-wedge reconstruction</td><td>Recovering bulk operators from a boundary region — a quantum error-correcting code.</td></tr>
+  <tr><td>Petz map</td><td>An explicit formula proving a recovery/decoding channel <em>exists</em>.</td></tr>
+  <tr><td>Scrambling time</td><td>$t_{\text{scr}}\sim\frac{1}{2\pi T}\ln S$ — how fast a black hole hides infallen info.</td></tr>
+  <tr><td>Firewall</td><td>A proposed high-energy horizon that breaks "no drama," to escape the monogamy clash.</td></tr>
+  <tr><td>Python's Lunch</td><td>A non-minimal-QES configuration whose decoding is exponentially complex.</td></tr>
+</table>
+
+<h2 id="refs">References &amp; further study</h2>
+<h4>Sources named in the note</h4>
+<ol class="refs">
+  <li>Page (1993). <strong>Average entropy of a subsystem.</strong> <a class="ref" href="https://arxiv.org/abs/gr-qc/9305007" target="_blank">gr-qc/9305007</a> — the Page curve.</li>
+  <li>Hayden &amp; Preskill (2007). <strong>Black holes as mirrors.</strong> <a class="ref" href="https://arxiv.org/abs/0708.4025" target="_blank">0708.4025</a>.</li>
+  <li>Almheiri–Marolf–Polchinski–Sully (2012). <strong>Firewalls (AMPS).</strong> <a class="ref" href="https://arxiv.org/abs/1207.3123" target="_blank">1207.3123</a>.</li>
+  <li>Harlow &amp; Hayden (2013). <strong>Quantum computation vs. firewalls.</strong> <a class="ref" href="https://arxiv.org/abs/1301.4504" target="_blank">1301.4504</a> — the complexity catch.</li>
+  <li>Cotler et al. (2017). <strong>Entanglement-wedge reconstruction &amp; Petz.</strong> <a class="ref" href="https://arxiv.org/abs/1704.05839" target="_blank">1704.05839</a>.</li>
+  <li>Almheiri et al. (2020). <strong>The entropy of Hawking radiation (review).</strong> <a class="ref" href="https://arxiv.org/abs/2006.06872" target="_blank">2006.06872</a>.</li>
+</ol>
+<h4>Best next things to read</h4>
+<ol class="refs">
+  <li>Previous → <a class="ref" href="bh-op1.html">OP1 · The Factorization Puzzle</a>; Next → <a class="ref" href="bh-op3.html">OP3 · Holography as Quantum Error Correction</a>.</li>
+</ol>
+
+<div class="navbtns">
+  <a href="bh-op1.html">◀ OP1 · Factorization Puzzle</a>
+  <a class="r" href="bh-op3.html">OP3 · Holography as QEC ▶</a>
+</div>
+
+<div class="foot">
+  Black Hole theory — study notes · Note 2 · Built for learning (WHY→HOW · worked example · trace · check-yourself).
+  Diagrams: Mermaid · Equations: MathJax · Print this page to export a PDF.
+</div>
+
+</article>
+</div>
+</body>
+</html>

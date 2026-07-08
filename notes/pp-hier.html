@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Hierarchy Problem</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc">
+  <p class="kicker">On this page</p>
+  <a href="#hook">Why this matters</a><a href="#prereq">Prerequisites (30-sec)</a>
+  <a href="#s1">1 · Light scalar problem</a><a href="#s2">2 · Naturalness crisis</a><a href="#s3">3 · Solution families</a><a href="#s4">4 · What would count</a>
+  <a href="#worked">Worked example</a><a href="#trace">End-to-end trace</a><a href="#recap">Recap (as questions)</a><a href="#glossary">Glossary</a><a href="#refs">References</a>
+  <p class="prog">Particle Physics · Note 35 of 43</p>
+</nav>
+<article>
+<div class="hero"><div class="series">Particle Physics · Open Problem</div><h1>The Hierarchy Problem</h1><p class="lead">The Higgs weighs $125$ GeV, yet quantum corrections from heavy scales seem to demand a mass near the cutoff unless something cancels them.</p><div class="meta"><span class="pill">⚖️ naturalness</span><span class="pill">🔬 Higgs</span><span class="pill">📉 LHC nulls</span><span class="pill">📄 Source: OP-hierarchy-problem.md</span></div></div>
+<section id="hook"><div class="box why"><span class="lbl">Why this matters</span><ul><li>The LHC found the Higgs and did <em>not</em> find the expected TeV-scale companions.</li><li>That absence is not a side note; it is the modern naturalness crisis. <span class="tt">[established]</span></li><li>Either new stabilizing physics is hidden/heavier, or our naturalness intuition is incomplete. <span class="tt">[contested]</span></li></ul></div><div class="box analogy"><span class="lbl">Running analogy — the sensitive scale</span><p>The Higgs mass is a scale reading. Every heavy particle leans on it. The puzzle is why enormous pushes from unknown high-energy physics leave the needle at a tiny weak-scale value.</p></div></section>
+<div class="box prereq" id="prereq"><span class="lbl">Prerequisites — 30-second refresher</span><ul><li><strong>Higgs field</strong> — has vev $v\approx246$ GeV and a $125$ GeV ripple; this is the sensitive scalar.</li><li><strong>Scalar mass</strong> — not protected like fermion/gauge masses; additive corrections are allowed.</li><li><strong>Cutoff $\Lambda$</strong> — scale where new physics enters; heavy thresholds act like physical cutoffs.</li><li><strong>Naturalness</strong> — small numbers should follow from symmetry; needed to judge tuning.</li><li><strong>LHC searches</strong> — direct tests for superpartners, resonances, and extra-dimensional modes.</li></ul></div>
+<h2 id="s1"><span class="num">1.</span>Light scalar problem</h2><ul><li><strong>Observed:</strong> Higgs at $125$ GeV, SM-like. <span class="tt">[settled]</span></li><li><strong>Technical issue:</strong> scalar mass-squared receives additive corrections from loops.</li><li><strong>Top loop:</strong> especially important because $y_t\sim1$.</li><li><strong>Physical point:</strong> even if a regulator hides $\Lambda^2$, real heavy thresholds reintroduce $M_{\rm heavy}^2$ sensitivity. <span class="tt">[believed]</span></li></ul><div class="box eqn"><span class="lbl">Key equation — quadratic sensitivity</span><p>$$\delta m_H^2={\Lambda^2\over16\pi^2}\left(6\lambda+{9\over4}g^2+{3\over4}g'^2-6y_t^2\right)+\cdots$$</p><ul><li>$\delta m_H^2$ is the Higgs mass-squared correction.</li><li>$\Lambda$ is the UV scale or physical heavy threshold.</li><li>$\lambda,g,g',y_t$ are Higgs, weak, hypercharge, and top-Yukawa couplings.</li></ul></div><figure><div class="mermaid">flowchart TB
+T["top quark loop"] --> H["Higgs mass²"]
+G["gauge loops"] --> H
+X["unknown heavy physics"] --> H
+H --> O["observed: (125 GeV)²"]
+</div><figcaption>The Higgs is the unprotected dial in the machine.</figcaption></figure><details class="check"><summary>✓ Check yourself — why not the electron?</summary><p>Setting a fermion mass to zero restores chiral symmetry; corrections are proportional to the mass rather than huge additive constants.</p></details>
+<h2 id="s2"><span class="num">2.</span>Naturalness crisis</h2><ul><li><strong>'t Hooft criterion:</strong> a small parameter is natural if setting it to zero increases symmetry. <span class="tt">[believed]</span></li><li><strong>Classic bet:</strong> SUSY, technicolor/compositeness, or extra dimensions near the TeV scale.</li><li><strong>LHC datum:</strong> the simplest natural spectra in motivated ranges were not found. <span class="tt">[established]</span></li><li><strong>Status:</strong> naturalness is strained, not logically falsified. <span class="tt">[contested]</span></li></ul><div class="box pitfall"><span class="lbl">Pitfall — "fine-tuned means inconsistent"</span><p>No. A tuned SM can be perfectly predictive. The problem is explanatory/probabilistic: why should independent large terms cancel so precisely?</p></div><details class="check"><summary>✓ Check yourself — did the LHC disprove SUSY?</summary><p>No. It excluded many simple low-tuning spectra; high-scale/split SUSY gives up the hierarchy solution but can still exist.</p></details>
+<h2 id="s3"><span class="num">3.</span>Solution families</h2><ul><li><strong>SUSY:</strong> partner loops cancel dangerous terms; with SUSY breaking, residual corrections scale as $M_{\rm SUSY}^2/16\pi^2$. <span class="tt">[believed]</span></li><li><strong>Composite Higgs:</strong> Higgs is a pseudo-Nambu–Goldstone boson of new strong dynamics. <span class="tt">[believed as a class]</span></li><li><strong>Extra dimensions:</strong> geometry reduces or warps the hierarchy; simplest versions are pushed to multi-TeV. <span class="tt">[established]</span></li><li><strong>Relaxion / landscape:</strong> dynamics or selection sets the weak scale. <span class="tt">[speculative/contested]</span></li></ul><figure><div class="mermaid">flowchart LR
+P["Hierarchy"] --> S["SUSY"]
+P --> C["composite Higgs"]
+P --> E["extra dimensions"]
+P --> R["relaxion / landscape"]
+</div><figcaption>Each route either cancels, replaces, geometrizes, or selects the Higgs mass.</figcaption></figure><details class="check"><summary>✓ Check yourself — which route reuses axion-like dynamics?</summary><p>The relaxion: a rolling axion-like field scans the Higgs mass and stops near small values.</p></details>
+<h2 id="s4"><span class="num">4.</span>What would count</h2><ul><li><strong>Discovery:</strong> superpartners, top partners, composite resonances, extra-dimensional modes, or hidden-sector signals.</li><li><strong>Precision clue:</strong> Higgs coupling deviations or SMEFT fits pointing to virtual natural new physics.</li><li><strong>Reframing:</strong> a predictive alternative to naturalness, not just a slogan about anthropics. <span class="tt">[contested]</span></li><li><strong>Solo tractable:</strong> map public LHC exclusions to tuning bounds; do precision-Higgs EFT fits. <span class="tt">[believed tractable]</span></li></ul><details class="check"><summary>✓ Check yourself — why connected to neutrinos?</summary><p>A high-scale seesaw right-handed neutrino is a heavy threshold that also corrects $m_H^2$.</p></details>
+<h2 id="worked">Worked numeric micro-example</h2><p>Estimate the Planck-scale tuning.</p><div class="box eqn"><span class="lbl">By hand</span><p>$$m_H\approx125\,\text{GeV},\qquad \Lambda\approx10^{19}\,\text{GeV}.$$</p><p>$${m_H^2\over\Lambda^2}\approx\left({1.25\times10^2\over10^{19}}\right)^2=(1.25)^2\times10^{-34}\approx1.6\times10^{-34}.$$</p><p>The exact coefficient is not sacred; the $10^{-34}$ scale is the lesson.</p></div><details class="check"><summary>✓ Check yourself — use $\Lambda=10$ TeV</summary><p>$$ (125/10^4)^2\approx1.6\times10^{-4}. $$ That is why TeV new physics looked natural.</p></details>
+<h2 id="trace">End-to-end trace — from Higgs mass to crisis</h2><table><tr><th>Step</th><th>What happens</th><th>State/value</th></tr><tr><td>0 · observe</td><td>Measure a SM-like Higgs</td><td class="tt">$m_H\approx125$ GeV</td></tr><tr><td>1 · calculate</td><td>Loop corrections add heavy-scale sensitivity</td><td class="tt">$\delta m_H^2\propto\Lambda^2$</td></tr><tr><td>2 · compare</td><td>Planck vs weak scale</td><td class="tt">$\sim10^{-34}$ ratio</td></tr><tr><td>3 · predict</td><td>Naturalness suggests TeV stabilizers</td><td class="tt">SUSY/composite/etc.</td></tr><tr><td>4 · test</td><td>LHC finds Higgs but not companions</td><td class="tt">naturalness crisis</td></tr></table><div class="box intuition"><span class="lbl">What the trace reveals</span><p>The hierarchy problem is not one failed model; it is a clash between a general sensitivity argument and the absence of the expected stabilizing physics.</p></div>
+<h2 id="recap">Recap — rebuild it yourself</h2><div class="box check"><span class="lbl">Reconstruct the chain</span><ol><li>Why are scalar masses special? <a class="ref" href="#s1">(§1)</a></li><li>What does naturalness demand, and what did the LHC fail to find? <a class="ref" href="#s2">(§2)</a></li><li>Compare SUSY, composite Higgs, extra dimensions, and relaxion in one sentence each. <a class="ref" href="#s3">(§3)</a></li><li>Compute the tuning ratio from memory. <a class="ref" href="#worked">(worked)</a></li><li>Teach it back using the sensitive-scale analogy.</li></ol></div>
+<h2 id="glossary">Glossary</h2><table><tr><th>Term</th><th>Plain meaning</th></tr><tr><td>Hierarchy problem</td><td>Why weak/Higgs scale is tiny compared with high scales.</td></tr><tr><td>Naturalness</td><td>Small parameters should be symmetry-protected.</td></tr><tr><td>Quadratic sensitivity</td><td>Correction growing as a heavy scale squared.</td></tr><tr><td>Cutoff</td><td>Scale where the effective theory is replaced by new physics.</td></tr><tr><td>SUSY</td><td>Boson–fermion symmetry canceling Higgs corrections.</td></tr><tr><td>Composite Higgs</td><td>Higgs as a bound/pseudo-Goldstone state.</td></tr><tr><td>Relaxion</td><td>Field that dynamically scans/stops the Higgs mass.</td></tr><tr><td>Tuning</td><td>Precision cancellation among independent terms.</td></tr></table>
+<h2 id="refs">References &amp; further study</h2><h4>Sources named in the note</h4><ol class="refs"><li>ATLAS Higgs discovery <a class="ref" href="https://arxiv.org/abs/1207.7214" target="_blank">arXiv:1207.7214</a>; CMS <a class="ref" href="https://arxiv.org/abs/1207.7235" target="_blank">1207.7235</a> <span class="tt">[verified]</span>.</li><li>'t Hooft naturalness, Wilson/Susskind hierarchy, Barbieri–Giudice tuning — classic pre-arXiv/established anchors <span class="tt">[established]</span>.</li><li>ADD, Randall–Sundrum, twin Higgs, relaxion are flagged by the source as not opened this session <span class="tt">[unverified]</span>; no IDs invented here.</li></ol><h4>Best next things to read</h4><ol class="refs"><li>Previous → <a class="ref" href="pp-land.html">Landscape</a>; Next → <a class="ref" href="pp-cp.html">Strong-CP &amp; the Axion</a>.</li></ol><div class="navbtns"><a href="pp-land.html">◀ Landscape</a><a class="r" href="pp-cp.html">Strong-CP &amp; the Axion ▶</a></div><div class="foot">Particle Physics — study notes · Note 35 · Built for learning (WHY→HOW · worked example · trace · check-yourself). Diagrams: Mermaid · Equations: MathJax · Print this page to export a PDF.</div>
+</article>
+</div>
+</body>
+</html>

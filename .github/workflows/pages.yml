@@ -1,0 +1,44 @@
+name: Deploy study notes to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "notes/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+# Allow the workflow to publish to Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; don't cancel an in-progress deploy
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      # Publish ONLY the notes/ folder — the raw research .md files stay in the
+      # repo but are not served on the public Pages site.
+      - name: Upload notes as Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: notes
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

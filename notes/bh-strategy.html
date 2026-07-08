@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Induction · The Barbell Strategy</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc">
+  <p class="kicker">On this page</p>
+  <a href="#hook">Why this matters</a>
+  <a href="#prereq">Prerequisites (30-sec)</a>
+  <a href="#s1">1 · The barbell in plain English</a>
+  <a href="#s2">2 · The ML→physics pipeline</a>
+  <a href="#s3">3 · Why holographic complexity leads</a>
+  <a href="#s4">4 · Risks and gates</a>
+  <a href="#worked">5 · Worked example</a>
+  <a href="#trace">6 · End-to-end trace</a>
+  <a href="#recap">Recap (as questions)</a>
+  <a href="#glossary">Glossary</a>
+  <a href="#refs">References</a>
+  <p class="prog">Black Hole · Induction · Note 12 of 43</p>
+</nav>
+
+<article>
+<div class="hero">
+  <div class="series">Black Hole · Induction · Strategy</div>
+  <h1>Induction · The Barbell Strategy</h1>
+  <p class="lead">Use ML as the scout, not the trophy: first ship a measurable conjecture-discovery paper, then turn one discovered relation into a human proof.</p>
+  <div class="meta"><span class="pill">🧭 research planning</span><span class="pill">⚖️ barbell optionality</span><span class="pill">📄 Source: STRATEGY.md</span></div>
+</div>
+
+<section id="hook">
+<div class="box why"><span class="lbl">Why this matters</span>
+<ul>
+  <li>The north star is <strong>real understanding in black-hole information and entropy</strong>, not an applied-ML demo.</li>
+  <li>The identity question is unresolved: <em>theoretical physicist who uses ML</em> vs. <em>ML-for-fundamental-physics specialist</em>.</li>
+  <li>The document's answer is a <strong>barbell</strong>: one shared toy/numerics engine, two papers with opposite signals.</li>
+  <li>Honest verdict: holographic complexity is the first lean, with page-curve/SYK held as higher-ceiling backup. <span class="tt">[believed — Med]</span></li>
+</ul>
+</div>
+<div class="box analogy"><span class="lbl">Running analogy — a climbing expedition</span><p>Build one base camp. Send one team to plant a <strong>visible flag</strong> (Paper A: ML discovers a pattern). Send the second to climb the <strong>hard ridge</strong> (Paper B: derive one pattern). Same base camp; different summit photos.</p></div>
+</section>
+
+<div class="box prereq" id="prereq"><span class="lbl">Prerequisites — 30-second refresher</span>
+<ul>
+  <li><strong>Symbolic regression</strong> — searches over formulas, not just parameters; needed because the output should be a conjecture humans can inspect.</li>
+  <li><strong>Toy model</strong> — a simplified system where data and proofs are possible; needed because black-hole physics is too hard directly.</li>
+  <li><strong>Analytic core</strong> — the one relation a human can derive; needed because Paper B is the theory credential.</li>
+  <li><strong>Prior-art sweep</strong> — a novelty check; needed because many headline laws are already proven.</li>
+  <li><strong>Optionality</strong> — keeping two future identities viable until evidence chooses; needed because early typecasting is sticky. <span class="tt">[believed]</span></li>
+</ul>
+</div>
+
+<h2 id="s1"><span class="num">1.</span>The barbell in plain English</h2>
+<ul>
+  <li><strong>Paper A</strong>: ML-forward. SR discovers structure in a black-hole-adjacent trunk dataset. Signal: ML acumen. Confidence it ships: <strong>High</strong>.</li>
+  <li><strong>Paper B</strong>: theory-forward. Take one relation from Paper A and derive it analytically. Signal: theory acumen. Confidence it ships: <strong>Med</strong>.</li>
+  <li><strong>Discipline rule</strong>: ship A fully before touching B; otherwise "multiple papers" can become zero papers.</li>
+</ul>
+<div class="box eqn"><span class="lbl">Key equation — shared substrate advantage</span>
+<p>$$ W_{A+B}\approx 1.4\,W_A \quad \text{instead of}\quad 2\,W_A $$</p>
+<ul><li>$W_A$ — work to build the toy-model data engine and write Paper A.</li><li>$W_{A+B}$ — total work for the two-paper barbell.</li><li>The saving exists because numerics, validation code, and prior-art map are shared.</li></ul>
+</div>
+<details class="check"><summary>✓ Check yourself — why is Paper A higher-confidence than Paper B?</summary><p>Paper A only needs a careful measurement/conjecture pipeline. Paper B needs a derivation, and the source explicitly warns that derivations are not schedulable.</p></details>
+
+<h2 id="s2"><span class="num">2.</span>The ML→physics pipeline</h2>
+<ul><li><strong>Data</strong>: generate laptop-trivial toy-model observables.</li><li><strong>SR</strong>: search for compact formulas — but treat them as conjectures, not truth.</li><li><strong>Human filter</strong>: reject formulas that merely rediscover known closed forms.</li><li><strong>Analytic target</strong>: choose one narrow correction law and prove a piece.</li><li><strong>Venue split</strong>: Paper A can lean ML / ML×physics; Paper B can target physics venues if the derivation lands.</li></ul>
+<figure><div class="mermaid">
+flowchart LR
+  A["Toy-model data"] --> B["Symbolic regression<br/>candidate laws"]
+  B --> C["Prior-art filter<br/>known vs open"]
+  C --> D["Paper A<br/>ML discovers structure"]
+  C --> E["Pick one relation"]
+  E --> F["Paper B<br/>human derivation"]
+</div></figure>
+<figcaption>The shared engine is useful only if the filter keeps the project away from already-proven headline physics.</figcaption>
+
+<h2 id="s3"><span class="num">3.</span>Why holographic complexity leads</h2>
+<ul><li><strong>Criterion</strong>: choose the trunk by where a solo author can plausibly do a real analytic calculation.</li><li><strong>Holographic complexity</strong>: random quantum circuits; laptop-trivial data; bounded proof target via finite-size growth-slope corrections.</li><li><strong>Page-curve corrections</strong>: random states / SYK; higher ceiling, but ED gets heavy past about $N\approx30$ and the machinery is heavier.</li><li><strong>Rejected shape</strong>: grand-but-thin-core lanes like islands or bulk reconstruction fail the solo-analytic-core test.</li></ul>
+<div class="box pitfall"><span class="lbl">Wrong mental model — "ML novelty is enough"</span><p>No. The source says the method loop is not the destination. The project wins only if the physics target is narrow, unsolved, and analytically touchable; otherwise SR just fits known curves.</p></div>
+<details class="check"><summary>✓ Check yourself — what single test chooses the trunk?</summary><p>Where a solo author can plausibly carry out a real analytic calculation, because that calculation is Paper B and the theory credential.</p></details>
+
+<h2 id="s4"><span class="num">4.</span>Risks and gates</h2>
+<ul><li><strong>R1</strong>: ML only rediscovers known closed forms → no theory pivot. <span class="tt">[believed]</span></li><li><strong>R2</strong>: the open sub-question is already solved analytically → marked retired for the two swept lanes, but only within sweep limits.</li><li><strong>R3</strong>: first papers typecast the author as ML-for-science rather than theorist. <span class="tt">[believed]</span></li><li><strong>R4</strong>: no solo analytic core exists → theory signal stays invisible. <span class="tt">[believed]</span></li><li><strong>R5</strong>: no path into the theory community without a co-author. <span class="tt">[believed]</span></li></ul>
+<div class="box check"><span class="lbl">Verdict to remember</span><p>Both swept lanes are <strong>partially-covered</strong>: method pairing may be empty, but easy/headline physics is crowded. The white-space is the fine structure, not the slogan.</p></div>
+
+<h2 id="worked"><span class="num">5.</span>Worked example — barbell arithmetic</h2>
+<div class="box eqn"><span class="lbl">Step-by-step with real numbers</span><p>Suppose building one complete trunk engine costs 10 units.</p><p>$$ W_{separate}=10+10=20. $$</p><p>Shared substrate estimate:</p><p>$$ W_{barbell}=1.4\times 10=14. $$</p><p>Saved work:</p><p>$$ 20-14=6,\qquad \frac{6}{20}=0.30=30\%. $$</p><ul><li>The price is still real: Paper B adds 4 units.</li><li>The win is optionality: two career signals from one base camp.</li></ul></div>
+<details class="check"><summary>✓ Check yourself — if the engine costs 15 units, what is the barbell estimate?</summary><p>$1.4\times15=21$ units, versus $30$ if the two projects were independent.</p></details>
+
+<h2 id="trace"><span class="num">6.</span>End-to-end trace — from trunk to two papers</h2>
+<table><tr><th>Step</th><th>What happens</th><th>State/value</th></tr><tr><td>0 · choose trunk</td><td>Apply the solo-analytic-core criterion</td><td class="tt">HC first</td></tr><tr><td>1 · generate data</td><td>Run random-circuit numerics / proxies</td><td class="tt">dataset</td></tr><tr><td>2 · SR search</td><td>Produce candidate finite-size laws</td><td class="tt">conjectures</td></tr><tr><td>3 · novelty filter</td><td>Remove known linear-growth / saturation headlines</td><td class="tt">fine-structure only</td></tr><tr><td>4 · Paper A</td><td>Publish the measurement + conjecture engine</td><td class="tt">ML signal</td></tr><tr><td>5 · Paper B</td><td>Derive one relation analytically</td><td class="tt">theory signal</td></tr></table>
+<div class="box intuition"><span class="lbl">What the trace reveals</span><p>The barbell is a sequencing device: let cheap data locate a theorem-shaped target, then spend hard theory effort only where the target survived novelty checks.</p></div>
+<details class="check"><summary>✓ Check yourself — where does the project die if SR only finds known laws?</summary><p>At the novelty filter. The source's binding risk R1 has materialized.</p></details>
+
+<h2 id="recap">Recap — rebuild it yourself</h2><div class="box check"><span class="lbl">Reconstruct the chain</span><ol><li>What is the north star, and what is explicitly <em>not</em> the north star? <a class="ref" href="#hook">(hook)</a></li><li>Explain Paper A vs Paper B. <a class="ref" href="#s1">(§1)</a></li><li>Why does the trunk criterion privilege holographic complexity? <a class="ref" href="#s3">(§3)</a></li><li>Name R1 and its cheapest test. <a class="ref" href="#s4">(§4)</a></li><li>Teach it back using the climbing-expedition analogy.</li></ol></div>
+
+<h2 id="glossary">Glossary</h2><table><tr><th>Term</th><th>Plain meaning</th></tr><tr><td>Barbell strategy</td><td>One shared trunk supporting two papers with opposite career signals.</td></tr><tr><td>Symbolic regression</td><td>Automated search for simple formulas that fit data.</td></tr><tr><td>Analytic core</td><td>The narrow relation a human can derive; the credential for Paper B.</td></tr><tr><td>Trunk</td><td>The toy-model/numerics substrate shared by both papers.</td></tr><tr><td>Fine structure</td><td>Subleading corrections and timing laws, not already-proven headline behavior.</td></tr></table>
+<h2 id="refs">References &amp; further study</h2><h4>Sources named in the note</h4><ol class="refs"><li>Source planning memo: <strong>Induction — Strategy &amp; Positioning</strong>, <code>Black Hole\induction\STRATEGY.md</code>. Confidence tags preserved inline: <span class="tt">[believed]</span>, <span class="tt">[believed — Med]</span>.</li></ol><h4>Best next things to read</h4><ol class="refs"><li>Previous → <a class="ref" href="bh-op11.html">BH OP11</a>.</li><li>Next → <a class="ref" href="bh-ind-hc.html">Lane · Holographic Complexity</a>.</li></ol>
+<div class="navbtns"><a href="bh-op11.html">◀ BH OP11</a><a class="r" href="bh-ind-hc.html">Lane · Holographic Complexity ▶</a></div>
+<div class="foot">Black Hole induction — study notes · Note 12 · Built for learning (WHY→HOW · worked example · trace · check-yourself). Diagrams: Mermaid · Equations: MathJax.</div>
+</article>
+</div>
+</body>
+</html>

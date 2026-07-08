@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OP8 · Static-Patch Holography</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc">
+  <p class="kicker">On this page</p>
+  <a href="#hook">Why this matters</a>
+  <a href="#prereq">Prerequisites (30-sec)</a>
+  <a href="#s1">1 · The missing wall</a>
+  <a href="#s2">2 · Three candidate screens</a>
+  <a href="#s3">3 · Entropy prescriptions</a>
+  <a href="#s4">4 · What remains open</a>
+  <a href="#worked">5 · Worked example</a>
+  <a href="#trace">6 · End-to-end trace</a>
+  <a href="#recap">Recap (as questions)</a>
+  <a href="#glossary">Glossary</a>
+  <a href="#refs">References</a>
+  <p class="prog">Black Hole · Cosmological Horizons · Note 8 of 43</p>
+</nav>
+
+<article>
+
+<div class="hero">
+  <div class="series">Black Hole · Cosmological Horizons · OP8</div>
+  <h1>Static-Patch Holography</h1>
+  <p class="lead">If de Sitter has horizon entropy but no AdS boundary, the core question is brutally simple: where does the hologram live?</p>
+  <div class="meta">
+    <span class="pill">🧭 Holographic screen</span>
+    <span class="pill">🌌 de Sitter static patch</span>
+    <span class="pill">📄 Source: OP8-static-patch-holography.md</span>
+  </div>
+</div>
+
+<section id="hook">
+<div class="box why">
+  <span class="lbl">Why this matters</span>
+  <ul>
+    <li>Holography is our best language for gravitational entropy: bulk gravity equals fewer-dimensional quantum degrees of freedom.</li>
+    <li>AdS/CFT works because AdS has a timelike boundary, a wall where the quantum theory can live. <span class="tt">[settled]</span></li>
+    <li>de Sitter has no such wall; each observer has only a static patch bounded by a cosmological horizon.</li>
+    <li>So OP8 asks: <strong>is holography universal, or only an AdS trick?</strong> <span class="tt">[believed that the question is fundamental] / [speculative that a clean dS dual exists]</span></li>
+  </ul>
+</div>
+<div class="box analogy">
+  <span class="lbl">Running analogy — the snow-globe without glass</span>
+  <p>AdS is a snow-globe: paint the 3D scene on the 2D glass boundary. de Sitter is the same scene after someone removed the glass and left only a foggy observer-dependent horizon. Static-patch holography says: maybe the useful "glass" is not infinity at all, but the stretched horizon just inside the fog.</p>
+</div>
+</section>
+
+<div class="box prereq" id="prereq">
+  <span class="lbl">Prerequisites — 30-second refresher</span>
+  <ul>
+    <li><strong>AdS/CFT</strong> — gravity in asymptotically AdS equals a unitary CFT on a timelike boundary; needed as the benchmark.</li>
+    <li><strong>Static patch</strong> — one observer's causal diamond in de Sitter; the proposed home of the dual.</li>
+    <li><strong>Stretched horizon</strong> — fictitious timelike surface just inside a horizon; possible screen for de Sitter bits.</li>
+    <li><strong>RT/HRT/QES</strong> — entropy as area of special bulk surfaces; static-patch proposals try to transplant this rule.</li>
+    <li><strong>Unitarity</strong> — probability-preserving quantum mechanics; dS/CFT's non-unitarity is the warning sign.</li>
+    <li><strong>\(T\bar T\)</strong> — solvable 2D deformation related to finite cutoffs; one tractable route toward dS.</li>
+  </ul>
+</div>
+
+<h2 id="s1"><span class="num">1.</span>The missing wall</h2>
+<ul>
+  <li><strong>AdS:</strong> negative \(\Lambda\), a timelike conformal boundary \(\mathbb{R}\times S^{d-1}\), clean Hamiltonian, clean operators.</li>
+  <li><strong>dS:</strong> positive \(\Lambda\), spacelike \(\mathcal I^\pm\), and observer-dependent horizons.</li>
+  <li><strong>Problem:</strong> no obvious place, identity, or dynamics for the dual quantum system. <span class="tt">[contested]</span></li>
+  <li><strong>Target:</strong> reproduce \(S_{\rm dS}=A/4G\), the Gibbons–Hawking entropy. <span class="tt">[settled: the entropy exists] / [contested: where and what its hologram is]</span></li>
+</ul>
+
+<div class="box eqn">
+  <span class="lbl">Key equation — the static-patch horizon</span>
+  <p>$$ds^2=-(1-H^2r^2)dt^2+\frac{dr^2}{1-H^2r^2}+r^2d\Omega^2,$$</p>
+  <p>$$r_{\rm horizon}=\frac{1}{H},\qquad S_{\rm dS}=\frac{A}{4G}.$$</p>
+  <ul>
+    <li>\(H\) — de Sitter Hubble rate.</li>
+    <li>\(r\) — radial coordinate inside one observer's patch.</li>
+    <li>\(t\) — static-patch observer time.</li>
+    <li>\(d\Omega^2\) — angular two-sphere metric.</li>
+    <li>\(A\) — area of the horizon sphere.</li>
+    <li>\(G\) — Newton's constant.</li>
+  </ul>
+</div>
+
+<details class="check"><summary>✓ Check yourself — why is a spacelike future boundary a poor substitute for an AdS boundary?</summary>
+<p>An AdS boundary is a place that persists through time, so it supports Hamiltonian evolution. Future infinity \(\mathcal I^+\) in de Sitter is a moment-like spacelike surface, not an ordinary quantum-mechanical arena.</p></details>
+
+<h2 id="s2"><span class="num">2.</span>Three candidate screens</h2>
+<ul>
+  <li><strong>dS/CFT:</strong> put a Euclidean CFT on future infinity \(\mathcal I^+\). Elegant for some correlators, but generically non-unitary with complex conformal weights. <span class="tt">[settled that dS/CFT's dual is non-unitary]</span> / <span class="tt">[contested]</span></li>
+  <li><strong>Static-patch holography:</strong> put a unitary quantum system on the stretched horizon of one observer's patch. This is the modern Susskind/Shaghoulian direction. <span class="tt">[believed within the program]</span></li>
+  <li><strong>\(T\bar T\) / dS-from-cutoff-AdS:</strong> deform a controlled boundary theory until the bulk becomes dS-like. Promising and calculable in low dimensions. <span class="tt">[contested / promising toy handle]</span></li>
+  <li><strong>Observer algebra:</strong> instead of a screen, rigorously define the static-patch-plus-observer algebra; it reproduces \(S_{\rm gen}\). <span class="tt">[settled within semiclassical gravity]</span></li>
+</ul>
+
+<figure>
+<div class="mermaid">
+flowchart TB
+    DS["de Sitter static patch"]
+    FUT["future infinity I+<br/>dS/CFT"]
+    HOR["stretched horizon<br/>static-patch holography"]
+    TT["cutoff AdS + T Tbar<br/>dS-from-inside"]
+    OBS["observer worldline<br/>algebra route"]
+    FUT -.-> DS
+    HOR -.-> DS
+    TT -.-> DS
+    OBS -.-> DS
+</div>
+<figcaption>Because de Sitter lacks an AdS-style wall, different programs choose different screens: future infinity, the stretched horizon, a deformed cutoff construction, or the observer algebra.</figcaption>
+</figure>
+
+<div class="box pitfall">
+  <span class="lbl">Pitfall — "dS/CFT is just AdS/CFT with a sign flip"</span>
+  <p><strong>Wrong mental model:</strong> change \(\Lambda&lt;0\) to \(\Lambda&gt;0\) and keep the same dictionary. The source stresses that the boundary changes from timelike to spacelike and the dual becomes non-unitary/complex. That is not a harmless sign flip. <span class="tt">[settled]</span></p>
+</div>
+
+<details class="check"><summary>✓ Check yourself — which proposal insists on an ordinary unitary quantum system?</summary>
+<p>Static-patch holography. It puts the would-be dual on the stretched horizon and demands unitary dynamics, unlike the simplest dS/CFT route.</p></details>
+
+<h2 id="s3"><span class="num">3.</span>Entropy prescriptions: monolayer, bilayer, and \(T\bar T\)</h2>
+<ul>
+  <li><strong>RT/HRT benchmark:</strong> in AdS, entropy of a boundary region equals area of a minimal/extremal bulk surface over \(4G\).</li>
+  <li><strong>Static-patch move:</strong> replace the AdS boundary region with horizon regions in one or more static patches.</li>
+  <li><strong>Monolayer/bilayer:</strong> Shaghoulian–Susskind propose two concrete rules; they usually agree but disagree in one setup. <span class="tt">[contested — the prescriptions exist but are not uniquely fixed]</span></li>
+  <li><strong>\(T\bar T\):</strong> a solvable irrelevant deformation; with a cosmological term, it can build dS/dS-like toy holography. <span class="tt">[believed as a toy model]</span></li>
+  <li><strong>Hyperfast scrambling:</strong> Susskind argues a de Sitter dual must scramble faster than ordinary systems. <span class="tt">[contested]</span></li>
+</ul>
+
+<div class="box eqn">
+  <span class="lbl">Key equation — entropy target for any screen</span>
+  <p>$$S(A)=\frac{\mathrm{Area}(\gamma_A)}{4G}\quad\longrightarrow\quad S_{\rm dS}=\frac{\mathrm{Area}(\text{horizon})}{4G}.$$</p>
+  <ul>
+    <li>\(A\) — in AdS, a boundary subregion.</li>
+    <li>\(\gamma_A\) — minimal/extremal surface homologous to \(A\).</li>
+    <li>In de Sitter, the disputed move is replacing \(A\) with data on horizons/static patches.</li>
+    <li>The correct rule must reproduce the full horizon entropy \(S_{\rm dS}\).</li>
+  </ul>
+</div>
+
+<details class="check"><summary>✓ Check yourself — why is monolayer vs. bilayer not a stylistic choice?</summary>
+<p>Because the two prescriptions disagree in at least one configuration. A final theory must derive which surfaces are allowed, not choose by taste.</p></details>
+
+<h2 id="s4"><span class="num">4.</span>What remains open</h2>
+<ul>
+  <li><strong>No agreed hologram location:</strong> future infinity, stretched horizon, observer worldline, and \(T\bar T\) constructions are not known to be equivalent. <span class="tt">[contested]</span></li>
+  <li><strong>No 4D microstate count:</strong> nobody has counted our horizon's \(e^{S_{\rm dS}}\) states from first principles. <span class="tt">[open]</span></li>
+  <li><strong>Hamiltonian problem:</strong> static-patch energy is bounded and lacks a boundary time translation. <span class="tt">[open]</span></li>
+  <li><strong>Multiple patches:</strong> de Sitter has many overlapping static patches; how their duals fit together is disputed, including Susskind's GKS anomaly. <span class="tt">[contested]</span></li>
+  <li><strong>Computability:</strong> DSSYK and \(T\bar T\) are best bets for actual calculations, mostly in 2D/3D. <span class="tt">[speculative]</span></li>
+</ul>
+<div class="box intuition">
+  <span class="lbl">Honest status</span>
+  <p>The source's verdict: the thermodynamic target \(S=A/4G\) is settled; the <strong>location and identity of the de Sitter hologram</strong> is an open, actively-contested frontier, reignited around 2021–2026.</p>
+</div>
+
+<h2 id="worked"><span class="num">5.</span>Worked example — stretched-horizon capacity</h2>
+<p>Make the stretched-horizon claim arithmetic. Work in units \(G=1\), choose horizon radius \(\ell=2\), and use the 4D area \(A=4\pi\ell^2\).</p>
+<div class="box eqn">
+  <span class="lbl">Step-by-step by hand</span>
+  <p>$$A=4\pi\ell^2=4\pi(2)^2=16\pi.$$</p>
+  <p>$$S_{\rm dS}=\frac{A}{4G}=\frac{16\pi}{4\cdot1}=4\pi.$$</p>
+  <p>If a static-patch dual is an ordinary finite quantum system, the rough Hilbert-space dimension would be</p>
+  <p>$$\dim\mathcal H\approx e^{S_{\rm dS}}=e^{4\pi}.$$</p>
+  <p>This is the central-dogma claim in miniature: the horizon screen should store about \(e^{A/4G}\) independent states. The source treats a finite dS Hilbert space as <span class="tt">[speculative]</span>.</p>
+</div>
+<details class="check"><summary>✓ Check yourself — change \(\ell\) from 2 to 1, still with \(G=1\). What is \(S\)?</summary>
+<p>$$A=4\pi(1)^2=4\pi,\qquad S=\frac{4\pi}{4}=\pi.$$ Halving the radius quarters the area and entropy: \(4\pi\to\pi\).</p></details>
+
+<h2 id="trace"><span class="num">6.</span>End-to-end trace — designing a de Sitter hologram</h2>
+<table>
+  <tr><th>Step</th><th>What happens</th><th>State/value</th></tr>
+  <tr><td>0 · target</td><td>Accept de Sitter horizon thermodynamics</td><td class="tt">\(S=A/4G\) <span class="tt">[settled]</span></td></tr>
+  <tr><td>1 · choose screen</td><td>Pick future infinity, stretched horizon, cutoff deformation, or observer algebra</td><td class="tt">contested</td></tr>
+  <tr><td>2 · demand dynamics</td><td>Ask whether the dual is unitary and has a Hamiltonian</td><td class="tt">open/contested</td></tr>
+  <tr><td>3 · entropy rule</td><td>Apply RT-like monolayer/bilayer or QES-inspired prescription</td><td class="tt">\(\mathrm{Area}/4G\)</td></tr>
+  <tr><td>4 · test model</td><td>Use DSSYK or \(T\bar T\) in low dimensions</td><td class="tt">tractable toy</td></tr>
+  <tr><td>5 · lift to 4D</td><td>Try to count actual de Sitter microstates</td><td class="tt">not solved</td></tr>
+</table>
+<div class="box intuition">
+  <span class="lbl">What the trace reveals</span>
+  <p>Static-patch holography is not one finished dictionary; it is a disciplined attempt to replace AdS's missing wall with horizon/observer data while preserving unitary quantum mechanics.</p>
+</div>
+
+<h2 id="recap">Recap — rebuild it yourself</h2>
+<div class="box check">
+  <span class="lbl">Reconstruct the chain</span>
+  <ol>
+    <li>Why does AdS/CFT have an obvious home for its dual, and dS does not? <a class="ref" href="#s1">(§1)</a></li>
+    <li>Name the three candidate homes: \(\mathcal I^+\), stretched horizon, and \(T\bar T\)/cutoff route. <a class="ref" href="#s2">(§2)</a></li>
+    <li>Why is non-unitarity a problem for microstate counting? <a class="ref" href="#s2">(§2)</a></li>
+    <li>What are monolayer and bilayer trying to generalize? <a class="ref" href="#s3">(§3)</a></li>
+    <li>Teach it back: explain static-patch holography with the snow-globe-without-glass analogy.</li>
+  </ol>
+</div>
+
+<h2 id="glossary">Glossary</h2>
+<table>
+  <tr><th>Term</th><th>Plain meaning</th></tr>
+  <tr><td>Static-patch holography</td><td>Proposal that one observer's de Sitter patch is encoded on its stretched horizon.</td></tr>
+  <tr><td>Stretched horizon</td><td>Fictitious timelike surface just inside a true horizon; proposed storage screen.</td></tr>
+  <tr><td>dS/CFT</td><td>Euclidean CFT at de Sitter future infinity; elegant but non-unitary/contested.</td></tr>
+  <tr><td>Timelike boundary</td><td>AdS-style boundary that is a place lasting through time.</td></tr>
+  <tr><td>Spacelike boundary</td><td>de Sitter \(\mathcal I^\pm\): moment-like past/future infinity.</td></tr>
+  <tr><td>RT/HRT</td><td>Holographic entropy rule using minimal/extremal bulk surfaces.</td></tr>
+  <tr><td>Monolayer / bilayer</td><td>Two Shaghoulian–Susskind candidate entropy prescriptions for de Sitter horizons.</td></tr>
+  <tr><td>\(T\bar T\)</td><td>Solvable 2D deformation related to finite radial cutoffs and dS/dS models.</td></tr>
+  <tr><td>Hyperfast scrambling</td><td>Conjectured faster-than-ordinary information spreading in a de Sitter dual.</td></tr>
+  <tr><td>GKS anomaly</td><td>Tension between finite de Sitter entropy and exact classical de Sitter symmetry among patches.</td></tr>
+</table>
+
+<h2 id="refs">References &amp; further study</h2>
+<h4>Sources named in the source file</h4>
+<ol class="refs">
+  <li>Strominger, <a class="ref" href="https://arxiv.org/abs/hep-th/0106113" target="_blank">hep-th/0106113</a>, <strong>The dS/CFT Correspondence</strong> — Euclidean CFT on dS boundary; non-unitary/complex weights. <span class="tt">[verified]</span></li>
+  <li>Gorbenko, Silverstein &amp; Torroba, <a class="ref" href="https://arxiv.org/abs/1811.07965" target="_blank">1811.07965</a>, <strong>dS/dS and \(T\bar T\)</strong>. <span class="tt">[verified]</span></li>
+  <li>Susskind, <a class="ref" href="https://arxiv.org/abs/2106.03964" target="_blank">2106.03964</a>, <strong>De Sitter Holography: Fluctuations, Anomalous Symmetry, and Wormholes</strong>. <span class="tt">[verified]</span></li>
+  <li>Susskind, <a class="ref" href="https://arxiv.org/abs/2109.14104" target="_blank">2109.14104</a>, <strong>Entanglement and Chaos in De Sitter Holography: An SYK Example</strong>. <span class="tt">[verified]</span></li>
+  <li>Shaghoulian, <a class="ref" href="https://arxiv.org/abs/2110.13210" target="_blank">2110.13210</a>, <strong>The central dogma and cosmological horizons</strong>. <span class="tt">[verified]</span></li>
+  <li>Shaghoulian &amp; Susskind, <a class="ref" href="https://arxiv.org/abs/2201.03603" target="_blank">2201.03603</a>, <strong>Entanglement in De Sitter Space</strong> — monolayer/bilayer prescriptions. <span class="tt">[verified]</span></li>
+  <li>Strominger &amp; Vafa, <a class="ref" href="https://arxiv.org/abs/hep-th/9601029" target="_blank">hep-th/9601029</a>, <strong>Microscopic Origin of the Bekenstein-Hawking Entropy</strong> — black-hole benchmark. <span class="tt">[verified]</span></li>
+</ol>
+<p>Adjacent foundational results — Gibbons–Hawking 1977, Ryu–Takayanagi <span class="tt">hep-th/0603001</span>, DSSYK↔dS, and CLPW/Witten observer algebra — are cited in OP6/OP7 as the source instructs.</p>
+<h4>Best next things to read</h4>
+<ol class="refs">
+  <li>Previous → <a class="ref" href="bh-op7.html">OP7 · Cosmological Islands</a>; Next → <a class="ref" href="bh-op9.html">OP9</a>.</li>
+</ol>
+
+<div class="navbtns">
+  <a href="bh-op7.html">◀ OP7 · Cosmological Islands</a>
+  <a class="r" href="bh-op9.html">OP9 ▶</a>
+</div>
+
+<div class="foot">
+  Black Hole theory — study notes · Note 8 · Built for learning (WHY→HOW · worked example · trace · check-yourself).
+  Diagrams: Mermaid · Equations: MathJax · Print this page to export a PDF.
+</div>
+
+</article>
+</div>
+</body>
+</html>

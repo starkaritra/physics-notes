@@ -1,0 +1,12 @@
+# Node / validation tooling (regenerated locally, not source)
+node_modules/
+package.json
+package-lock.json
+
+# Note-build scratch (bodies are consumed by _build.ps1; never committed)
+notes/_body_*.htmlpart
+
+# OS / editor cruft
+Thumbs.db
+.DS_Store
+*.swp

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lane · Tabletop Quantum Gravity</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<!-- TOC -->
+<nav class="toc">
+  <p class="kicker">On this page</p>
+  <a href="#hook">Why this matters</a>
+  <a href="#prereq">Prerequisites</a>
+  <a href="#s1">1 · BMV in one sentence</a>
+  <a href="#s2">2 · Phase creates entanglement</a>
+  <a href="#s3">3 · What it proves</a>
+  <a href="#s4">4 · Scope verdict</a>
+  <a href="#worked">5 · Worked example</a>
+  <a href="#trace">6 · End-to-end trace</a>
+  <a href="#recap">Recap</a>
+  <a href="#glossary">Glossary</a>
+  <a href="#refs">References</a>
+  <p class="prog">Quantum Gravity · Note 27 of 43</p>
+</nav>
+
+<article>
+<div class="hero">
+  <div class="series">Quantum Gravity · Lane</div>
+  <h1>Tabletop Quantum Gravity</h1>
+  <p class="lead">BMV asks whether two masses can become entangled through gravity alone; the solo-theory opportunity is stating exactly what that proves and what noise can fake or erase it.</p>
+  <div class="meta"><span class="pill">🧲 BMV witness</span><span class="pill">🔬 no-lab theory lane</span><span class="pill">📄 Source: tabletop-qg/SCOPING.md</span></div>
+</div>
+
+<section id="hook">
+<div class="box why"><span class="lbl">Why this matters</span>
+<ul>
+  <li>Detecting individual gravitons is fantastically hard, but gravity-mediated entanglement may be an accessible indirect witness.</li>
+  <li>If two systems become entangled by interacting only through a mediator, the mediator cannot be purely classical under the Marletto–Vedral principle. <span class="tt">[verified]</span></li>
+  <li>The source’s white-space: sharpen assumptions or compute decoherence budgets, not restate the 2017 PRL headline.</li>
+</ul></div>
+<div class="box analogy"><span class="lbl">Running analogy — two dancers and a rope</span>
+<p>Two dancers cannot coordinate a quantum-only step unless the rope between them can carry quantum correlations. BMV watches the dancers; if their final spins are entangled and the only rope was gravity, the rope was not classical.</p></div>
+</section>
+
+<div class="box prereq" id="prereq"><span class="lbl">Prerequisites — 30-second refresher</span>
+<ul>
+  <li><strong>Spatial superposition</strong> — each mass takes two paths at once; branch-dependent distances create branch-dependent phases.</li>
+  <li><strong>Entanglement witness</strong> — a measurable spin correlation proving the final state is non-separable.</li>
+  <li><strong>LOCC intuition</strong> — local operations plus classical communication cannot create entanglement from scratch.</li>
+  <li><strong>Newtonian potential</strong> — \(V=-Gm_1m_2/r\); enough to estimate the BMV phase.</li>
+  <li><strong>Decoherence</strong> — gas, photons, vibrations, magnetic noise, and Casimir–Polder can destroy the signal.</li>
+</ul></div>
+
+<h2 id="s1"><span class="num">1.</span>BMV in one sentence</h2>
+<ul>
+  <li>Prepare two spin-embedded masses, each in a superposition of two nearby locations.</li>
+  <li>Let the branches interact gravitationally while suppressing non-gravitational forces.</li>
+  <li>Read out spin–spin correlations; if entanglement appears, gravity carried quantum information. <span class="tt">[verified]</span></li>
+</ul>
+<div class="box pitfall"><span class="lbl">Wrong mental model</span>
+<p>“A positive BMV result directly observes a graviton.” No. It is an indirect mediator witness: entanglement generation constrains the mediator’s classicality, but the exact class of ruled-out models depends on assumptions.</p></div>
+<details class="check"><summary>✓ Check yourself — what is the measured system in BMV?</summary><p>The spins attached to the test masses. The gravitational interaction creates branch phases; spin measurements reveal whether those phases produced entanglement.</p></details>
+
+<h2 id="s2"><span class="num">2.</span>The phase is the engine</h2>
+<div class="box eqn"><span class="lbl">Key equation — branch-dependent gravitational phase</span>
+<p>$$\phi_{ij}=\frac{Gm^2 t}{\hbar r_{ij}}.$$</p>
+<ul>
+  <li>\(\phi_{ij}\) — phase for branch \(i\) of mass A and branch \(j\) of mass B.</li>
+  <li>\(G\) — Newton’s constant; \(m\) — each test mass.</li>
+  <li>\(t\) — interaction time; \(r_{ij}\) — distance between that pair of branches.</li>
+  <li>\(\hbar\) — converts action \(Vt\) into phase.</li>
+</ul></div>
+<ul>
+  <li>If all \(r_{ij}\) are equal, all branches get the same phase — no entangling information.</li>
+  <li>If distances differ, the relative phase cannot be assigned to either mass alone; that is how entanglement can arise.</li>
+</ul>
+<figure><div class="mermaid">
+flowchart LR
+  A["Mass A in two paths"] --> C["four branch distances rᵢⱼ"]
+  B["Mass B in two paths"] --> C
+  C --> D["phases φᵢⱼ"]
+  D --> E["spin correlations"]
+  E --> F["entanglement witness"]
+</div><figcaption>BMV converts tiny gravitational phases into a spin-entanglement witness.</figcaption></figure>
+<details class="check"><summary>✓ Check yourself — what happens if every branch distance is identical?</summary><p>All components receive the same global phase, which has no observable entangling effect.</p></details>
+
+<h2 id="s3"><span class="num">3.</span>What exactly would entanglement prove?</h2>
+<ul>
+  <li>Marletto–Vedral: any mediator that creates entanglement between two systems through local interactions must be non-classical. <span class="tt">[verified]</span></li>
+  <li>Bose et al.: a concrete spin-interferometer protocol can produce a detectable witness and argues for off-diagonal coherent-state terms in gravitational field modes. <span class="tt">[verified]</span></li>
+  <li>But the source is honest: the interpretation is contested for classes of semiclassical, collapse, or hidden-variable-like models. <span class="tt">[believed]</span></li>
+</ul>
+<div class="box intuition"><span class="lbl">The theorem-shaped opportunity</span>
+<p>A good solo paper says: under assumptions A/B/C, a positive witness rules out exactly model class X, but not Y. That is more valuable than saying “BMV proves quantum gravity” too broadly.</p></div>
+<details class="check"><summary>✓ Check yourself — why is an assumption list not bureaucratic?</summary><p>Because different “classical gravity” models exploit different loopholes. The assumptions determine what a positive or null BMV result actually excludes.</p></details>
+
+<h2 id="s4"><span class="num">4.</span>Scope verdict — active headline, real theory white-space</h2>
+<ul>
+  <li>The 2017 PRL headline is famous and peer-reviewed; do not re-derive it as novelty. <span class="tt">[verified]</span></li>
+  <li>Tractable core #1: assumption-explicit witness theorem. <span class="tt">[believed open]</span></li>
+  <li>Tractable core #2: Lindblad/master-equation decoherence budget for one specified geometry. <span class="tt">[believed]</span></li>
+  <li>Tractable core #3: compare BMV with Diósi–Penrose or Schrödinger–Newton predictions after verifying primary sources. <span class="tt">[guess]</span></li>
+  <li>Verification debts: full-read both 2017 PRLs and survey 2020–2026 BMV theory before claiming an increment. <span class="tt">[debt]</span></li>
+</ul>
+
+<h2 id="worked"><span class="num">5.</span>Worked example — a two-mass phase estimate</h2>
+<div class="box eqn"><span class="lbl">Smallest honest arithmetic</span>
+<p>Let \(m=10^{-14}\,\mathrm{kg}\), \(t=1\,\mathrm{s}\), and compare two branch distances: \(r_1=200\,\mu\mathrm m=2\times10^{-4}\,\mathrm m\), \(r_2=250\,\mu\mathrm m=2.5\times10^{-4}\,\mathrm m\).</p>
+<p>$$\Delta\phi=\frac{Gm^2t}{\hbar}\left(\frac1{r_1}-\frac1{r_2}\right).$$</p>
+<p>Compute the distance factor:</p>
+<p>$$\frac1{r_1}-\frac1{r_2}=5000-4000=1000\,\mathrm m^{-1}.$$</p>
+<p>Compute the prefactor:</p>
+<p>$$\frac{Gm^2t}{\hbar}=\frac{(6.67\times10^{-11})(10^{-28})(1)}{1.055\times10^{-34}}\approx6.3\times10^{-5}\,\mathrm m.$$</p>
+<p>So</p>
+<p>$$\Delta\phi\approx(6.3\times10^{-5})(1000)=6.3\times10^{-2}\ \mathrm{rad}.$$</p>
+<p>This is tiny but not absurd; the whole game is making this phase survive decoherence.</p></div>
+<details class="check"><summary>✓ Check yourself — if \(t=2\,\mathrm{s}\), what changes?</summary><p>The phase doubles: \(\Delta\phi\approx1.26\times10^{-1}\,\mathrm{rad}\), because phase is linear in interaction time.</p></details>
+
+<h2 id="trace"><span class="num">6.</span>End-to-end trace — one BMV theory project</h2>
+<table>
+  <tr><th>Step</th><th>What happens</th><th>State/value</th></tr>
+  <tr><td>0 · choose geometry</td><td>Fix masses, separations, superposition size, time</td><td class="tt">parameter set</td></tr>
+  <tr><td>1 · reproduce</td><td>Recompute Bose et al. phase/witness estimate</td><td class="tt">baseline</td></tr>
+  <tr><td>2 · add channel</td><td>Include one noise source in a master equation</td><td class="tt">Lindblad model</td></tr>
+  <tr><td>3 · evolve</td><td>Track two-qubit density matrix</td><td class="tt">ρ(t)</td></tr>
+  <tr><td>4 · measure</td><td>Compute concurrence/negativity/witness</td><td class="tt">entanglement survives?</td></tr>
+  <tr><td>5 · interpret</td><td>State exactly which model class is excluded</td><td class="tt">assumption-bound claim</td></tr>
+</table>
+<div class="box intuition"><span class="lbl">What the trace reveals</span><p>The useful deliverable is a quantitative “signal beats noise under these assumptions” statement — not a philosophical slogan.</p></div>
+
+<h2 id="recap">Recap — rebuild it yourself</h2>
+<div class="box check"><span class="lbl">Reconstruct the chain</span><ol>
+  <li>Why does branch-dependent phase matter? <a class="ref" href="#s2">(§2)</a></li>
+  <li>What does entanglement via a mediator prove, and with what caveat? <a class="ref" href="#s3">(§3)</a></li>
+  <li>Why is the headline crowded but witness/noise work open? <a class="ref" href="#s4">(§4)</a></li>
+  <li>Redo the phase estimate with a changed time. <a class="ref" href="#worked">(worked)</a></li>
+  <li>Teach it back using the dancers-and-rope analogy.</li>
+</ol></div>
+
+<h2 id="glossary">Glossary</h2>
+<table>
+  <tr><th>Term</th><th>Plain meaning</th></tr>
+  <tr><td>BMV</td><td>Bose–Marletto–Vedral gravity-mediated entanglement proposal.</td></tr>
+  <tr><td>Witness</td><td>A measured correlation proving entanglement without full state tomography.</td></tr>
+  <tr><td>Concurrence/negativity</td><td>Quantitative measures of two-qubit entanglement.</td></tr>
+  <tr><td>Lindblad equation</td><td>A standard master equation for open quantum systems with decoherence.</td></tr>
+  <tr><td>Casimir–Polder</td><td>Short-range electromagnetic force that must be suppressed below gravity.</td></tr>
+</table>
+
+<h2 id="refs">References &amp; further study</h2>
+<h4>Sources named in the note</h4>
+<ol class="refs">
+  <li>Marletto &amp; Vedral. <strong>Gravitationally-induced entanglement between two massive particles is sufficient evidence of quantum effects in gravity.</strong> <a class="ref" href="https://arxiv.org/abs/1707.06036" target="_blank">arXiv:1707.06036</a> <span class="tt">[verified]</span>.</li>
+  <li>Bose et al. <strong>A Spin Entanglement Witness for Quantum Gravity.</strong> <a class="ref" href="https://arxiv.org/abs/1707.06050" target="_blank">arXiv:1707.06050</a> <span class="tt">[verified]</span>.</li>
+  <li>Addazi et al. <strong>Quantum gravity phenomenology at the dawn of the multi-messenger era.</strong> <a class="ref" href="https://arxiv.org/abs/2111.05659" target="_blank">arXiv:2111.05659</a> <span class="tt">[established via parent]</span>.</li>
+  <li>Diósi–Penrose and Schrödinger–Newton primary sources <span class="tt">[unverified]</span>; Danielson–Satishchandran–Wald decoherence lead <span class="tt">[unverified]</span>.</li>
+</ol>
+<h4>Best next things to read</h4>
+<ol class="refs"><li>Previous → <a class="ref" href="qgr-dc.html">Lane · Amplitudes &amp; the Double Copy</a>; Next → <a class="ref" href="qgr-sf.html">Lane · Spin-Foam Numerics</a>.</li></ol>
+<div class="navbtns"><a href="qgr-dc.html">◀ Double Copy</a><a class="r" href="qgr-sf.html">Spin-Foam Numerics ▶</a></div>
+<div class="foot">Quantum Gravity — study notes · Note 27 · Built for learning (WHY→HOW · worked example · trace · check-yourself).</div>
+</article>
+</div>
+</body>
+</html>

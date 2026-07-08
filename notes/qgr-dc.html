@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lane · Amplitudes & the Double Copy</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<!-- TOC -->
+<nav class="toc">
+  <p class="kicker">On this page</p>
+  <a href="#hook">Why this matters</a>
+  <a href="#prereq">Prerequisites</a>
+  <a href="#s1">1 · Gravity = gauge²</a>
+  <a href="#s2">2 · BCJ/KLT mechanics</a>
+  <a href="#s3">3 · Classical double copy</a>
+  <a href="#s4">4 · Scope verdict</a>
+  <a href="#worked">5 · Worked example</a>
+  <a href="#trace">6 · End-to-end trace</a>
+  <a href="#recap">Recap</a>
+  <a href="#glossary">Glossary</a>
+  <a href="#refs">References</a>
+  <p class="prog">Quantum Gravity · Note 26 of 43</p>
+</nav>
+
+<article>
+<div class="hero">
+  <div class="series">Quantum Gravity · Lane</div>
+  <h1>Amplitudes &amp; the Double Copy</h1>
+  <p class="lead">The double copy is the computational bridge where gravity amplitudes look like gauge-theory amplitudes squared — powerful, crowded, and solo-tractable only when aimed at one observable or one solution.</p>
+  <div class="meta"><span class="pill">⚛ On-shell amplitudes</span><span class="pill">🧮 gravity = gauge²</span><span class="pill">📄 Source: amplitudes-double-copy/SCOPING.md</span></div>
+</div>
+
+<section id="hook">
+<div class="box why"><span class="lbl">Why this matters</span>
+<ul>
+  <li>Gravity Feynman rules are messy; gauge-theory amplitudes are much more structured.</li>
+  <li>BCJ color–kinematics duality says Yang–Mills kinematic numerators can obey color-like Jacobi identities. <span class="tt">[verified]</span></li>
+  <li>Replace color with another copy of kinematics and you get gravity amplitudes: an engine for quantum gravity and gravitational-wave PM dynamics.</li>
+</ul></div>
+<div class="box analogy"><span class="lbl">Running analogy — two transparent overlays</span>
+<p>A gauge amplitude is one transparent drawing: color on one layer, motion on another. BCJ says the motion layer can mimic the color layer’s algebra. The double copy removes the color sheet and places a second motion sheet on top — the picture becomes gravity.</p></div>
+</section>
+
+<div class="box prereq" id="prereq"><span class="lbl">Prerequisites — 30-second refresher</span>
+<ul>
+  <li><strong>Scattering amplitude</strong> — the quantum “incoming particles → outgoing particles” number; this is what gets reorganized.</li>
+  <li><strong>Yang–Mills color</strong> — non-Abelian charge data with Jacobi identities; BCJ mirrors these in kinematics.</li>
+  <li><strong>Jacobi identity</strong> — \(c_s+c_t+c_u=0\); the algebraic pattern kinematic numerators can imitate.</li>
+  <li><strong>Post-Minkowskian (PM)</strong> — expansion in Newton’s \(G\), not velocity; useful for binary scattering observables.</li>
+  <li><strong>Kerr–Schild metric</strong> — a metric form where some classical solutions have clean single/double copies.</li>
+</ul></div>
+
+<h2 id="s1"><span class="num">1.</span>Build intuition before the slogan</h2>
+<ul>
+  <li>Gauge theory has two structures: <strong>color factors</strong> \(c_i\) and <strong>kinematic numerators</strong> \(n_i\).</li>
+  <li>Gravity has no color, but it has “more kinematics” — roughly spin-2 = spin-1 × spin-1.</li>
+  <li>The double copy is an amplitude-level recipe that reproduces gravity trees and guides loop/classical calculations. <span class="tt">[established]</span></li>
+</ul>
+<div class="box pitfall"><span class="lbl">Wrong mental model</span>
+<p>“Gravity is literally two photons glued together in every context.” No. The double copy is a precise relation between organized amplitude representations, and classical versions require specific dictionaries. Outside those conditions, the map can fail or need modification.</p></div>
+<details class="check"><summary>✓ Check yourself — what must kinematic numerators imitate?</summary><p>They must obey the same Jacobi identities as the color factors; this is color–kinematics duality.</p></details>
+
+<h2 id="s2"><span class="num">2.</span>The BCJ/KLT mechanism</h2>
+<div class="box eqn"><span class="lbl">Key equation — cubic-graph double copy</span>
+<p>$$\mathcal A_{\rm YM}=\sum_i \frac{c_i n_i}{D_i},\qquad \mathcal M_{\rm grav}=\sum_i \frac{n_i \tilde n_i}{D_i}.$$</p>
+<ul>
+  <li>\(\mathcal A_{\rm YM}\) — Yang–Mills amplitude.</li>
+  <li>\(\mathcal M_{\rm grav}\) — gravity amplitude.</li>
+  <li>\(i\) — cubic diagrams/graphs in the representation.</li>
+  <li>\(c_i\) — color factor; \(n_i,\tilde n_i\) — kinematic numerators from one or two gauge theories.</li>
+  <li>\(D_i\) — product of propagator denominators.</li>
+</ul></div>
+<ul>
+  <li>BCJ 0805.3993 introduced the kinematic Jacobi identity and reorganized gravity trees diagram by diagram. <span class="tt">[verified]</span></li>
+  <li>KLT relations prefigure the idea: gravity-tree amplitudes are sums of products of gauge-tree amplitudes. <span class="tt">[established]</span></li>
+</ul>
+<figure><div class="mermaid">
+flowchart LR
+  A["Yang-Mills: color cᵢ"] --> C["BCJ representation"]
+  B["Yang-Mills: numerator nᵢ"] --> C
+  C --> D["replace cᵢ with ñᵢ"]
+  D --> E["gravity amplitude"]
+</div><figcaption>The double copy is an algebraic replacement: color data out, a second kinematic copy in.</figcaption></figure>
+<details class="check"><summary>✓ Check yourself — what does \(D_i\) stay as?</summary><p>The propagator denominators stay the same; the replacement is in the numerator/color structure.</p></details>
+
+<h2 id="s3"><span class="num">3.</span>Quantum and classical flavors</h2>
+<ul>
+  <li><strong>Quantum amplitude double copy:</strong> loop graviton amplitudes and UV behavior, including supergravity studies.</li>
+  <li><strong>Classical double copy:</strong> exact or perturbative gravitational solutions from gauge-theory-like data, especially Kerr–Schild/Weyl/self-dual settings. <span class="tt">[established]</span></li>
+  <li><strong>GW connection:</strong> amplitudes feed PM scattering angle, impulse, and binary-inspiral calculations.</li>
+</ul>
+<div class="box intuition"><span class="lbl">The key translation</span>
+<p>For solo work, “gravity = gauge²” is useful only after choosing a <strong>single observable</strong>: one metric dictionary entry, one 1PM/2PM angle, one failure mode. Otherwise the field is too broad and crowded.</p></div>
+<details class="check"><summary>✓ Check yourself — why does PM matter for gravitational waves?</summary><p>PM methods compute classical scattering observables in powers of \(G\), which feed binary dynamics and waveform modeling.</p></details>
+
+<h2 id="s4"><span class="num">4.</span>Scope verdict — crowded, so go narrow</h2>
+<ul>
+  <li>The source calls the lane <strong>CROWDED &amp; FAST-MOVING</strong>: large groups push high-PM loop orders with heavy symbolic machinery.</li>
+  <li>Solo value is in <strong>dictionary-completing notes</strong>, <strong>independent cross-checks</strong>, or <strong>edge cases where Kerr–Schild/Weyl maps fail</strong>.</li>
+  <li>Safest core: classical double copy of one specified metric with Maxwell/Einstein consistency checks. <span class="tt">[believed open]</span></li>
+  <li>Verification debts: read Snowmass 2204.06547 in full; open Monteiro–O’Connell–White and recent classical-double-copy papers before claiming novelty. <span class="tt">[debt]</span></li>
+</ul>
+
+<h2 id="worked"><span class="num">5.</span>Worked example — tiny KLT/double-copy schematic</h2>
+<div class="box eqn"><span class="lbl">Four-point hand calculation</span>
+<p>Use the schematic four-point KLT relation:</p>
+<p>$$M_4(1,2,3,4)=-i\,s_{12}\,A_4(1,2,3,4)\,A_4(1,2,4,3).$$</p>
+<ul>
+  <li>\(M_4\) — gravity four-particle tree amplitude.</li>
+  <li>\(A_4\) — color-ordered gauge-theory tree amplitude.</li>
+  <li>\(s_{12}=(p_1+p_2)^2\) — Mandelstam invariant.</li>
+</ul>
+<p>Take \(s_{12}=2\), \(A_4(1234)=3i\), \(A_4(1243)=5\). Then</p>
+<p>$$M_4=-i(2)(3i)(5)=30.$$</p>
+<p>The arithmetic is not the physics; the structure is: <strong>one gravity answer from two gauge-theory answers plus a kinematic kernel</strong>.</p>
+</div>
+<details class="check"><summary>✓ Check yourself — if \(s_{12}=4\) with the same gauge amplitudes, what is \(M_4\)?</summary><p>\(M_4=-i(4)(3i)(5)=60\). Doubling the kernel doubles this schematic gravity amplitude.</p></details>
+
+<h2 id="trace"><span class="num">6.</span>End-to-end trace — one classical-double-copy project</h2>
+<table>
+  <tr><th>Step</th><th>What happens</th><th>State/value</th></tr>
+  <tr><td>0 · pick</td><td>Choose one stationary metric or one low-PM observable</td><td class="tt">bounded target</td></tr>
+  <tr><td>1 · reproduce</td><td>Redo a known double-copy example</td><td class="tt">credential</td></tr>
+  <tr><td>2 · dictionary</td><td>Identify single copy / zeroth copy data</td><td class="tt">gauge-side object</td></tr>
+  <tr><td>3 · verify</td><td>Check Maxwell/gauge equation and Einstein/GR equation</td><td class="tt">consistency</td></tr>
+  <tr><td>4 · limit</td><td>Recover known mass/charge/PM limit</td><td class="tt">sanity check</td></tr>
+  <tr><td>5 · increment</td><td>Document new parameter, edge case, or failure mode</td><td class="tt">publishable if novel</td></tr>
+</table>
+<div class="box intuition"><span class="lbl">What the trace reveals</span><p>The research plan is not “beat the amplitude groups”; it is “make one dictionary entry so clean that others can trust it.”</p></div>
+
+<h2 id="recap">Recap — rebuild it yourself</h2>
+<div class="box check"><span class="lbl">Reconstruct the chain</span><ol>
+  <li>What is being replaced in BCJ double copy? <a class="ref" href="#s2">(§2)</a></li>
+  <li>How does the four-point KLT schematic show gravity from gauge products? <a class="ref" href="#worked">(worked)</a></li>
+  <li>Why is high-PM loop order not the solo target? <a class="ref" href="#s4">(§4)</a></li>
+  <li>Name one safe solo deliverable. <a class="ref" href="#trace">(trace)</a></li>
+  <li>Teach it back using the two-overlays analogy.</li>
+</ol></div>
+
+<h2 id="glossary">Glossary</h2>
+<table>
+  <tr><th>Term</th><th>Plain meaning</th></tr>
+  <tr><td>BCJ duality</td><td>Kinematic numerators can obey the same Jacobi algebra as color factors.</td></tr>
+  <tr><td>KLT relation</td><td>Tree-level gravity amplitudes as sums/products of gauge-theory amplitudes.</td></tr>
+  <tr><td>PM expansion</td><td>Expansion in Newton’s constant \(G\), useful for scattering observables.</td></tr>
+  <tr><td>Kerr–Schild</td><td>A metric form that often makes classical double-copy maps transparent.</td></tr>
+  <tr><td>Single copy</td><td>The gauge-theory object associated with a gravity solution.</td></tr>
+</table>
+
+<h2 id="refs">References &amp; further study</h2>
+<h4>Sources named in the note</h4>
+<ol class="refs">
+  <li>Bern, Carrasco &amp; Johansson. <strong>New Relations for Gauge-Theory Amplitudes.</strong> <a class="ref" href="https://arxiv.org/abs/0805.3993" target="_blank">arXiv:0805.3993</a> <span class="tt">[verified]</span>.</li>
+  <li>Adamo et al. <strong>Snowmass White Paper: the Double Copy and its Applications.</strong> <a class="ref" href="https://arxiv.org/abs/2204.06547" target="_blank">arXiv:2204.06547</a> <span class="tt">[verified]</span>.</li>
+  <li>Monteiro–O’Connell–White, black holes and the double copy <span class="tt">[unverified]</span>; KMOC formalism <span class="tt">[unverified]</span>; 3PM Hamiltonian from amplitudes <span class="tt">[unverified]</span>.</li>
+</ol>
+<h4>Best next things to read</h4>
+<ol class="refs"><li>Previous → <a class="ref" href="qgr-land.html">Landscape · Reconciling QM &amp; Relativity</a>; Next → <a class="ref" href="qgr-tt.html">Lane · Tabletop Quantum Gravity</a>.</li></ol>
+<div class="navbtns"><a href="qgr-land.html">◀ QG Landscape</a><a class="r" href="qgr-tt.html">Tabletop QG ▶</a></div>
+<div class="foot">Quantum Gravity — study notes · Note 26 · Built for learning (WHY→HOW · worked example · trace · check-yourself).</div>
+</article>
+</div>
+</body>
+</html>

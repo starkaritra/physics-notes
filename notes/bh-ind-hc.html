@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lane · Holographic Complexity</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc">
+  <p class="kicker">On this page</p><a href="#hook">Why this matters</a><a href="#prereq">Prerequisites (30-sec)</a><a href="#s1">1 · Complexity growth</a><a href="#s2">2 · What is already proven</a><a href="#s3">3 · The narrow white-space</a><a href="#s4">4 · Laptop tractability</a><a href="#worked">5 · Worked example</a><a href="#trace">6 · End-to-end trace</a><a href="#recap">Recap (as questions)</a><a href="#glossary">Glossary</a><a href="#refs">References</a><p class="prog">Black Hole · Induction · Note 13 of 43</p>
+</nav>
+<article>
+<div class="hero"><div class="series">Black Hole · Induction · Lane</div><h1>Lane · Holographic Complexity</h1><p class="lead">Complexity grows like a black-hole interior, but the proven headline is crowded; the lane lives only in finite-size correction laws.</p><div class="meta"><span class="pill">🧮 random circuits</span><span class="pill">📉 finite-size corrections</span><span class="pill">📄 Source: holographic-complexity\SCOPING.md</span></div></div>
+<section id="hook"><div class="box why"><span class="lbl">Why this matters</span><ul><li>In holography, black-hole interiors appear to keep growing long after ordinary entropy saturates.</li><li>The toy observable is <strong>circuit complexity</strong>: the minimum number of simple gates needed to prepare a state or unitary.</li><li>The scoping verdict is blunt: <strong>linear growth → exponential-time saturation is already a theorem</strong>; SR cannot claim that as discovery. <span class="tt">[known]</span></li><li>The live target is the <strong>subleading finite-size structure</strong>, especially a growth-slope correction. <span class="tt">[believed open]</span></li></ul></div><div class="box analogy"><span class="lbl">Running analogy — learning a city's traffic law</span><p>Everyone already knows traffic moves forward then jams at rush hour. A useful discovery is not "cars move." It is the small correction: how the jam time shifts with number of lanes, traffic lights, and shortcuts.</p></div></section>
+<div class="box prereq" id="prereq"><span class="lbl">Prerequisites — 30-second refresher</span><ul><li><strong>Quantum circuit</strong> — a sequence of gates; complexity counts the shortest sequence.</li><li><strong>Random circuit</strong> — gates chosen randomly; a tractable toy for scrambling and growth.</li><li><strong>Holographic complexity</strong> — complexity as a dual of interior growth, e.g. Complexity=Volume. <span class="tt">[conceptual backdrop]</span></li><li><strong>k-design</strong> — random circuits imitating Haar randomness up to k moments; needed for rigorous growth bounds.</li><li><strong>Finite-size correction</strong> — the $1/n$-type deviation from the infinite-size law; this is the proposed white-space.</li></ul></div>
+<h2 id="s1"><span class="num">1.</span>Complexity growth from the ground up</h2><ul><li>A state may have tiny entropy but huge <strong>preparation difficulty</strong>.</li><li>For generic random circuits, the shortest description grows roughly linearly for a very long time.</li><li>Eventually almost all unitaries are already maximally complex, so growth saturates.</li><li>Black-hole analogy: entropy plateaus early; interior volume / complexity can keep growing.</li></ul><div class="box eqn"><span class="lbl">Key equation — the proven envelope vs. the target</span><p>$$ C_n(t) \approx c(n)t \quad \text{before saturation},\qquad c(n)=c_\infty-\frac{a}{n}+\cdots $$</p><ul><li>$C_n(t)$ — circuit complexity for $n$ qubits after time/depth $t$.</li><li>$c(n)$ — finite-$n$ growth slope.</li><li>$c_\infty$ — infinite-size slope.</li><li>$a/n$ — example of the kind of subleading correction the lane wants SR to conjecture and a human to derive.</li></ul></div><details class="check"><summary>✓ Check yourself — what would be a bad Paper A headline?</summary><p>"SR discovers linear complexity growth." The source says that headline is already proven and crowded.</p></details>
+<h2 id="s2"><span class="num">2.</span>What is already proven</h2><ul><li>HFKEH 2022 <span class="tt">2106.05305</span> proves linear complexity growth to exponential-time saturation for Haar 2-qubit-gate circuits. <span class="tt">[known]</span></li><li>Brandão et al. <span class="tt">1912.04297</span> connect k-designs and complexity growth with rigorous lower bounds. <span class="tt">[known]</span></li><li>Du–Liu–Ma <span class="tt">2408.16602</span> strengthens growth theorems to measurement/open settings. <span class="tt">[known]</span></li><li>Holographic backdrop: Stanford–Susskind <span class="tt">1406.2678</span>, Susskind–Zhao <span class="tt">1408.2823</span>, Brown–Susskind <span class="tt">1701.01107</span>, Nielsen <span class="tt">quant-ph/0502070</span>.</li></ul><figure><div class="mermaid">flowchart LR
+A["Known theorem:<br/>linear growth"] --> B["Known envelope:<br/>exp-time saturation"]
+B --> C["Do not rediscover"]
+A --> D["Open-ish:<br/>finite-n slope prefactor"]
+D --> E["SR conjecture"]
+E --> F["human proof"]
+</div></figure><figcaption>The safe path runs around the theorem, not through it.</figcaption>
+<h2 id="s3"><span class="num">3.</span>The narrow white-space</h2><ul><li><strong>Method × domain pairing</strong>: no arXiv paper applies SR/ML to discover laws of complexity growth; DeQompile <span class="tt">2504.08310</span> uses SR to decompile circuits, a different target. <span class="tt">[believed; strong on arXiv]</span></li><li><strong>Best analytic core</strong>: finite-size correction law for the growth slope $c(n)$. <span class="tt">[believed open]</span></li><li><strong>Other cores</strong>: saturation-time distribution; quantitative switchback timing in an explicit random-circuit ensemble. <span class="tt">[believed open]</span> / <span class="tt">[guess]</span></li></ul><div class="box pitfall"><span class="lbl">Wrong mental model — "empty SR search means broad novelty"</span><p>Empty SR×complexity hits only prove the pairing is open. They do not make the physics headline open. The source explicitly says the headline is crowded and proven.</p></div><details class="check"><summary>✓ Check yourself — name the safest core.</summary><p>Finite-size correction to the complexity-growth slope, e.g. the $n$-dependence of $c(n)$ for a specified random-circuit ensemble.</p></details>
+<h2 id="s4"><span class="num">4.</span>Laptop tractability</h2><ul><li><strong>Data</strong>: Clifford/stabilizer proxies and small-$n$ exact circuits are laptop-trivial.</li><li><strong>SR</strong>: fit correction forms such as $c_\infty-a/n$, saturation-time distribution parameters, or switchback delays.</li><li><strong>Derivation toolkit</strong>: design theory, Nielsen geometry, and possibly Lieb–Robinson/operator-growth arguments.</li><li><strong>Verification debt</strong>: retry Semantic Scholar; full-read HFKEH and <span class="tt">2408.16602</span> to confirm core #1 is not already answered.</li></ul><div class="box check"><span class="lbl">Honest verdict</span><p>This is a <strong>lower-risk data lane</strong> with a bounded proof target. It is publishable only as fine-structure discovery, not as rediscovery of linear growth. <span class="tt">[believed open]</span></p></div>
+<h2 id="worked"><span class="num">5.</span>Worked example — a tiny complexity count</h2><div class="box eqn"><span class="lbl">Step-by-step with real numbers</span><p>Take 2 qubits. Start from $|00\rangle$ and allow gates $H_1$ and $\mathrm{CNOT}_{1\to2}$.</p><p>$$ |00\rangle \xrightarrow{H_1} \frac{|00\rangle+|10\rangle}{\sqrt2} $$</p><p>Then apply CNOT:</p><p>$$ \frac{|00\rangle+|10\rangle}{\sqrt2} \xrightarrow{\mathrm{CNOT}} \frac{|00\rangle+|11\rangle}{\sqrt2}. $$</p><p>The Bell state needs at most two gates in this gate set:</p><p>$$ C(|\Phi^+\rangle)\le 2. $$</p><p>In real random-circuit studies, we track how such minimal gate counts grow with depth and $n$.</p></div><details class="check"><summary>✓ Check yourself — if the gate set also allowed the Bell-preparing two-qubit gate directly, what happens?</summary><p>The complexity in that gate set could drop to 1. Complexity is always defined relative to a gate set and tolerance.</p></details>
+<h2 id="trace"><span class="num">6.</span>End-to-end trace — complexity-growth research loop</h2><table><tr><th>Step</th><th>What happens</th><th>State/value</th></tr><tr><td>0 · ensemble</td><td>Choose Haar 2-qubit random circuits or Clifford proxy</td><td class="tt">specified model</td></tr><tr><td>1 · data</td><td>Estimate $C_n(t)$ for small $n,t$</td><td class="tt">curves</td></tr><tr><td>2 · fit</td><td>SR proposes $c(n)=c_\infty-a/n+\cdots$</td><td class="tt">candidate law</td></tr><tr><td>3 · filter</td><td>Reject known linear-growth claim</td><td class="tt">finite-size only</td></tr><tr><td>4 · proof target</td><td>Derive leading $a/n$ from design/Nielsen tools</td><td class="tt">Paper B core</td></tr></table><div class="box intuition"><span class="lbl">What the trace reveals</span><p>The ML is useful because it compresses noisy small-system data into a theorem-shaped target. It is not allowed to replace the theorem.</p></div><details class="check"><summary>✓ Check yourself — what validation debt remains before committing?</summary><p>Retry a second-index search and full-read the flagship theorem discussions to ensure the chosen finite-size correction is not already in closed form.</p></details>
+<h2 id="recap">Recap — rebuild it yourself</h2><div class="box check"><span class="lbl">Reconstruct the chain</span><ol><li>Define circuit complexity using the Bell-state example. <a class="ref" href="#worked">(worked)</a></li><li>What is already proven by HFKEH? <a class="ref" href="#s2">(§2)</a></li><li>Why is the lane only partially covered? <a class="ref" href="#s3">(§3)</a></li><li>What makes it laptop-tractable? <a class="ref" href="#s4">(§4)</a></li><li>Teach it back using the traffic analogy.</li></ol></div>
+<h2 id="glossary">Glossary</h2><table><tr><th>Term</th><th>Plain meaning</th></tr><tr><td>Circuit complexity</td><td>Shortest gate count needed to prepare a state/unitary.</td></tr><tr><td>Holographic complexity</td><td>Proposal that boundary complexity tracks black-hole interior growth.</td></tr><tr><td>k-design</td><td>A random circuit ensemble matching Haar randomness up to k-th moments.</td></tr><tr><td>Switchback</td><td>Delay/cancellation in complexity growth for precursor-like circuits.</td></tr><tr><td>Finite-size correction</td><td>Deviation at finite qubit number from the large-$n$ law.</td></tr></table>
+<h2 id="refs">References &amp; further study</h2><h4>Sources named in the note</h4><ol class="refs"><li>HFKEH 2022 <a class="ref" href="https://arxiv.org/abs/2106.05305" target="_blank">arXiv:2106.05305</a> <span class="tt">[known]</span>.</li><li>Brandão et al. <a class="ref" href="https://arxiv.org/abs/1912.04297" target="_blank">1912.04297</a> <span class="tt">[known]</span>.</li><li>Du–Liu–Ma <a class="ref" href="https://arxiv.org/abs/2408.16602" target="_blank">2408.16602</a> <span class="tt">[known]</span>.</li><li>Stanford–Susskind <a class="ref" href="https://arxiv.org/abs/1406.2678" target="_blank">1406.2678</a>; Susskind–Zhao <a class="ref" href="https://arxiv.org/abs/1408.2823" target="_blank">1408.2823</a>; Brown–Susskind <a class="ref" href="https://arxiv.org/abs/1701.01107" target="_blank">1701.01107</a>; Nielsen <a class="ref" href="https://arxiv.org/abs/quant-ph/0502070" target="_blank">quant-ph/0502070</a>.</li><li>DeQompile <a class="ref" href="https://arxiv.org/abs/2504.08310" target="_blank">2504.08310</a>; phantom <span class="tt">2106.12587</span> is not the claimed SR paper — do not cite it.</li></ol><h4>Best next things to read</h4><ol class="refs"><li>Previous → <a class="ref" href="bh-strategy.html">Induction · The Barbell Strategy</a>; Next → <a class="ref" href="bh-ind-pc.html">Lane · Page-Curve Corrections</a>.</li></ol><div class="navbtns"><a href="bh-strategy.html">◀ Induction · Barbell Strategy</a><a class="r" href="bh-ind-pc.html">Lane · Page-Curve Corrections ▶</a></div><div class="foot">Black Hole induction — study notes · Note 13 · Built for learning (WHY→HOW · worked example · trace · check-yourself).</div>
+</article>
+</div>
+</body>
+</html>

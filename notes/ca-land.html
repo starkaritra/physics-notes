@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landscape · Computational Astrophysics</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc">
+  <p class="kicker">On this page</p>
+  <a href="#hook">Why this matters</a>
+  <a href="#prereq">Prerequisites (30-sec)</a>
+  <a href="#s1">1 · The map</a>
+  <a href="#s2">2 · The collaboration doors</a>
+  <a href="#s3">3 · The solo-project menu</a>
+  <a href="#s4">4 · The honest strategy</a>
+  <a href="#worked">5 · Worked example</a>
+  <a href="#trace">6 · End-to-end trace</a>
+  <a href="#recap">Recap (as questions)</a>
+  <a href="#glossary">Glossary</a>
+  <a href="#refs">References</a>
+  <p class="prog">Computational Astrophysics · Note 30 of 43</p>
+</nav>
+
+<article>
+<div class="hero">
+  <div class="series">Computational Astrophysics · Landscape · CARM</div>
+  <h1>Landscape · Computational Astrophysics</h1>
+  <p class="lead">A door-opening map for an ML / large-data / evaluation specialist: where astro needs you, what artifact to ship, and which claims are verified.</p>
+  <div class="meta">
+    <span class="pill">🛰 Open data + public challenges</span>
+    <span class="pill">🧪 Evaluation as wedge</span>
+    <span class="pill">📄 Source: landscape.CARM.md</span>
+  </div>
+</div>
+
+<section id="hook">
+<div class="box why">
+  <span class="lbl">Why this matters</span>
+  <ul>
+    <li>Modern astrophysics is no longer short of photons; it is short of <strong>trustworthy pipelines</strong> that turn huge data streams into calibrated scientific claims.</li>
+    <li>The source's thesis is strategic: an ML specialist can enter by shipping a <strong>public, citable artifact</strong>, not by waiting for formal collaboration membership.</li>
+    <li>The best wedge is <strong>foundation-model evaluation</strong>: data and models exist; rigorous leakage, calibration, OOD, and benchmark standards are immature.</li>
+  </ul>
+</div>
+<div class="box analogy">
+  <span class="lbl">Running analogy — becoming the scale-maker</span>
+  <p>Imagine a new gold-rush town. Many people build mines; the person everyone trusts is the one who builds the <strong>scale</strong> that weighs the gold. In CARM, models are the mines; <strong>evaluation suites</strong> are the scale.</p>
+</div>
+</section>
+
+<div class="box prereq" id="prereq">
+  <span class="lbl">Prerequisites — 30-second refresher</span>
+  <ul>
+    <li><strong>Survey astronomy</strong> — telescopes repeatedly image or measure huge sky regions; it creates classification, redshift, anomaly, and time-domain pipelines.</li>
+    <li><strong>Open challenge</strong> — a frozen task with public data and scoring; needed because it gives an outsider a verifiable credential.</li>
+    <li><strong>Foundation model</strong> — a general pretrained model adapted to many tasks; here, across images, spectra, time-series, and metadata.</li>
+    <li><strong>Evaluation harness</strong> — code + data splits + metrics that make model comparisons fair; this is CARM's best-fit contribution.</li>
+    <li><strong>Calibration</strong> — whether predicted probabilities/intervals match reality; astrophysics needs calibrated uncertainty, not just accuracy.</li>
+  </ul>
+</div>
+
+<h2 id="s1"><span class="num">1.</span>The map — where ML skill meets astro need</h2>
+<ul>
+  <li><strong>Large optical surveys:</strong> Rubin/LSST will create a 10-year movie of the sky; classification and characterization become the bottleneck. <span class="tt">[verified]</span> https://www.lsst.org/about</li>
+  <li><strong>Gravitational waves:</strong> detection in noise, glitch classification, and simulation-based inference have open data via GWOSC. <span class="tt">[verified]</span> https://gwosc.org/</li>
+  <li><strong>Cosmology simulations:</strong> CAMELS is purpose-built for ML parameter inference from simulated fields. <span class="tt">[verified]</span> https://arxiv.org/abs/2010.00619</li>
+  <li><strong>Foundation models:</strong> The Multimodal Universe and Polymathic AI make the field benchmark-ready. <span class="tt">[verified]</span> https://arxiv.org/abs/2412.02527 ; https://polymathic-ai.org/</li>
+</ul>
+<div class="box eqn">
+  <span class="lbl">Key equation — why calibration is scientific, not cosmetic</span>
+  <p>$$ \text{coverage}_{90}=\frac{\#\{y_i\in [\ell_i,u_i]\}}{N} $$</p>
+  <ul>
+    <li>$y_i$ — the true target for object/event $i$.</li>
+    <li>$[\ell_i,u_i]$ — the model's claimed 90% interval.</li>
+    <li>$N$ — number of test cases.</li>
+    <li>A calibrated scientific model should have $\text{coverage}_{90}\approx0.90$, not just low error.</li>
+  </ul>
+</div>
+<figure>
+<div class="mermaid">
+flowchart LR
+  A["Public astro data"] --> B["Model or pipeline"]
+  B --> C["Metric + calibration"]
+  C --> D["Citable artifact"]
+  D --> E["PR / challenge result"]
+  E --> F["Warm collaboration door"]
+</div>
+<figcaption>CARM's repeated pattern: data → model → metric → artifact → collaboration.</figcaption>
+</figure>
+<details class="check"><summary>✓ Check yourself — why is evaluation a wedge rather than a side quest?</summary>
+<p>Because data and models already exist, but agreed leakage-controlled, calibrated, OOD-aware comparisons are immature. Whoever defines fair comparison shapes what later papers cite.</p></details>
+
+<h2 id="s2"><span class="num">2.</span>The collaboration doors — pick public artifacts first</h2>
+<ul>
+  <li><strong>Foundation models & benchmarks:</strong> best fit. Build evaluation suites on Multimodal Universe / Polymathic-type ecosystems. <span class="tt">[verified]</span></li>
+  <li><strong>Real-time AI:</strong> A3D3 and CERN openlab are industry-adjacent homes for latency, compression, and serving-at-scale skill. <span class="tt">[verified]</span> https://a3d3.ai/ ; https://openlab.cern/</li>
+  <li><strong>GW ML:</strong> MLGWSC-1 and DINGO make a clean open-data on-ramp. <span class="tt">[verified]</span> 2209.11146 ; 2106.12594</li>
+  <li><strong>ESA / NASA accelerators:</strong> Ariel and FDL are people-network doors. FDL's current themes/window need confirmation. <span class="tt">[verified existence]</span> https://fdl.ai/</li>
+</ul>
+<div class="box pitfall">
+  <span class="lbl">Wrong mental model — "I need to be invited before I can contribute"</span>
+  <p>CARM says the opposite: <strong>contribute before asking</strong>. A challenge score, benchmark repo, or serious PR is a stronger first email than a credential list.</p>
+</div>
+<details class="check"><summary>✓ Check yourself — which door best matches an ML eval specialist?</summary>
+<p>Foundation-model evaluation: it directly uses benchmarking, leakage checks, calibration, OOD analysis, and large-data discipline.</p></details>
+
+<h2 id="s3"><span class="num">3.</span>The solo-project menu — what can be shipped</h2>
+<table>
+  <tr><th>Project</th><th>Core artifact</th><th>Compute verdict</th></tr>
+  <tr><td>Astro foundation-model eval</td><td>Named benchmark + leakage/calibration/OOD suite</td><td class="tt">low–moderate</td></tr>
+  <tr><td>ESA Ariel exoplanets</td><td>Kaggle notebook + uncertainty-first method write-up</td><td class="tt">moderate</td></tr>
+  <tr><td>GW ML</td><td>MLGWSC detection eval or DINGO calibration study</td><td class="tt">moderate, scoped</td></tr>
+  <tr><td>PLAsTiCC / transients</td><td>Time-series classifier + calibration analysis</td><td class="tt">moderate</td></tr>
+  <tr><td>Real-time triggers</td><td>Latency/edge inference pipeline</td><td class="tt">patent-leaning, scope carefully</td></tr>
+</table>
+<ul>
+  <li>Every strong option has the same skeleton: <strong>public data → reproducible method → metric → write-up</strong>.</li>
+  <li>The source's recommended sequence is: choose one solo artifact, ship it, PR it, submit to ML4PS/ML4Astro, and use it for targeted outreach.</li>
+</ul>
+
+<h2 id="s4"><span class="num">4.</span>The honest strategy — citable does not mean overclaiming</h2>
+<ul>
+  <li><strong>Keep tags:</strong> CARM uses <span class="tt">[verified]</span> for opened sources and <span class="tt">[confirm]</span> for likely-but-not-opened items.</li>
+  <li><strong>Do not overstate current roles:</strong> people move; affiliations and contacts must be verified before outreach.</li>
+  <li><strong>Patent/IP warning:</strong> public repos, Kaggle notebooks, and preprints can be public disclosure; choose open-science vs IP track before posting.</li>
+  <li><strong>Confidence:</strong> medium-high on landscape and entry points; medium on exact current-year opportunities and affiliations.</li>
+</ul>
+<div class="box intuition">
+  <span class="lbl">The strategic principle</span>
+  <p>Do not try to "join astrophysics" abstractly. Become useful to a specific pipeline by making its results more comparable, calibrated, or reproducible.</p>
+</div>
+<details class="check"><summary>✓ Check yourself — what makes a public artifact collaboration-ready?</summary>
+<p>It is reproducible, tied to a real source/benchmark, has honest limitations, and solves a maintainer's pain: fair splits, metrics, calibration, speed, or robustness.</p></details>
+
+<h2 id="worked"><span class="num">5.</span>Worked example — calibration on five toy predictions</h2>
+<p>Suppose a transient classifier makes five 80% confidence claims that an object is class A.</p>
+<div class="box eqn">
+  <span class="lbl">Step-by-step with real numbers</span>
+  <p>Predicted probability: $$p_i=0.80\quad\text{for all }i=1,\ldots,5.$$</p>
+  <p>Outcomes: $$y=(1,1,0,1,0),\qquad \sum_i y_i=3.$$</p>
+  <p>Empirical accuracy in this confidence bin:</p>
+  <p>$$\hat{p}=\frac{3}{5}=0.60.$$</p>
+  <p>One-bin calibration error:</p>
+  <p>$$|p-\hat{p}|=|0.80-0.60|=0.20.$$</p>
+  <p>The model is not just "wrong twice"; it is <strong>overconfident</strong> by 20 percentage points in this bin.</p>
+</div>
+<details class="check"><summary>✓ Check yourself — if four of five labels were correct, what is the one-bin error?</summary>
+<p>$\hat p=4/5=0.80$, so $|0.80-0.80|=0$. For this tiny bin, the confidence is perfectly calibrated.</p></details>
+
+<h2 id="trace"><span class="num">6.</span>End-to-end trace — one CARM project pipeline</h2>
+<table>
+  <tr><th>Step</th><th>What happens</th><th>State/value</th></tr>
+  <tr><td>0 · choose</td><td>Pick foundation-model evaluation as the wedge</td><td class="tt">project #1</td></tr>
+  <tr><td>1 · data</td><td>Stream a subset of Multimodal Universe tasks</td><td class="tt">images/spectra/tables</td></tr>
+  <tr><td>2 · model</td><td>Run released models or frozen embeddings</td><td class="tt">no pretraining</td></tr>
+  <tr><td>3 · metric</td><td>Report accuracy/RMSE plus leakage, calibration, OOD slices</td><td class="tt">eval harness</td></tr>
+  <tr><td>4 · artifact</td><td>Release repo + short paper + leaderboard</td><td class="tt">citable</td></tr>
+  <tr><td>5 · door</td><td>Open PR / email maintainers with concrete contribution</td><td class="tt">warm intro</td></tr>
+</table>
+<div class="box intuition">
+  <span class="lbl">What the trace reveals</span>
+  <p>The collaboration door opens because the artifact reduces someone else's uncertainty: it says which model works, where it fails, and whether its confidence can be trusted.</p>
+</div>
+
+<h2 id="recap">Recap — rebuild it yourself</h2>
+<div class="box check">
+  <span class="lbl">Reconstruct the chain</span>
+  <ol>
+    <li>Why is computational astrophysics a data/evaluation problem now? <a class="ref" href="#s1">(§1)</a></li>
+    <li>Why is foundation-model evaluation CARM's best-fit wedge? <a class="ref" href="#s2">(§2)</a></li>
+    <li>Name three solo artifacts that can be public and citable. <a class="ref" href="#s3">(§3)</a></li>
+    <li>What do <span class="tt">[verified]</span> and <span class="tt">[confirm]</span> force you to be honest about? <a class="ref" href="#s4">(§4)</a></li>
+    <li>Teach it back: explain the scale-maker analogy in one minute.</li>
+  </ol>
+</div>
+
+<h2 id="glossary">Glossary</h2>
+<table>
+  <tr><th>Term</th><th>Plain meaning</th></tr>
+  <tr><td>CARM</td><td>The Computational Astrophysics Research Map: a strategy document for projects and collaboration doors.</td></tr>
+  <tr><td>Wedge</td><td>The narrow, high-value contribution that gets you into a field.</td></tr>
+  <tr><td>OOD</td><td>Out-of-distribution: data unlike the training set, e.g. another survey or instrument.</td></tr>
+  <tr><td>ML4PS</td><td>Machine Learning and the Physical Sciences workshop ecosystem.</td></tr>
+  <tr><td>Public artifact</td><td>A repo, benchmark, challenge result, notebook, or paper others can inspect and cite.</td></tr>
+</table>
+
+<h2 id="refs">References &amp; further study</h2>
+<h4>Sources named in the source map</h4>
+<ol class="refs">
+  <li>Rubin/LSST overview — <a class="ref" href="https://www.lsst.org/about" target="_blank">https://www.lsst.org/about</a> <span class="tt">[verified]</span></li>
+  <li>The Multimodal Universe — <a class="ref" href="https://arxiv.org/abs/2412.02527" target="_blank">arXiv:2412.02527</a> <span class="tt">[verified]</span></li>
+  <li>Polymathic AI — <a class="ref" href="https://polymathic-ai.org/" target="_blank">https://polymathic-ai.org/</a> <span class="tt">[verified]</span></li>
+  <li>GWOSC — <a class="ref" href="https://gwosc.org/" target="_blank">https://gwosc.org/</a> <span class="tt">[verified]</span>; MLGWSC-1 <a class="ref" href="https://arxiv.org/abs/2209.11146" target="_blank">arXiv:2209.11146</a> <span class="tt">[verified]</span>; DINGO <a class="ref" href="https://arxiv.org/abs/2106.12594" target="_blank">arXiv:2106.12594</a> <span class="tt">[verified]</span></li>
+  <li>A3D3 — <a class="ref" href="https://a3d3.ai/" target="_blank">https://a3d3.ai/</a>; CERN openlab — <a class="ref" href="https://openlab.cern/" target="_blank">https://openlab.cern/</a> <span class="tt">[verified]</span></li>
+  <li>Ariel Data Challenge — <a class="ref" href="https://www.ariel-datachallenge.space/" target="_blank">https://www.ariel-datachallenge.space/</a> and Kaggle 2025 page <span class="tt">[verified]</span></li>
+</ol>
+<h4>Best next things to read</h4>
+<ol class="refs"><li>Previous → <a class="ref" href="qgr-iq.html">QGR · Information &amp; Quantum Gravity</a>; Next → <a class="ref" href="ca-gw.html">Project · ML Gravitational Waves</a>.</li></ol>
+
+<div class="navbtns">
+  <a href="qgr-iq.html">◀ QGR · IQ</a>
+  <a class="r" href="ca-gw.html">Project · ML Gravitational Waves ▶</a>
+</div>
+<div class="foot">Computational Astrophysics — study notes · Note 30 · Built for learning (WHY→HOW · worked example · trace · check-yourself). Diagrams: Mermaid · Equations: MathJax.</div>
+</article>
+</div>
+</body>
+</html>

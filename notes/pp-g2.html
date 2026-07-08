@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Muon g-2 Anomaly</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc"><p class="kicker">On this page</p><a href="#hook">Why this matters</a><a href="#prereq">Prerequisites (30-sec)</a><a href="#s1">1 · Magnetic anomaly</a><a href="#s2">2 · Hadronic bottleneck</a><a href="#s3">3 · 2025 verdict</a><a href="#s4">4 · What remains open</a><a href="#worked">Worked example</a><a href="#trace">End-to-end trace</a><a href="#recap">Recap (as questions)</a><a href="#glossary">Glossary</a><a href="#refs">References</a><p class="prog">Particle Physics · Note 38 of 43</p></nav>
+<article>
+<div class="hero"><div class="series">Particle Physics · Open Problem</div><h1>The Muon g-2 Anomaly</h1><p class="lead">The famous 2021 muon magnetism tension mostly faded after the 2025 lattice-HVP consensus; the live puzzle is now hadronic theory versus theory.</p><div class="meta"><span class="pill">🧲 precision magnetism</span><span class="pill">📉 current ≈0.9σ</span><span class="pill">🧮 HVP puzzle</span><span class="pill">📄 Source: OP-muon-g-2.md</span></div></div>
+<section id="hook"><div class="box why"><span class="lbl">Why this matters</span><ul><li>Muon $g\!-\!2$ is a clean precision window: unknown virtual particles could shift the muon's magnetic moment.</li><li>In 2021 the gap was advertised as $\sim4.2\sigma$.</li><li>As of the 2025 Theory Initiative update, using lattice HVP, experiment and SM agree at about $0.9\sigma$. <span class="tt">[verified]</span></li><li>The remaining problem is not discovery but hadronic-QCD method disagreement.</li></ul></div><div class="box analogy"><span class="lbl">Running analogy — the antenna and the fog</span><p>The muon is a sensitive antenna for hidden particles. But the antenna reading must be corrected for a foggy hadronic background. In 2025, the fog estimate changed enough that the "signal" nearly vanished.</p></div></section>
+<div class="box prereq" id="prereq"><span class="lbl">Prerequisites — 30-second refresher</span><ul><li><strong>Magnetic moment</strong> — spin makes a charged particle act like a magnet.</li><li><strong>Loop correction</strong> — virtual particles shift observables; needed for $a_\mu$.</li><li><strong>QED/EW</strong> — electromagnetic/weak pieces, known very precisely.</li><li><strong>HVP</strong> — hadronic vacuum polarization; the dominant theory uncertainty.</li><li><strong>Standard deviation</strong> — significance; needed to understand why $0.9\sigma$ is no anomaly.</li></ul></div>
+<h2 id="s1"><span class="num">1.</span>Magnetic anomaly</h2><ul><li><strong>Dirac baseline:</strong> $g=2$.</li><li><strong>Quantum reality:</strong> virtual particles shift $g$ slightly above 2.</li><li><strong>Muon advantage:</strong> heavier than electron, so more sensitive to heavy new physics. <span class="tt">[settled]</span></li></ul><div class="box eqn"><span class="lbl">Key equation — definition</span><p>$$\vec\mu=g{q\over2m}\vec S,
+\qquad a={g-2\over2}.$$</p><ul><li>$\vec\mu$ is magnetic moment.</li><li>$q,m,\vec S$ are charge, mass, spin.</li><li>$a$ isolates the quantum excess.</li></ul></div><figure><div class="mermaid">flowchart LR
+M["muon spin"] --> C["virtual cloud"]
+C --> A["a_mu"]
+A --> N["possible new physics"]
+</div><figcaption>The anomaly is the cloud's contribution to the muon's magnetism.</figcaption></figure><details class="check"><summary>✓ Check yourself — why is the muon special?</summary><p>New-physics effects often scale as $m_\ell^2/\Lambda_{NP}^2$, so the muon's mass gives much larger sensitivity than the electron.</p></details>
+<h2 id="s2"><span class="num">2.</span>Hadronic bottleneck</h2><ul><li><strong>SM pieces:</strong> QED + electroweak + HVP + HLbL.</li><li><strong>Under control:</strong> QED and electroweak. <span class="tt">[settled]</span></li><li><strong>Contentious:</strong> HVP can be computed data-driven from $e^+e^-\to$ hadrons, or directly with lattice QCD.</li></ul><div class="box eqn"><span class="lbl">Key equation — SM sum</span><p>$$a_\mu^{\rm SM}=a_\mu^{\rm QED}+a_\mu^{\rm EW}+a_\mu^{\rm HVP}+a_\mu^{\rm HLbL}.$$</p><ul><li>HVP dominates the uncertainty.</li><li>HLbL is smaller and now reasonably controlled.</li></ul></div><div class="box pitfall"><span class="lbl">Pitfall — "Fermilab killed/created the anomaly"</span><p>No. The experimental value stayed stable; the decisive status change came from the SM prediction, especially the HVP choice.</p></div><details class="check"><summary>✓ Check yourself — name the two HVP routes</summary><p>Dispersive/data-driven integrals over measured $e^+e^-\to$ hadrons, and first-principles lattice QCD correlators.</p></details>
+<h2 id="s3"><span class="num">3.</span>2025 verdict</h2><ul><li><strong>2020 white paper:</strong> data-driven HVP produced the old $\sim4.2\sigma$ discrepancy. <span class="tt">[verified]</span></li><li><strong>BMW lattice 2020:</strong> larger HVP pulled the SM upward. <span class="tt">[verified]</span></li><li><strong>CMD-3 2023:</strong> higher $e^+e^-\to\pi^+\pi^-$ cross section disrupted the old data-driven consensus. <span class="tt">[verified]</span></li><li><strong>2025 white paper:</strong> adopted the lattice-QCD average; SM and experiment differ by about $0.9\sigma$. <span class="tt">[verified]</span></li></ul><figure><div class="mermaid">flowchart TB
+OLD["2020 data-driven HVP"] --> GAP["~4.2σ gap"]
+BMW["BMW + lattice"] --> UP["SM prediction higher"]
+CMD["CMD-3 ππ high"] --> SPLIT["e+e- inputs split"]
+UP --> WP["2025 WP: lattice consensus"]
+WP --> OK["~0.9σ: SM-consistent"]
+</div><figcaption>The anomaly moved because the theory number moved.</figcaption></figure><details class="check"><summary>✓ Check yourself — current evidence for BSM?</summary><p>No. Under the 2025 lattice-HVP consensus, muon $g-2$ is not current evidence for new physics.</p></details>
+<h2 id="s4"><span class="num">4.</span>What remains open</h2><ul><li><strong>Live puzzle:</strong> which HVP method/input is correct? <span class="tt">[contested]</span></li><li><strong>Needed:</strong> new $e^+e^-$ measurements, lattice-window comparisons, and MUonE's independent $\mu e$ route.</li><li><strong>Model-building:</strong> BSM models formerly tuned to explain $4.2\sigma$ are now constrained, not motivated. <span class="tt">[believed]</span></li><li><strong>Caveat:</strong> if HVP resolves back toward old data-driven values, a discrepancy could revive. <span class="tt">[contested]</span></li></ul><details class="check"><summary>✓ Check yourself — what is the open problem now?</summary><p>A low-energy QCD/HVP determination disagreement, not a robust experiment-vs-SM anomaly.</p></details>
+<h2 id="worked">Worked numeric micro-example</h2><div class="box eqn"><span class="lbl">By hand — anomaly and significance</span><p>Let $$g=2.00233184.$$</p><p>$$a={g-2\over2}={0.00233184\over2}=0.00116592.$$</p><p>If a theory-experiment gap is $\Delta=2.5$ with combined uncertainty $\sigma=2.8$ in the same units,</p><p>$$N_\sigma={2.5\over2.8}=0.89\approx0.9\sigma.$$</p></div><details class="check"><summary>✓ Check yourself — if $\sigma=0.6$?</summary><p>$$N_\sigma=2.5/0.6\approx4.2\sigma.$$ Same central gap, different uncertainty/input, very different headline.</p></details>
+<h2 id="trace">End-to-end trace — from measurement to verdict</h2><table><tr><th>Step</th><th>What happens</th><th>State/value</th></tr><tr><td>0 · measure</td><td>Fermilab final measures $a_\mu$</td><td class="tt">127 ppb</td></tr><tr><td>1 · predict</td><td>Compute QED and EW</td><td class="tt">settled pieces</td></tr><tr><td>2 · choose HVP</td><td>2025 WP uses lattice average</td><td class="tt">SM shifts up</td></tr><tr><td>3 · compare</td><td>Experiment vs SM</td><td class="tt">≈0.9σ</td></tr><tr><td>4 · refocus</td><td>Investigate HVP method split</td><td class="tt">theory-vs-theory</td></tr></table><div class="box intuition"><span class="lbl">What the trace reveals</span><p>The experiment is precise; the discovery claim lives or dies with the hadronic theory input. That is why the dated verdict matters.</p></div>
+<h2 id="recap">Recap — rebuild it yourself</h2><div class="box check"><span class="lbl">Reconstruct the chain</span><ol><li>Define $a=(g-2)/2$. <a class="ref" href="#s1">(§1)</a></li><li>Which SM term dominates the uncertainty? <a class="ref" href="#s2">(§2)</a></li><li>Why did $4.2\sigma$ become $0.9\sigma$? <a class="ref" href="#s3">(§3)</a></li><li>What would MUonE or new $e^+e^-$ data decide? <a class="ref" href="#s4">(§4)</a></li><li>Teach it back with the antenna-and-fog analogy.</li></ol></div>
+<h2 id="glossary">Glossary</h2><table><tr><th>Term</th><th>Plain meaning</th></tr><tr><td>$a_\mu$</td><td>Muon anomalous magnetic moment.</td></tr><tr><td>QED</td><td>Electromagnetic quantum contribution.</td></tr><tr><td>HVP</td><td>Hadronic vacuum polarization; main uncertainty.</td></tr><tr><td>HLbL</td><td>Hadronic light-by-light contribution.</td></tr><tr><td>Data-driven</td><td>Uses measured $e^+e^-\to$ hadron cross sections.</td></tr><tr><td>Lattice QCD</td><td>Numerical QCD calculation on a spacetime grid.</td></tr><tr><td>CMD-3</td><td>Experiment whose $\pi^+\pi^-$ result disrupted old inputs.</td></tr><tr><td>MUonE</td><td>Proposed independent HVP route via $\mu e$ scattering.</td></tr></table>
+<h2 id="refs">References &amp; further study</h2><h4>Sources named in the note</h4><ol class="refs"><li>Muon $g\!-\!2$ Theory Initiative 2025 update <a class="ref" href="https://arxiv.org/abs/2505.21476" target="_blank">arXiv:2505.21476</a> <span class="tt">[verified]</span>.</li><li>2020 Theory Initiative white paper <a class="ref" href="https://arxiv.org/abs/2006.04822" target="_blank">arXiv:2006.04822</a> <span class="tt">[verified]</span>.</li><li>Fermilab final measurement <a class="ref" href="https://arxiv.org/abs/2506.03069" target="_blank">arXiv:2506.03069</a> <span class="tt">[verified]</span>.</li><li>BMW lattice HVP <a class="ref" href="https://arxiv.org/abs/2002.12347" target="_blank">arXiv:2002.12347</a>; CMD-3 <a class="ref" href="https://arxiv.org/abs/2302.08834" target="_blank">2302.08834</a> <span class="tt">[verified]</span>.</li></ol><h4>Best next things to read</h4><ol class="refs"><li>Previous → <a class="ref" href="pp-nu.html">Neutrino Mass</a>; Next → <a class="ref" href="pp-flav.html">Flavor &amp; the CKM Puzzle</a>.</li></ol><div class="navbtns"><a href="pp-nu.html">◀ Neutrino Mass</a><a class="r" href="pp-flav.html">Flavor &amp; the CKM Puzzle ▶</a></div><div class="foot">Particle Physics — study notes · Note 38 · Built for learning (WHY→HOW · worked example · trace · check-yourself). Diagrams: Mermaid · Equations: MathJax · Print this page to export a PDF.</div>
+</article>
+</div>
+</body>
+</html>

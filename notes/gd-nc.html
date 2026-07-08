@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Non-Computability Map</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc">
+  <p class="kicker">On this page</p>
+  <a href="#hook">Why this matters</a>
+  <a href="#prereq">Prerequisites (30-sec)</a>
+  <a href="#s1">1 · What non-computable means</a>
+  <a href="#s2">2 · Why most functions are beyond TMs</a>
+  <a href="#s3">3 · Quantum computing fork</a>
+  <a href="#s4">4 · Routes beyond Turing</a>
+  <a href="#s5">5 · Honest verdict</a>
+  <a href="#worked">6 · Worked example</a>
+  <a href="#trace">7 · End-to-end trace</a>
+  <a href="#recap">Recap (as questions)</a>
+  <a href="#glossary">Glossary</a>
+  <a href="#refs">References</a>
+  <p class="prog">Gödel · QM · Consciousness · Note 43 of 43</p>
+</nav>
+
+<article>
+
+<div class="hero">
+  <div class="series">Gödel · QM · Consciousness · Orientation Map</div>
+  <h1>The Non-Computability Map</h1>
+  <p class="lead">A skeptical map of "beyond Turing": non-computable functions are real mathematics; quantum speedups are not them; physical hypercomputation remains speculative.</p>
+  <div class="meta">
+    <span class="pill">Status: PARKED</span>
+    <span class="pill">BQP ≠ hypercomputation</span>
+    <span class="pill">📄 Source: non-computability-map.md</span>
+  </div>
+</div>
+
+<section id="hook">
+<div class="box why">
+  <span class="lbl">Why this matters</span>
+  <ul>
+    <li>The consciousness side-quest and calculus-of-reasoning note both lean on the phrase <strong>non-algorithmic / non-computable</strong>.</li>
+    <li>If that phrase is used loosely, the whole project equivocates:
+      <ul>
+        <li>quantum speedup gets mistaken for non-computability;</li>
+        <li>randomness gets mistaken for insight;</li>
+        <li>mathematical oracles get mistaken for physical devices.</li>
+      </ul>
+    </li>
+    <li>This map pins down the fork: <strong>ordinary quantum computing is computable; genuine physical non-computability is speculative and contested.</strong></li>
+  </ul>
+</div>
+<div class="box analogy">
+  <span class="lbl">Running analogy — fast librarian vs. impossible book</span>
+  <p>A quantum computer is like a shockingly fast librarian inside a real library: it may find some books faster. A non-computable oracle is a librarian with access to books that no finite library can contain, such as a perfect list of which programs halt. Do not confuse faster searching with impossible inventory.</p>
+</div>
+</section>
+
+<div class="box prereq" id="prereq">
+  <span class="lbl">Prerequisites — 30-second refresher</span>
+  <ul>
+    <li><strong>Algorithm / effective method</strong> — finite exact recipe requiring no ingenuity; needed because the Church–Turing thesis formalizes this. <span class="tt">[verified: SEP Church–Turing]</span></li>
+    <li><strong>Turing machine</strong> — standard rule-table model of computation; needed as the baseline. <span class="tt">[verified: SEP Turing Machine]</span></li>
+    <li><strong>Computable function</strong> — one a Turing machine can compute; needed to define its negation.</li>
+    <li><strong>Halting problem</strong> — decide whether any program stops; needed as the canonical non-computable example.</li>
+    <li><strong>BQP</strong> — efficient quantum decision class; needed to prevent "quantum = non-computable" confusion.</li>
+    <li><strong>Oracle</strong> — assumed magic answer source; needed because oracle machines are rigorous math but not automatically physics.</li>
+  </ul>
+</div>
+
+<h2 id="s1"><span class="num">1.</span>What non-computable means</h2>
+<ul>
+  <li><strong>Computable:</strong> there exists a Turing machine that produces the function's answer for each valid input.</li>
+  <li><strong>Non-computable:</strong> no Turing machine can compute it.</li>
+  <li><strong>Concrete example:</strong> the halting problem — given a program and input, decide whether the program eventually halts. <span class="tt">[verified: Turing 1936 via SEP background]</span></li>
+  <li><strong>Important distinction:</strong> hard-but-computable problems may take absurd time; non-computable problems have no general algorithm at all.</li>
+</ul>
+<div class="box eqn">
+  <span class="lbl">Key predicate — the halting set</span>
+  <p>$$K=\{\langle P,x\rangle : P(x)\text{ eventually halts}\}$$</p>
+  <ul>
+    <li>\(K\) — the halting set.</li>
+    <li>\(\langle P,x\rangle\) — an encoded pair: program \(P\) plus input \(x\).</li>
+    <li>\(P(x)\text{ eventually halts}\) — the runtime process stops after finitely many steps.</li>
+  </ul>
+  <p>The function \(H(P,x)=1\) if \(\langle P,x\rangle\in K\), and \(0\) otherwise, is not computable by any Turing machine.</p>
+</div>
+<details class="check"><summary>✓ Check yourself — why is "takes a trillion years" not the same as "non-computable"?</summary>
+<p>Because a trillion-year algorithm is still an algorithm. Non-computable means there is no Turing-machine procedure that always gives the right answer, no matter how much finite time you are willing to wait.</p></details>
+
+<figure>
+<div class="mermaid">
+flowchart TD
+    A["Beyond easy computation"] --> B["Hard but computable<br/>(maybe exponential time)"]
+    A --> C["Quantum speedup<br/>(BQP)"]
+    A --> D["Genuine non-computable"]
+    C --> E["Still Turing-computable"]
+    D --> F["Halting problem / oracle sets"]
+    D --> G["Speculative physical routes<br/>(collapse, hypercomputation)"]
+</div>
+</figure>
+<figcaption>The map's main warning: BQP lives on the computable side. Only the right branch is genuinely beyond Turing computability.</figcaption>
+
+<h2 id="s2"><span class="num">2.</span>Why most functions are beyond Turing machines</h2>
+<ul>
+  <li><strong>Countably many Turing machines:</strong> every machine has a finite description, so descriptions can be listed.</li>
+  <li><strong>Uncountably many functions on natural numbers:</strong> binary-valued functions \(f:\mathbb N\to\{0,1\}\) correspond to infinite bitstrings.</li>
+  <li><strong>Conclusion:</strong> most functions cannot be computed by Turing machines. <span class="tt">[verified: SEP Computation in Physical Systems]</span></li>
+  <li><strong>Caution:</strong> existence by counting does not give a physical device that computes them.</li>
+</ul>
+<div class="box pitfall">
+  <span class="lbl">Wrong mental model — "non-computable means rare weird exceptions"</span>
+  <p>Mathematically, non-computable functions vastly outnumber computable ones. The rare thing is not non-computability in abstract function-space; the rare thing is a named, physically meaningful route to access it.</p>
+</div>
+<details class="check"><summary>✓ Check yourself — why are there countably many Turing machines?</summary>
+<p>Because each Turing machine has a finite rule-table description over a finite alphabet. Finite strings can be enumerated: length 1, length 2, length 3, and so on.</p></details>
+
+<h2 id="s3"><span class="num">3.</span>The crucial fork: quantum computing vs. genuine non-computability</h2>
+<table>
+  <tr><th></th><th>Quantum computing (BQP)</th><th>Genuine non-computability</th></tr>
+  <tr><td>What it changes</td><td>Speed via superposition/interference</td><td>Which functions can be computed at all</td></tr>
+  <tr><td>Computability power</td><td>Turing-computable</td><td>Strictly beyond Turing machines</td></tr>
+  <tr><td>Status</td><td>Real engineering and standard physics</td><td>Speculative / mathematical abstraction unless physically realized</td></tr>
+  <tr><td>Gödel/Penrose relevance</td><td>Not enough for the non-algorithmic step</td><td>The only kind of thing that could supply it</td></tr>
+</table>
+<div class="box eqn">
+  <span class="lbl">Complexity placement — why BQP is still decidable</span>
+  <p>$$ \mathrm{BQP}\subseteq \mathrm{PSPACE}\subseteq \mathrm{DECIDABLE} $$</p>
+  <ul>
+    <li>\(\mathrm{BQP}\) — languages efficiently decidable by bounded-error quantum computation.</li>
+    <li>\(\mathrm{PSPACE}\) — languages decidable using polynomial memory.</li>
+    <li>\(\mathrm{DECIDABLE}\) — languages decided by some Turing machine that halts on all inputs.</li>
+  </ul>
+  <p>This inclusion is the map's blunt warning: BQP may be faster than known classical algorithms, but it is not a route to the halting oracle.</p>
+</div>
+<div class="box pitfall">
+  <span class="lbl">Wrong mental model — "quantum equals hypercomputation"</span>
+  <p>Standard quantum mechanics as used in quantum circuits does not compute non-computable functions. If the side-quest needs Penrose-style non-algorithmic power, it must invoke a stronger, contested physical claim such as non-computable objective collapse.</p>
+</div>
+<details class="check"><summary>✓ Check yourself — what breaks if the side-quest uses only BQP?</summary>
+<p>The Gödel/Penrose non-algorithmic step breaks. The machine may become a quantum computer, but it remains Turing-computable, so it has not gained the kind of beyond-Turing power the argument requires.</p></details>
+
+<h2 id="s4"><span class="num">4.</span>Routes beyond Turing: real math, contested physics</h2>
+<ul>
+  <li><strong>Route A — Lucas–Penrose:</strong> minds are non-algorithmic because humans can allegedly see Gödel truths no fixed machine can prove. <span class="tt">[verified for Lucas; Penrose books unverified in source]</span></li>
+  <li><strong>Standard rebuttal:</strong> consistency knowledge, machine symmetry, and human fallibility undermine the anti-mechanist inference. <span class="tt">[verified: SEP Gödel flags anti-mechanism as contested]</span></li>
+  <li><strong>Route B — oracle machines:</strong> rigorous Turing-machine variants with a magic oracle for a set such as the halting set. Real math, not a built device.</li>
+  <li><strong>Route C — Turing degrees:</strong> hierarchy of levels of non-computability, with the halting problem at degree \(0'\).</li>
+  <li><strong>Route D — hypercomputation:</strong> accelerating machines, exotic spacetimes, real-valued analog machines, and similar proposals. These often rely on dubious idealizations: infinite precision, infinite energy, or exotic causal structure.</li>
+  <li><strong>Route E — Penrose objective collapse:</strong> proposed quantum-gravitational state reduction that is genuinely non-computable. <span class="tt">[speculative / contested]</span></li>
+</ul>
+<div class="box check">
+  <span class="lbl">Reality filter</span>
+  <ul>
+    <li>Oracle machines tell us the <em>structure</em> of non-computability.</li>
+    <li>Quantum computers tell us about <em>speedups within computability</em>.</li>
+    <li>Hypercomputation proposals ask whether physics realizes an oracle-like resource.</li>
+    <li>The source's verdict: treat physical non-computability as an open conjecture, not a premise.</li>
+  </ul>
+</div>
+
+<h2 id="s5"><span class="num">5.</span>Honest verdict for the side-quest</h2>
+<ul>
+  <li><strong>Real mathematics:</strong> non-computable functions exist; the halting problem is a concrete example; oracle machines and Turing degrees are rigorous.</li>
+  <li><strong>Real physics:</strong> quantum computing exists and is standard, but remains Turing-computable.</li>
+  <li><strong>Speculative / contested:</strong> physical hypercomputation, Penrose objective collapse, and Lucas–Penrose anti-mechanism.</li>
+  <li><strong>Sharpest seam:</strong> if a physical non-computable component exists, could it serve as the "outside handle" for a self-extending calculus or consciousness architecture?</li>
+  <li><strong>Parked constraint:</strong> do not call the project "quantum Gödel consciousness" until the non-computable resource and consciousness test are specified.</li>
+</ul>
+
+<h2 id="worked"><span class="num">6.</span>Worked example — diagonalizing against three machines</h2>
+<p>This toy diagonalization shows why listing machines lets us define a function different from each listed machine at least once.</p>
+<div class="box eqn">
+  <span class="lbl">A tiny 0/1 table</span>
+  <p>Suppose three machines output bits on inputs \(0,1,2\):</p>
+  <p>$$
+  \begin{array}{c|ccc}
+  &0&1&2\\
+  M_0&0&1&1\\
+  M_1&1&1&0\\
+  M_2&0&0&0
+  \end{array}
+  $$</p>
+  <p>Read the diagonal:</p>
+  <p>$$M_0(0)=0,\qquad M_1(1)=1,\qquad M_2(2)=0.$$</p>
+  <p>Define a new function \(D\) by flipping each diagonal bit:</p>
+  <p>$$D(0)=1-M_0(0)=1-0=1,$$</p>
+  <p>$$D(1)=1-M_1(1)=1-1=0,$$</p>
+  <p>$$D(2)=1-M_2(2)=1-0=1.$$</p>
+  <p>So</p>
+  <p>$$D=(1,0,1).$$</p>
+  <p>It differs from \(M_0\) on input 0, from \(M_1\) on input 1, and from \(M_2\) on input 2. The full infinite diagonal argument does this against every machine in an enumeration.</p>
+</div>
+<details class="check"><summary>✓ Check yourself — if \(M_1(1)\) changed from \(1\) to \(0\), what is \(D(1)\)?</summary>
+<p>\(D(1)=1-M_1(1)=1-0=1\). The rule is always "flip the diagonal bit."</p></details>
+
+<h2 id="trace"><span class="num">7.</span>End-to-end trace — classifying a "beyond Turing" claim</h2>
+<table>
+  <tr><th>Step</th><th>What happens</th><th>State/value</th></tr>
+  <tr><td>0 · claim</td><td>Someone says a system is "non-algorithmic"</td><td class="tt">ambiguous</td></tr>
+  <tr><td>1 · ask</td><td>Does it compute a non-Turing-computable function?</td><td class="tt">definition gate</td></tr>
+  <tr><td>2 · quantum check</td><td>If it is just BQP, place it inside PSPACE</td><td class="tt">computable</td></tr>
+  <tr><td>3 · oracle check</td><td>If it assumes a halting oracle, label it mathematical abstraction</td><td class="tt">not physics yet</td></tr>
+  <tr><td>4 · physics check</td><td>If it invokes collapse/hypercomputation, demand physical evidence</td><td class="tt">contested</td></tr>
+  <tr><td>5 · side-quest use</td><td>Only a real non-computable physical resource supports the Penrose-style step</td><td class="tt">load-bearing</td></tr>
+  <tr><td>6 · verdict</td><td>Proceed as research question, not premise</td><td class="tt">parked</td></tr>
+</table>
+<div class="box intuition">
+  <span class="lbl">What the trace reveals</span>
+  <p>The map is a firewall against equivocation. Every "beyond Turing" claim must declare whether it means faster algorithms, abstract oracles, or physically realized non-computability. Only the last would matter for the parked consciousness seam, and it is the least settled.</p>
+</div>
+
+<h2 id="recap">Recap — rebuild it yourself</h2>
+<div class="box check">
+  <span class="lbl">Reconstruct the chain</span>
+  <ol>
+    <li>Define computable and non-computable without using the word "quantum." <a class="ref" href="#s1">(§1)</a></li>
+    <li>Why do most functions outrun Turing machines, even though named physical examples are hard? <a class="ref" href="#s2">(§2)</a></li>
+    <li>Explain \( \mathrm{BQP}\subseteq\mathrm{PSPACE}\subseteq\mathrm{DECIDABLE} \) in plain language. <a class="ref" href="#s3">(§3)</a></li>
+    <li>Separate oracle machines, Turing degrees, hypercomputation, and Penrose collapse. <a class="ref" href="#s4">(§4)</a></li>
+    <li>Teach it back: use the fast-librarian analogy to explain why quantum speedup is not impossible inventory.</li>
+  </ol>
+</div>
+
+<h2 id="glossary">Glossary</h2>
+<table>
+  <tr><th>Term</th><th>Plain meaning</th></tr>
+  <tr><td>Effective method</td><td>Finite exact recipe requiring no ingenuity. <span class="tt">[verified: SEP Church–Turing]</span></td></tr>
+  <tr><td>Turing machine</td><td>Finite rule table reading and writing symbols on a tape.</td></tr>
+  <tr><td>Computable function</td><td>A function some Turing machine computes.</td></tr>
+  <tr><td>Halting problem</td><td>The problem of deciding whether an arbitrary program stops.</td></tr>
+  <tr><td>BQP</td><td>Efficient bounded-error quantum computation; computable, not hypercomputational.</td></tr>
+  <tr><td>Oracle machine</td><td>Turing machine given a magic answer source for a fixed set.</td></tr>
+  <tr><td>Turing degree</td><td>A measure of how non-computable a problem is.</td></tr>
+  <tr><td>Hypercomputation</td><td>Proposed computation beyond Turing machines, usually requiring controversial physical idealizations.</td></tr>
+  <tr><td>Physical CTT</td><td>Claim that physically realizable computation does not exceed Turing computation; mainstream default, not settled by proof.</td></tr>
+</table>
+
+<h2 id="refs">References &amp; further study</h2>
+<h4>Sources actually opened in the source session</h4>
+<ol class="refs">
+  <li><span class="tt">[verified]</span> SEP, <strong>Gödel's Incompleteness Theorems</strong> — <a class="ref" href="https://plato.stanford.edu/entries/goedel-incompleteness/" target="_blank">https://plato.stanford.edu/entries/goedel-incompleteness/</a></li>
+  <li><span class="tt">[verified]</span> SEP, <strong>The Church–Turing Thesis</strong> — <a class="ref" href="https://plato.stanford.edu/entries/church-turing/" target="_blank">https://plato.stanford.edu/entries/church-turing/</a></li>
+  <li><span class="tt">[verified]</span> SEP, <strong>Computation in Physical Systems</strong> — <a class="ref" href="https://plato.stanford.edu/entries/computation-physicalsystems/" target="_blank">https://plato.stanford.edu/entries/computation-physicalsystems/</a></li>
+  <li><span class="tt">[verified]</span> SEP, <strong>Turing Machines</strong> — <a class="ref" href="https://plato.stanford.edu/entries/turing-machine/" target="_blank">https://plato.stanford.edu/entries/turing-machine/</a></li>
+  <li><span class="tt">[verified]</span> SEP, <strong>Computability and Complexity</strong> — <a class="ref" href="https://plato.stanford.edu/entries/computability/" target="_blank">https://plato.stanford.edu/entries/computability/</a></li>
+  <li><span class="tt">[verified]</span> J.R. Lucas, <strong>Minds, Machines and Gödel</strong> (1961), full text — <a class="ref" href="http://users.ox.ac.uk/~jrlucas/Godel/mmg.html" target="_blank">http://users.ox.ac.uk/~jrlucas/Godel/mmg.html</a> (read via web.archive.org snapshot 2019-12-20 in source session).</li>
+  <li><span class="tt">[unverified]</span> Penrose, <strong>The Emperor's New Mind</strong> (1989) and <strong>Shadows of the Mind</strong> (1994) — not opened in source session; verify before load-bearing use.</li>
+</ol>
+<h4>Best next things to read</h4>
+<ol class="refs">
+  <li>Previous → <a class="ref" href="gd-calc.html">The Calculus of Reasoning</a>; Series index → <a class="ref" href="index.html">Study Notes Index</a>.</li>
+</ol>
+
+<div class="navbtns">
+  <a href="gd-calc.html">◀ The Calculus of Reasoning</a>
+  <a class="r" href="index.html">Study Notes Index ▶</a>
+</div>
+
+<div class="foot">
+  Gödel · QM · Consciousness — study notes · Note 43 · Built for learning (WHY→HOW · worked example · trace · check-yourself). Diagrams: Mermaid · Equations: MathJax.
+</div>
+
+</article>
+</div>
+</body>
+</html>

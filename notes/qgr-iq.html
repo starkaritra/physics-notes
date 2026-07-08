@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lane · It from Qubit</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<!-- TOC -->
+<nav class="toc">
+  <p class="kicker">On this page</p>
+  <a href="#hook">Why this matters</a>
+  <a href="#prereq">Prerequisites</a>
+  <a href="#s1">1 · Entanglement builds geometry</a>
+  <a href="#s2">2 · RT law</a>
+  <a href="#s3">3 · QEC and islands</a>
+  <a href="#s4">4 · Scope verdict</a>
+  <a href="#worked">5 · Worked example</a>
+  <a href="#trace">6 · End-to-end trace</a>
+  <a href="#recap">Recap</a>
+  <a href="#glossary">Glossary</a>
+  <a href="#refs">References</a>
+  <p class="prog">Quantum Gravity · Note 29 of 43</p>
+</nav>
+
+<article>
+<div class="hero">
+  <div class="series">Quantum Gravity · Lane</div>
+  <h1>It from Qubit</h1>
+  <p class="lead">In holography, geometry is encoded in quantum information: RT turns entropy into area, and the solo-tractable path is a tiny tensor-network, RT, or QES calculation — not proving AdS/CFT.</p>
+  <div class="meta"><span class="pill">🧩 entanglement = geometry</span><span class="pill">🕸 tensor networks</span><span class="pill">📄 Source: it-from-qubit/SCOPING.md</span></div>
+</div>
+
+<section id="hook">
+<div class="box why"><span class="lbl">Why this matters</span>
+<ul>
+  <li>AdS/CFT says a gravitational bulk can be encoded by a non-gravitational boundary theory. <span class="tt">[established]</span></li>
+  <li>The modern twist is sharper: the <strong>pattern of entanglement</strong> in the boundary builds bulk connectivity.</li>
+  <li>RT, QES/islands, and holographic QEC are concrete places where quantum information and geometry meet.</li>
+</ul></div>
+<div class="box analogy"><span class="lbl">Running analogy — spacetime as fabric stitching</span>
+<p>Imagine boundary qubits as cloth panels. Entanglement is the stitching. Add stitches and the fabric forms a connected tent; cut stitches and the tent pinches apart. “It from Qubit” studies the stitching pattern, not a mysterious extra fabric.</p></div>
+</section>
+
+<div class="box prereq" id="prereq"><span class="lbl">Prerequisites — 30-second refresher</span>
+<ul>
+  <li><strong>Entanglement entropy</strong> — \(S(A)=-\mathrm{Tr}\rho_A\log\rho_A\); the boundary quantity RT equates to area.</li>
+  <li><strong>AdS/CFT</strong> — a bulk gravitational theory dual to a boundary CFT; the controlled home of RT.</li>
+  <li><strong>Minimal surface</strong> — the least-area bulk surface anchored to a boundary region.</li>
+  <li><strong>Quantum error correction</strong> — logical information can be reconstructed from multiple physical regions; the bulk behaves like a code.</li>
+  <li><strong>QES/island</strong> — quantum-corrected extremal surfaces that include bulk entropy and can assign interiors to radiation.</li>
+</ul></div>
+
+<h2 id="s1"><span class="num">1.</span>Entanglement builds geometry</h2>
+<ul>
+  <li>Van Raamsdonk argues classically connected spacetimes emerge from entanglement; disentangling regions makes them pull apart/pinch off. <span class="tt">[verified]</span></li>
+  <li>This gives a concrete research taste: vary entanglement in a toy model and watch geometric/reconstruction properties change.</li>
+  <li>The claim is powerful but model-dependent; “spacetime from qubits” is a program, not a solved derivation of our universe.</li>
+</ul>
+<div class="box pitfall"><span class="lbl">Wrong mental model</span>
+<p>“Any entangled qubits automatically make literal spacetime.” No. RT/QEC statements are precise in holographic settings. Toy tensor networks teach mechanisms; they are not direct laboratory spacetime.</p></div>
+<details class="check"><summary>✓ Check yourself — what is the source’s safe solo target?</summary><p>A specific toy-model computation: holographic-code reconstruction, RT/entropy check, or a bounded QES/island sub-case.</p></details>
+
+<h2 id="s2"><span class="num">2.</span>The RT law: entropy becomes area</h2>
+<div class="box eqn"><span class="lbl">Key equation — Ryu–Takayanagi</span>
+<p>$$S(A)=\frac{\mathrm{Area}(\gamma_A)}{4G_N\hbar}.$$</p>
+<ul>
+  <li>\(S(A)\) — entanglement entropy of boundary region \(A\).</li>
+  <li>\(\gamma_A\) — minimal bulk surface anchored on the boundary of \(A\).</li>
+  <li>\(G_N\) — Newton’s constant; \(\hbar\) — quantum unit.</li>
+  <li>The area law echoes black-hole entropy and gives a quantitative geometry↔entanglement dictionary.</li>
+</ul></div>
+<ul>
+  <li>Ryu–Takayanagi hep-th/0603001 proposed this formula and checked it in AdS₃/2D-CFT and AdS₅×S⁵ contexts. <span class="tt">[verified]</span></li>
+  <li>QES/HRT are refinements for time dependence and quantum corrections; cite primary papers only after opening them. <span class="tt">[unverified here]</span></li>
+</ul>
+<figure><div class="mermaid">
+flowchart LR
+  A["Boundary region A"] --> B["minimal bulk surface γ_A"]
+  B --> C["Area(γ_A)"]
+  C --> D["S(A)=Area/4G"]
+  D --> E["geometry read from entropy"]
+</div><figcaption>RT turns an information quantity on the boundary into a geometric area in the bulk.</figcaption></figure>
+<details class="check"><summary>✓ Check yourself — what is anchored to \(\partial A\)?</summary><p>The minimal bulk surface \(\gamma_A\), whose area computes the entropy of boundary region \(A\).</p></details>
+
+<h2 id="s3"><span class="num">3.</span>QEC, QES, islands — why this is more than a formula</h2>
+<ul>
+  <li><strong>Holographic QEC:</strong> a bulk operator can be reconstructable from different boundary regions, like a logical qubit protected by a code. <span class="tt">[established / verified via parent]</span></li>
+  <li><strong>Entanglement wedge:</strong> the bulk region encoded by a boundary region, bounded by the relevant extremal surface.</li>
+  <li><strong>QES/islands:</strong> the entropy formula adds bulk entropy and can make interior islands count as part of radiation, reproducing Page-curve behavior. <span class="tt">[established via parent]</span></li>
+</ul>
+<div class="box intuition"><span class="lbl">The laptop opening</span>
+<p>Tensor-network toy codes let you vary erasures, region sizes, and graph geometry, then ask when a bulk logical qubit is reconstructable. That is the “stitching” idea made computable.</p></div>
+<details class="check"><summary>✓ Check yourself — why is QEC a natural language for holography?</summary><p>Because the same bulk information can be recoverable from different boundary regions, just as a logical qubit can be reconstructed after erasures in an error-correcting code.</p></details>
+
+<h2 id="s4"><span class="num">4.</span>Scope verdict — very crowded, go tiny and explicit</h2>
+<ul>
+  <li>The headline is among the hottest formal-QG areas; RT, QES, islands, EW reconstruction, and HaPPY-style codes are famous. <span class="tt">[verified / established]</span></li>
+  <li>Safe core #1: toy holographic-code reconstruction experiment. <span class="tt">[believed open]</span></li>
+  <li>Safe core #2: explicit RT/entropy check-and-extend in a solvable 2D model. <span class="tt">[believed]</span></li>
+  <li>Riskier core #3: fully explicit QES/island sub-case in 2D dilaton gravity. <span class="tt">[guess]</span></li>
+  <li>Avoid overlap with the deeper complexity sub-lane; target RT/QES/reconstruction rather than complexity growth. <span class="tt">[note]</span></li>
+</ul>
+
+<h2 id="worked"><span class="num">5.</span>Worked example — a tiny RT min-cut</h2>
+<div class="box eqn"><span class="lbl">Small graph version of area/4G</span>
+<p>In a tensor-network toy, “area” becomes the number of cut legs times \(\log \chi\), where \(\chi\) is bond dimension.</p>
+<p>Let boundary region \(A\) be separated from its complement by a minimum cut crossing \(3\) equal bonds, each with \(\chi=2\).</p>
+<p>$$S(A)\approx |\gamma_A|\log\chi=3\log2.$$</p>
+<p>Using natural logs:</p>
+<p>$$3\log2\approx3(0.693)=2.079\ \text{nats}.$$</p>
+<p>In bits:</p>
+<p>$$\frac{2.079}{\log2}=3\ \text{bits}.$$</p>
+<p>This is the discrete cartoon of RT: a minimal cut computes an entropy.</p></div>
+<details class="check"><summary>✓ Check yourself — if the min-cut has 4 bonds with \(\chi=2\), what is the entropy in bits?</summary><p>\(S=4\log2\), which is 4 bits. The entropy scales with the minimal cut size.</p></details>
+
+<h2 id="trace"><span class="num">6.</span>End-to-end trace — one toy reconstruction project</h2>
+<table>
+  <tr><th>Step</th><th>What happens</th><th>State/value</th></tr>
+  <tr><td>0 · model</td><td>Choose HaPPY/random tensor network geometry</td><td class="tt">toy bulk</td></tr>
+  <tr><td>1 · reproduce</td><td>Verify a known reconstruction/min-cut result</td><td class="tt">baseline</td></tr>
+  <tr><td>2 · perturb</td><td>Erase boundary legs or vary region size</td><td class="tt">controlled change</td></tr>
+  <tr><td>3 · decode</td><td>Test bulk-operator reconstruction fidelity</td><td class="tt">F(A)</td></tr>
+  <tr><td>4 · compare</td><td>Relate threshold to min-cut / entanglement wedge</td><td class="tt">geometry↔info</td></tr>
+  <tr><td>5 · report</td><td>Document code, graph, random seeds, caveats</td><td class="tt">reproducible increment</td></tr>
+</table>
+<div class="box intuition"><span class="lbl">What the trace reveals</span><p>“Geometry from entanglement” becomes publishable only after it becomes a number: entropy, min-cut, fidelity, or reconstruction threshold.</p></div>
+
+<h2 id="recap">Recap — rebuild it yourself</h2>
+<div class="box check"><span class="lbl">Reconstruct the chain</span><ol>
+  <li>What does Van Raamsdonk’s thesis say happens when entanglement is removed? <a class="ref" href="#s1">(§1)</a></li>
+  <li>State RT and identify every symbol. <a class="ref" href="#s2">(§2)</a></li>
+  <li>Why does holography look like quantum error correction? <a class="ref" href="#s3">(§3)</a></li>
+  <li>Redo the min-cut example for a changed cut size. <a class="ref" href="#worked">(worked)</a></li>
+  <li>Teach it back using the stitching analogy.</li>
+</ol></div>
+
+<h2 id="glossary">Glossary</h2>
+<table>
+  <tr><th>Term</th><th>Plain meaning</th></tr>
+  <tr><td>RT surface</td><td>Minimal bulk surface whose area computes boundary entropy.</td></tr>
+  <tr><td>Entanglement wedge</td><td>Bulk region encoded by a boundary region.</td></tr>
+  <tr><td>HaPPY code</td><td>A tensor-network toy model of holographic quantum error correction.</td></tr>
+  <tr><td>QES</td><td>Quantum extremal surface; area plus bulk entropy extremized.</td></tr>
+  <tr><td>Island</td><td>A bulk/interior region counted in another system’s entropy calculation.</td></tr>
+</table>
+
+<h2 id="refs">References &amp; further study</h2>
+<h4>Sources named in the note</h4>
+<ol class="refs">
+  <li>Ryu &amp; Takayanagi. <strong>Holographic Derivation of Entanglement Entropy from AdS/CFT.</strong> <a class="ref" href="https://arxiv.org/abs/hep-th/0603001" target="_blank">arXiv:hep-th/0603001</a> <span class="tt">[verified]</span>.</li>
+  <li>Van Raamsdonk. <strong>Building up spacetime with quantum entanglement.</strong> <a class="ref" href="https://arxiv.org/abs/1005.3035" target="_blank">arXiv:1005.3035</a> <span class="tt">[verified]</span>.</li>
+  <li>Almheiri et al. <strong>The entropy of Hawking radiation.</strong> <a class="ref" href="https://arxiv.org/abs/2006.06872" target="_blank">arXiv:2006.06872</a> <span class="tt">[established via parent]</span>.</li>
+  <li>Bousso et al. <strong>Quantum Information in Holographic Duality.</strong> <a class="ref" href="https://arxiv.org/abs/2108.09188" target="_blank">arXiv:2108.09188</a> <span class="tt">[established via parent]</span>; Harlow <a class="ref" href="https://arxiv.org/abs/1409.1231" target="_blank">arXiv:1409.1231</a> <span class="tt">[established via parent]</span>.</li>
+  <li>HaPPY, Almheiri–Dong–Harlow, HRT, Engelhardt–Wall primary papers <span class="tt">[unverified here]</span>.</li>
+</ol>
+<h4>Best next things to read</h4>
+<ol class="refs"><li>Previous → <a class="ref" href="qgr-sf.html">Lane · Spin-Foam Numerics</a>; Next → <a class="ref" href="ca-land.html">Cellular Automata Landscape</a>.</li></ol>
+<div class="navbtns"><a href="qgr-sf.html">◀ Spin-Foam Numerics</a><a class="r" href="ca-land.html">CA Landscape ▶</a></div>
+<div class="foot">Quantum Gravity — study notes · Note 29 · Built for learning (WHY→HOW · worked example · trace · check-yourself).</div>
+</article>
+</div>
+</body>
+</html>

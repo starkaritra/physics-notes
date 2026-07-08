@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OP1 · The Factorization Puzzle</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<!-- TOC -->
+<nav class="toc">
+  <p class="kicker">On this page</p>
+  <a href="#hook">Why this matters</a>
+  <a href="#prereq">Prerequisites (30-sec)</a>
+  <a href="#s1">1 · The paradox in one picture</a>
+  <a href="#s2">2 · The eight ideas you need</a>
+  <a href="#s3">3 · Why the wormhole won't go away</a>
+  <a href="#s4">4 · The three escape routes</a>
+  <a href="#worked">5 · Worked example</a>
+  <a href="#trace">6 · End-to-end trace</a>
+  <a href="#recap">Recap (as questions)</a>
+  <a href="#glossary">Glossary</a>
+  <a href="#refs">References</a>
+  <p class="prog">Black Hole · Note 1 of 43</p>
+</nav>
+
+<article>
+
+<div class="hero">
+  <div class="series">Black Hole · Information Paradox · OP1</div>
+  <h1>The Factorization Puzzle</h1>
+  <p class="lead">Does quantum gravity secretly average over many universes? Two black holes that never touch keep getting linked by a wormhole — and that link looks exactly like a statistical average, not a single theory.</p>
+  <div class="meta">
+    <span class="pill">🕳 Quantum gravity</span>
+    <span class="pill">🎯 One of the sharpest open problems</span>
+    <span class="pill">📄 Source: OP1-factorization-puzzle.md</span>
+  </div>
+</div>
+
+<!-- HOOK -->
+<section id="hook">
+<div class="box why">
+  <span class="lbl">Why this matters</span>
+  <p>Between 2019–2020 physicists finally reproduced the <strong>Page curve</strong> — the signature that an evaporating black hole does <em>not</em> destroy information — straight from Einstein-style gravity. The trick used spacetime <strong>wormholes</strong>. But those same wormholes have a disturbing side effect:</p>
+  <ul>
+    <li>Take the simplest thing imaginable — two <em>completely separate</em> black holes.</li>
+    <li>Quantum mechanics says their combined answer should <strong>multiply</strong> (they're independent).</li>
+    <li>Gravity instead gives an answer that looks like an <strong>average over many slightly different theories</strong>.</li>
+  </ul>
+  <p>A real theory of our one universe shouldn't average over anything. So <strong>where does the average come from — and is gravity secretly not a single theory?</strong> That is the factorization puzzle.</p>
+</div>
+<div class="box analogy">
+  <span class="lbl">Running analogy — the two coins</span>
+  <p>Picture <strong>two coins flipped in two different cities</strong>, with no way to signal between them. Common sense: joint odds = (odds in A) × (odds in B). Gravity's wormhole acts like a <strong>hidden string tying the two coins together</strong> — no signal passes, yet the outcomes come out correlated. The whole puzzle is: <em>who tied the string, and is it real?</em></p>
+</div>
+</section>
+
+<!-- PREREQ -->
+<div class="box prereq" id="prereq">
+  <span class="lbl">Prerequisites — 30-second refresher</span>
+  <p>Skim these; dive into any that feel shaky. Each is one line + why we need it.</p>
+  <ul>
+    <li><strong>Partition function $Z$</strong> — a single number that encodes a system's thermal statistics at temperature $T=1/\beta$; here it's the thing that should factorize.</li>
+    <li><strong>Tensor product $\otimes$</strong> — how you combine two independent quantum systems; independence means $Z_{AB}=Z_A\,Z_B$.</li>
+    <li><strong>Path integral</strong> — compute a quantum amplitude by "summing over all histories," each weighted by $e^{-I}$; in gravity the histories are <em>whole spacetimes</em>.</li>
+    <li><strong>Entanglement entropy</strong> — how much two subsystems "know" about each other; its time-graph for radiation is the Page curve.</li>
+    <li><strong>Ensemble average</strong> — an average over many random systems (e.g. many random Hamiltonians); its <em>variance</em> is the key character below.</li>
+  </ul>
+</div>
+
+<!-- SECTION 1 -->
+<h2 id="s1"><span class="num">1.</span>The paradox in one picture</h2>
+<p>Start concrete. You have two black holes, labelled 1 and 2, at temperatures $1/\beta_1$ and $1/\beta_2$. You ask for their <strong>joint</strong> partition function $Z(\beta_1,\beta_2)$. Two ways to compute it disagree:</p>
+<ul>
+  <li><strong>The quantum-mechanics way</strong> — they're independent, so the answer must be a clean product.</li>
+  <li><strong>The gravity way</strong> — sum over all spacetimes with two boundaries. That sum <em>includes a wormhole tube</em> joining the two. A nonzero wormhole means the product is spoiled.</li>
+</ul>
+
+<div class="box eqn">
+  <span class="lbl">Key equation — the clash</span>
+  <p>$$ \underbrace{Z(\beta_1,\beta_2)=Z(\beta_1)\,Z(\beta_2)}_{\text{what a single theory demands}} \qquad\text{vs.}\qquad \underbrace{Z(\beta_1,\beta_2)\big|_{\text{gravity}}=\overline{Z(\beta_1)Z(\beta_2)}}_{\text{what the path integral gives}} $$</p>
+  <ul>
+    <li>$Z(\beta_i)$ — partition function of black hole $i$ alone.</li>
+    <li>The overline $\overline{(\cdots)}$ — an <strong>average over an ensemble</strong> of theories.</li>
+    <li>The gap between them is exactly the wormhole: $\;\overline{Z Z}-\overline{Z}\,\overline{Z}=Z_{\text{wormhole}}\neq 0$ — a <em>variance</em>.</li>
+  </ul>
+</div>
+
+<figure>
+<div class="mermaid">
+flowchart LR
+    subgraph EXPECT["Quantum mechanics expects"]
+        L1(["Boundary 1: Z(β₁)"]) -. "no link" .- L2(["Boundary 2: Z(β₂)"])
+    end
+    subgraph GRAV["Gravity path integral gives"]
+        G1(["Boundary 1"]) === WH{{"wormhole"}} === G2(["Boundary 2"])
+    end
+</div>
+</figure>
+<figcaption>Two black holes that never touch <em>should</em> be independent (top). But the gravitational path integral keeps generating a wormhole linking them (bottom) — behaving like an average over an ensemble rather than one theory.</figcaption>
+
+<details class="check"><summary>✓ Check yourself — in one sentence, what does a nonzero wormhole term physically <em>mean</em> for "how many theories" gravity is describing?</summary>
+<p>It means gravity's answer carries a <strong>variance</strong> — a spread — and a spread only exists if you're averaging over <em>more than one</em> theory. A single fixed theory has zero variance, so the wormhole is telling you gravity is behaving like a whole <em>collection</em> (ensemble) of theories.</p></details>
+
+<!-- SECTION 2 -->
+<h2 id="s2"><span class="num">2.</span>The eight ideas you need (built from the ground up)</h2>
+<p>The puzzle sits on top of eight results. Here they are, each in a line, in the order they stack:</p>
+<ul>
+  <li><strong>Hawking radiation</strong> — black holes glow thermally and evaporate; temperature $T_H=\frac{\hbar c^3}{8\pi G M k_B}$ (bigger = colder). The glow looked <em>featureless</em> — that's the seed of the whole information problem. <span class="tt">[settled]</span></li>
+  <li><strong>Bekenstein–Hawking entropy</strong> — a black hole's hidden-microstate count is set by horizon <em>area</em>, not volume: $S_{\text{BH}}=\frac{A}{4G\hbar}$. This is the root of "holography." <span class="tt">[settled]</span></li>
+  <li><strong>The Page curve</strong> — if information survives, radiation entropy must rise, peak at the "Page time," then fall to zero: $S_{\text{rad}}(t)\approx\min(S_{\text{emitted}},\,S_{\text{BH}}(t))$. Hawking's 1976 sum gave a curve that <em>rises forever</em> — the contradiction. <span class="tt">[settled as the required answer]</span></li>
+  <li><strong>Euclidean gravitational path integral</strong> — $Z=\int\!\mathcal{D}g\,e^{-I[g]}$: sum over the <em>shapes of spacetime itself</em>, including which topologies (wormholes!) to allow. That ambiguity is where the puzzle lives. <span class="tt">[believed]</span></li>
+  <li><strong>Replica trick + replica wormholes</strong> — to get entropy, make $n$ glued copies and continue $n\to1$. Surprise: the dominant glued geometry can be a <em>wormhole</em> connecting the copies — and including it produces the Page turnover. <span class="tt">[settled as a technique]</span></li>
+  <li><strong>Island formula</strong> — a piece of the interior (an "island") secretly counts as <em>part of the radiation</em>: $S(R)=\min\,\text{ext}\big[\tfrac{\text{Area}(X)}{4G}+S_{\text{bulk}}(R\cup\text{Island})\big]$. <span class="tt">[believed]</span></li>
+  <li><strong>JT gravity = random matrices</strong> — 2D gravity is exactly solvable, and its path integral <em>equals</em> an average over random Hamiltonians (Saad–Shenker–Stanford). Here "gravity = an ensemble" is not a slogan, it's a theorem. <span class="tt">[settled in 2D]</span></li>
+  <li><strong>Hilbert-space factorization</strong> — independent systems combine by tensor product, so $Z_{AB}=Z_A Z_B$. This is the sacred rule the wormhole seems to break. <span class="tt">[settled QM]</span></li>
+</ul>
+
+<div class="box intuition">
+  <span class="lbl">The one link to hold onto</span>
+  <p>A <strong>wormhole geometry = the connected correlator = the variance</strong> of an ensemble. So "gravity contains wormholes" and "gravity is an average" are literally the <em>same statement</em> viewed two ways. Everything below is about whether that variance is <em>real</em> or an <em>illusion</em>.</p>
+</div>
+
+<!-- SECTION 3 -->
+<h2 id="s3"><span class="num">3.</span>Why the wormhole won't go away</h2>
+<p>Couldn't we just <em>forbid</em> the wormhole and keep factorization? No — and that's what makes this a genuine paradox:</p>
+<ul>
+  <li>The <strong>very same wormholes</strong> reproduce the Page curve and rescue information (unitarity). Ban them and you re-break the thing they just fixed.</li>
+  <li>In JT gravity the wormhole = matrix-ensemble variance is <strong>provably exact</strong> — you can't wish it away in the one case we fully understand.</li>
+  <li>Marolf–Maxfield made it precise: summing over topologies builds a "baby-universe" Hilbert space whose special states — <strong>α-states</strong> — <em>do</em> factorize. A single universe is one α-state; the average only appears in a particular superposition of them.</li>
+</ul>
+<div class="box eqn">
+  <span class="lbl">Key equation — α-states</span>
+  <p>$$ \hat{Z}\,|\alpha\rangle = Z_\alpha\,|\alpha\rangle,\qquad \langle\hat{Z}\rangle_{\text{HH}}=\sum_\alpha p_\alpha\,Z_\alpha $$</p>
+  <ul>
+    <li>$\hat Z$ — the operator that "creates a boundary" (a universe); different boundary operators <em>commute</em>, so they share eigenstates.</li>
+    <li>$|\alpha\rangle$ — a fixed member of the ensemble. <strong>Inside one $\alpha$, everything factorizes and there is no averaging.</strong></li>
+    <li>The Hartle–Hawking state (HH) is a superposition $\sum_\alpha p_\alpha|\alpha\rangle$ — and <em>that</em> is what reintroduces the average.</li>
+  </ul>
+  <p>So the puzzle gets <strong>reframed, not solved</strong>: the ensemble hides in the choice of state, and we still can't <em>compute</em> inside a single α using ordinary geometry.</p>
+</div>
+
+<div class="box pitfall">
+  <span class="lbl">Common misconception</span>
+  <p>"Wormholes literally send matter between the two black holes, so of course they're correlated." <strong>Wrong.</strong> These are <em>Euclidean</em> (imaginary-time) wormholes — bookkeeping geometries in a path integral, not tunnels you could travel through. Nothing signals across. The correlation is <em>statistical</em>, which is exactly why it looks like an average.</p>
+</div>
+
+<!-- SECTION 4 -->
+<h2 id="s4"><span class="num">4.</span>The three escape routes (camps)</h2>
+<p>Nobody has closed the gap in 4D. The field splits into three camps — knowing them <em>is</em> knowing the state of the art:</p>
+<ul>
+  <li><strong>"Averaging is real, but only in low dimensions."</strong> 2D gravity is too simple to pin down one Hamiltonian, so it genuinely is an ensemble; real 4D gravity has extra (stringy/UV) structure that kills the variance. <em>Job:</em> find that missing ingredient. <span class="tt">[believed by some]</span></li>
+  <li><strong>"Averaging is emergent everywhere."</strong> Coarse-graining <em>one</em> chaotic theory <em>looks</em> like an ensemble (like stat-mech from one deterministic system). The "half-wormhole" results push here. <em>Job:</em> derive the ensemble statistics from one fixed chaotic Hamiltonian. <span class="tt">[believed by some]</span></li>
+  <li><strong>"α-states are the answer."</strong> The puzzle dissolves once you fix an α-state; only the computational control is missing. McNamara–Vafa even conjecture the baby-universe space is <em>one-dimensional</em> ($\mathcal H_{\text{BU}}=\mathbb C$) — no ensemble at all. <em>Job:</em> build a working calculus for a single α. <span class="tt">[believed by some]</span></li>
+</ul>
+<div class="box check">
+  <span class="lbl">The strategic consensus</span>
+  <p>The <em>answer</em> to the information problem (Page curve from wormholes) is right. What's unsettled is the <em>interpretation</em> of the wormhole. The falsifiable prize: <strong>exhibit one UV-complete theory in $d\ge3$ that contains a Euclidean wormhole <em>and</em> factorizes exactly.</strong> Find it → "averaging is fundamental" dies. Keep failing → it strengthens.</p>
+</div>
+
+<!-- WORKED -->
+<h2 id="worked"><span class="num">5.</span>Worked example — the wormhole <em>is</em> a variance</h2>
+<p>Let's make "wormhole = variance" literally arithmetic with the smallest honest toy. Model the "ensemble of theories" as just <strong>two</strong> equally likely theories, A and B, and let $Z$ be a single number in each.</p>
+<div class="box eqn">
+  <span class="lbl">Step-by-step with real numbers</span>
+  <p>Say the two members give $Z_A=3$ and $Z_B=5$, each with probability $\tfrac12$.</p>
+  <p><strong>Step 1 — the "disconnected" piece</strong> (what factorization predicts): average $Z$, then square it.</p>
+  <p>$$ \overline{Z}=\tfrac12(3)+\tfrac12(5)=4,\qquad \overline{Z}\,\overline{Z}=4\times4=16. $$</p>
+  <p><strong>Step 2 — the true joint average</strong> (average of the <em>product</em>):</p>
+  <p>$$ \overline{ZZ}=\tfrac12(3^2)+\tfrac12(5^2)=\tfrac12(9)+\tfrac12(25)=17. $$</p>
+  <p><strong>Step 3 — the wormhole = the leftover:</strong></p>
+  <p>$$ Z_{\text{wormhole}}=\overline{ZZ}-\overline{Z}\,\overline{Z}=17-16=1\;=\;\operatorname{Var}(Z). $$</p>
+  <p>The wormhole term is <strong>exactly the variance</strong> of the ensemble. In a single theory ($Z_A=Z_B$) the variance is 0 and the wormhole vanishes — factorization is restored.</p>
+</div>
+<details class="check"><summary>✓ Check yourself — redo Step 3 if instead the two theories were identical, $Z_A=Z_B=4$</summary>
+<p>$\overline{Z}=4$, $\overline{Z}\,\overline{Z}=16$; $\overline{ZZ}=\tfrac12(16)+\tfrac12(16)=16$. Wormhole $=16-16=0$. Identical members ⇒ no spread ⇒ <strong>no wormhole, perfect factorization</strong>. This is why "single theory" ⇔ "no wormhole."</p></details>
+
+<!-- TRACE -->
+<h2 id="trace"><span class="num">6.</span>End-to-end trace — computing $Z(\beta_1,\beta_2)$ in gravity</h2>
+<p>Follow the two-boundary calculation from question to paradox, tracking what object we hold at each step:</p>
+<table>
+  <tr><th>Step</th><th>What happens</th><th>Object in hand</th></tr>
+  <tr><td>0 · question</td><td>Ask for the joint partition function of two separate black holes</td><td class="tt">$Z(\beta_1,\beta_2)$</td></tr>
+  <tr><td>1 · path integral</td><td>Sum over all geometries with two boundary circles</td><td class="tt">$\int\mathcal D g\,e^{-I}$</td></tr>
+  <tr><td>2 · disconnected</td><td>Two separate disks (each boundary caps off alone)</td><td class="tt">$\overline{Z}\,\overline{Z}$</td></tr>
+  <tr><td>3 · connected</td><td>A wormhole/cylinder joining the two boundaries — <em>also allowed</em></td><td class="tt">$+\,Z_{\text{wormhole}}$</td></tr>
+  <tr><td>4 · total</td><td>Gravity = disconnected + connected</td><td class="tt">$\overline{ZZ}=\overline Z\,\overline Z+\text{Var}$</td></tr>
+  <tr><td>5 · compare</td><td>QM demanded just $\overline Z\,\overline Z$ → mismatch = the variance</td><td class="tt">paradox</td></tr>
+</table>
+<div class="box intuition">
+  <span class="lbl">What the trace reveals</span>
+  <p>The paradox isn't a subtle sign error — it's a <strong>whole extra geometry (step 3)</strong> that gravity insists on including and quantum mechanics forbids. You can't drop it without losing the Page curve, and you can't keep it without averaging. Every proposed resolution is a story about <em>what cancels step 3 in a single universe</em>.</p>
+</div>
+
+<!-- RECAP -->
+<h2 id="recap">Recap — rebuild it yourself</h2>
+<p>Answer from memory; if one is shaky, jump back to the linked section.</p>
+<div class="box check">
+  <span class="lbl">Reconstruct the chain</span>
+  <ol>
+    <li>State the two-way clash for $Z(\beta_1,\beta_2)$ — what does QM demand, what does gravity give? <a class="ref" href="#s1">(§1)</a></li>
+    <li>Why is "wormhole = variance = ensemble average" three names for one thing? <a class="ref" href="#worked">(worked example)</a></li>
+    <li>Why can't we just ban the wormhole to save factorization? <a class="ref" href="#s3">(§3)</a></li>
+    <li>Name the three camps and the one falsifiable prize that would decide between them. <a class="ref" href="#s4">(§4)</a></li>
+    <li>Teach it back: explain the factorization puzzle to a friend in three sentences, using the two-coins analogy.</li>
+  </ol>
+</div>
+
+<!-- GLOSSARY -->
+<h2 id="glossary">Glossary</h2>
+<table>
+  <tr><th>Term</th><th>Plain meaning</th></tr>
+  <tr><td>Factorize</td><td>Independent systems' answers multiply: $Z_{AB}=Z_A Z_B$.</td></tr>
+  <tr><td>(Euclidean) wormhole</td><td>An imaginary-time geometry connecting two boundaries in the path integral — a bookkeeping bridge, not a travelable tunnel.</td></tr>
+  <tr><td>Ensemble average</td><td>An average over many random theories; its variance is what the wormhole equals.</td></tr>
+  <tr><td>Page curve</td><td>The rise-then-fall of radiation entropy that signals information is preserved.</td></tr>
+  <tr><td>Replica wormhole</td><td>A wormhole connecting $n$ copies in the replica trick; produces the Page turnover.</td></tr>
+  <tr><td>JT gravity</td><td>Exactly-solvable 2D gravity, provably equal to a random-matrix ensemble.</td></tr>
+  <tr><td>α-state</td><td>A fixed member of the baby-universe ensemble; inside one, everything factorizes.</td></tr>
+  <tr><td>Half-wormhole</td><td>A fluctuating piece in a <em>single</em> realization that restores factorization.</td></tr>
+</table>
+
+<!-- REFERENCES -->
+<h2 id="refs">References &amp; further study</h2>
+<h4>Sources named in the note</h4>
+<ol class="refs">
+  <li>Saad, Shenker &amp; Stanford (2019). <strong>JT gravity as a matrix integral.</strong> <a class="ref" href="https://arxiv.org/abs/1903.11115" target="_blank">arXiv:1903.11115</a> — the theorem that 2D gravity <em>is</em> an ensemble.</li>
+  <li>Penington; Almheiri–Engelhardt–Marolf–Maxfield (2019). <strong>Islands / QES.</strong> <a class="ref" href="https://arxiv.org/abs/1905.08255" target="_blank">1905.08255</a>, <a class="ref" href="https://arxiv.org/abs/1905.08762" target="_blank">1905.08762</a> — entropy island rule.</li>
+  <li>PSSY; AHMST (2019). <strong>Replica wormholes.</strong> <a class="ref" href="https://arxiv.org/abs/1911.11977" target="_blank">1911.11977</a>, <a class="ref" href="https://arxiv.org/abs/1911.12333" target="_blank">1911.12333</a> — Page curve from gravity.</li>
+  <li>Marolf &amp; Maxfield (2020). <strong>Baby universes &amp; α-states.</strong> <a class="ref" href="https://arxiv.org/abs/2002.08950" target="_blank">2002.08950</a> — the reframing of the puzzle.</li>
+  <li>Saad–Shenker–Stanford–Yang (2021). <strong>Half-wormholes.</strong> <a class="ref" href="https://arxiv.org/abs/2103.16754" target="_blank">2103.16754</a> — factorization restored in one SYK realization.</li>
+  <li>Blommaert–Iliesiu–Kruthoff (2021). <strong>Gravity factorized.</strong> <a class="ref" href="https://arxiv.org/abs/2111.07863" target="_blank">2111.07863</a> — correlated branes that cancel the variance.</li>
+  <li>McNamara &amp; Vafa (2020). <strong>Baby universes &amp; the swampland.</strong> <a class="ref" href="https://arxiv.org/abs/2004.06738" target="_blank">2004.06738</a> — the "$\mathcal H_{\text{BU}}=\mathbb C$" conjecture.</li>
+</ol>
+<h4>Best next things to read</h4>
+<ol class="refs">
+  <li>This series → <a class="ref" href="bh-op2.html">OP2 · Retrieval &amp; the Interior</a> (how the information actually gets out).</li>
+  <li>Review: <a class="ref" href="https://arxiv.org/abs/2006.06872" target="_blank">arXiv:2006.06872</a> — the islands/replica-wormhole story, pedagogically.</li>
+</ol>
+
+<div class="navbtns">
+  <a href="index.html">◀ Index</a>
+  <a class="r" href="bh-op2.html">OP2 · Retrieval &amp; the Interior ▶</a>
+</div>
+
+<div class="foot">
+  Black Hole theory — study notes · Note 1 · Built for learning (WHY→HOW · worked example · trace · check-yourself).
+  Diagrams: Mermaid · Equations: MathJax · Print this page to export a PDF. Needs internet for CDN fonts/MathJax/Mermaid.
+</div>
+
+</article>
+</div>
+</body>
+</html>

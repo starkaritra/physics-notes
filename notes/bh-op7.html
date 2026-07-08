@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OP7 · Cosmological Islands</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc">
+  <p class="kicker">On this page</p>
+  <a href="#hook">Why this matters</a>
+  <a href="#prereq">Prerequisites (30-sec)</a>
+  <a href="#s1">1 · What an island computes</a>
+  <a href="#s2">2 · Why cosmology is different</a>
+  <a href="#s3">3 · The two camps</a>
+  <a href="#s4">4 · Tractable routes</a>
+  <a href="#worked">5 · Worked example</a>
+  <a href="#trace">6 · End-to-end trace</a>
+  <a href="#recap">Recap (as questions)</a>
+  <a href="#glossary">Glossary</a>
+  <a href="#refs">References</a>
+  <p class="prog">Black Hole · Cosmological Horizons · Note 7 of 43</p>
+</nav>
+
+<article>
+
+<div class="hero">
+  <div class="series">Black Hole · Cosmological Horizons · OP7</div>
+  <h1>Cosmological Islands</h1>
+  <p class="lead">The island formula fixed black-hole Page curves in bath models; OP7 asks whether that same recipe survives when the horizon is cosmological and gravity is everywhere.</p>
+  <div class="meta">
+    <span class="pill">🏝 Islands &amp; QES</span>
+    <span class="pill">🌌 de Sitter / FRW</span>
+    <span class="pill">📄 Source: OP7-cosmological-islands.md</span>
+  </div>
+</div>
+
+<section id="hook">
+<div class="box why">
+  <span class="lbl">Why this matters</span>
+  <ul>
+    <li>The island formula is the strongest modern evidence that evaporating black holes preserve information. <span class="tt">[settled within those models]</span></li>
+    <li>But the clean derivation used a <strong>non-gravitating bath</strong>: a safe shore where radiation lives and entropy is well-defined.</li>
+    <li>Cosmology has no outside shore: de Sitter and FRW have gravity everywhere and no AdS-like timelike boundary. <span class="tt">[settled]</span></li>
+    <li>So the question is not cosmetic: <strong>are islands a universal horizon rule, or a rule for gravity glued to a non-gravitating reservoir?</strong> <span class="tt">[contested]</span></li>
+  </ul>
+</div>
+<div class="box analogy">
+  <span class="lbl">Running analogy — smoke with no collection tank</span>
+  <p>For black holes, you pipe Hawking smoke into a sealed, non-burning tank and weigh it. In cosmology, the whole laboratory burns and gravitates. The island recipe asks you to weigh "the smoke" anyway — but first you must say where the tank is, whether it gravitates, and whether weighing a subregion even makes gauge-invariant sense.</p>
+</div>
+</section>
+
+<div class="box prereq" id="prereq">
+  <span class="lbl">Prerequisites — 30-second refresher</span>
+  <ul>
+    <li><strong>Fine-grained entropy</strong> — \(S(\rho)=-\mathrm{Tr}\rho\ln\rho\); needed because Page curves track exact quantum information.</li>
+    <li><strong>Generalized entropy</strong> — area over \(4G_N\) plus matter entropy; the quantity islands extremize.</li>
+    <li><strong>QES</strong> — quantum extremal surface; an extremum of generalized entropy, not just a minimal soap film.</li>
+    <li><strong>Replica wormhole</strong> — a connected Euclidean saddle among replicated path integrals; the derivation behind islands.</li>
+    <li><strong>Bath</strong> — auxiliary non-gravitating reservoir; the crutch whose cosmological legitimacy is disputed.</li>
+    <li><strong>Cosmological horizon</strong> — observer-dependent horizon surrounding you; OP7 asks whether it admits island logic.</li>
+  </ul>
+</div>
+
+<h2 id="s1"><span class="num">1.</span>What an island computes</h2>
+<ul>
+  <li><strong>Black-hole setup:</strong> a gravitating region emits radiation into a non-gravitating bath \(R\).</li>
+  <li><strong>Early time:</strong> no island wins, and radiation entropy rises.</li>
+  <li><strong>After Page time:</strong> a disconnected region \(I\) behind the horizon counts as part of \(R\); the entropy turns over.</li>
+  <li><strong>Source status:</strong> this works for evaporating black holes coupled to a non-gravitating bath. <span class="tt">[settled within those models]</span></li>
+</ul>
+
+<div class="box eqn">
+  <span class="lbl">Key equation — the island formula</span>
+  <p>$$S(R)=\min\,\mathrm{ext}_{I}\left[\frac{\mathrm{Area}(\partial I)}{4G_N}+S_{\mathrm{matter}}(R\cup I)\right].$$</p>
+  <ul>
+    <li>\(R\) — the region whose entropy we want, usually collected Hawking radiation.</li>
+    <li>\(I\) — a candidate island, possibly disconnected from \(R\).</li>
+    <li>\(\partial I\) — island boundary, the QES.</li>
+    <li>\(G_N\) — Newton's constant.</li>
+    <li>\(S_{\mathrm{matter}}(R\cup I)\) — entropy of quantum fields on the union.</li>
+    <li>\(\mathrm{ext}\) then \(\min\) — first find stationary candidates; then choose the smallest generalized entropy.</li>
+  </ul>
+</div>
+
+<figure>
+<div class="mermaid">
+flowchart LR
+    subgraph G["gravitating region"]
+        H["horizon"]
+        I["island I"]
+    end
+    subgraph B["non-gravitating bath"]
+        R["radiation R"]
+    end
+    I -. "secretly included in entropy of R" .-> R
+    H --- I
+</div>
+<figcaption>The original island rule is clean because \(R\) lives in a non-gravitating bath. OP7 asks what replaces that bath in cosmology.</figcaption>
+</figure>
+
+<details class="check"><summary>✓ Check yourself — what two operations does \(\min\,\mathrm{ext}\) mean?</summary>
+<p>First extremize \(S_{\rm gen}\) over candidate island boundaries; then choose the extremum with the smallest value. Islands are not arbitrary regions — they are winning QES saddles.</p></details>
+
+<h2 id="s2"><span class="num">2.</span>Why cosmology is different</h2>
+<ul>
+  <li><strong>No asymptotic boundary:</strong> AdS supplies a timelike wall and dual theory; de Sitter/FRW do not. <span class="tt">[contested]</span></li>
+  <li><strong>No obvious radiation region \(R\):</strong> candidates include another universe, future slices, observer records, or a conformal boundary. Each changes the question. <span class="tt">[contested]</span></li>
+  <li><strong>Gravity everywhere:</strong> a gravitating bath can change long-distance physics, including graviton-mass issues. <span class="tt">[contested]</span></li>
+  <li><strong>Gauss-law constraints:</strong> long-range gravity may prevent clean subsystem factorization; information can be encoded in boundary/infinity data. <span class="tt">[contested]</span></li>
+  <li><strong>Observer dependence:</strong> de Sitter horizons wrap observers, not objects; entropy may be meaningful only relative to a worldline. <span class="tt">[speculative]</span></li>
+</ul>
+
+<div class="box pitfall">
+  <span class="lbl">Pitfall — "same area law, same island derivation"</span>
+  <p><strong>Wrong mental model:</strong> because black holes and de Sitter both have \(A/4G\), islands automatically apply to both. The source's answer: same-looking entropy does not imply the same derivation. The black-hole proof used an asymptotic/bath structure cosmology lacks. <span class="tt">[contested]</span></p>
+</div>
+
+<details class="check"><summary>✓ Check yourself — why is a non-gravitating bath so useful in the black-hole derivation?</summary>
+<p>It gives radiation a clean home where gravity does not impose additional constraints, so the entropy of \(R\) is an ordinary quantum-subsystem entropy. Cosmology lacks that clean tank.</p></details>
+
+<h2 id="s3"><span class="num">3.</span>The two camps</h2>
+<ul>
+  <li><strong>Camp A — islands generalize with care:</strong> replica wormholes are a property of gravitational path integrals, so they should appear in de Sitter/FRW once \(R\) and the QES are chosen correctly. Supporting constructions include cosmological/de Sitter islands and bra-ket wormholes. <span class="tt">[contested]</span></li>
+  <li><strong>Camp B — the bath is not optional:</strong> the clean derivation relies on a non-gravitating reservoir; when everything gravitates, massive-graviton effects, Gauss-law constraints, and long-range gravity undermine independent islands. <span class="tt">[contested]</span></li>
+  <li><strong>Middle reading:</strong> islands are correct and powerful in their domain; their extension to fully gravitating cosmology is promising but unproven. <span class="tt">[believed by many, but not unanimous]</span></li>
+</ul>
+
+<figure>
+<div class="mermaid">
+flowchart TB
+    Q["Do cosmological islands work?"]
+    A["Camp A:<br/>yes, with careful R/QES"]
+    B["Camp B:<br/>bath/constraints are fatal"]
+    M["Middle:<br/>domain settled, extension open"]
+    Q --> A
+    Q --> B
+    Q --> M
+</div>
+<figcaption>The field is genuinely split; the source explicitly warns not to smooth the disagreement into a fake consensus.</figcaption>
+</figure>
+
+<div class="box intuition">
+  <span class="lbl">The real fork</span>
+  <p>The deepest disagreement is about <strong>subsystems in gravity</strong>. Islands need a meaningful split between \(R\), \(I\), and the rest. Long-range gravitational constraints make that split nontrivial, especially without a non-gravitating reservoir.</p>
+</div>
+
+<details class="check"><summary>✓ Check yourself — what would convince Camp B that cosmological islands are legitimate?</summary>
+<p>A derivation in a fully gravitating setup that avoids a non-gravitating bath, respects long-range gravitational constraints, and still produces a well-defined entropy/QES prescription. Ideally it would work beyond 2D toy models.</p></details>
+
+<h2 id="s4"><span class="num">4.</span>Tractable routes</h2>
+<ul>
+  <li><strong>2D dilaton/JT cosmology:</strong> solvable enough to compute replica saddles, but blind to propagating-graviton objections. <span class="tt">[believed]</span></li>
+  <li><strong>Two-universe setups:</strong> replace a non-gravitating bath with another gravitating universe; cleaner than a fake bath, but raises state-preparation questions.</li>
+  <li><strong>Bra-ket wormholes:</strong> glue ket and bra path integrals through wormholes to define entropies of gravitationally prepared cosmological states.</li>
+  <li><strong>Observer-centric formulations:</strong> anchor \(R\), records, or QES data to a physical worldline.</li>
+  <li><strong>Higher-dimensional stress tests:</strong> redo computations in \(D\ge4\) to confront graviton mass and Gauss-law issues directly.</li>
+</ul>
+<div class="box eqn">
+  <span class="lbl">Key equation — generalized entropy being extremized</span>
+  <p>$$S_{\rm gen}(\Sigma)=\frac{\mathrm{Area}(\Sigma)}{4G_N}+S_{\rm matter}(\Sigma)+\text{counterterms}.$$</p>
+  <ul>
+    <li>\(\Sigma\) — candidate QES boundary.</li>
+    <li>\(\mathrm{Area}(\Sigma)/(4G_N)\) — geometric horizon-like contribution.</li>
+    <li>\(S_{\rm matter}\) — quantum-field entropy across the split.</li>
+    <li>Counterterms — renormalization pieces needed because matter entropy is UV divergent.</li>
+  </ul>
+</div>
+
+<h2 id="worked"><span class="num">5.</span>Worked example — when an island wins</h2>
+<p>Use toy numbers to see the logic. Suppose two candidate saddles compute \(S(R)\): no island vs. island.</p>
+<div class="box eqn">
+  <span class="lbl">Step-by-step with real numbers</span>
+  <p><strong>No-island saddle:</strong> radiation entropy is just the Hawking-like matter entropy.</p>
+  <p>$$S_{\rm no\ island}=12.$$</p>
+  <p><strong>Island saddle:</strong> pay an area cost and add the matter entropy of \(R\cup I\).</p>
+  <p>$$\frac{\mathrm{Area}(\partial I)}{4G_N}=7,\qquad S_{\rm matter}(R\cup I)=2.$$</p>
+  <p>$$S_{\rm island}=7+2=9.$$</p>
+  <p><strong>Minimize:</strong></p>
+  <p>$$S(R)=\min(12,9)=9.$$</p>
+  <p>The island wins because adding the geometric cost reduces the total fine-grained entropy.</p>
+</div>
+<details class="check"><summary>✓ Check yourself — if the area term changes from 7 to 11 while matter stays 2, does the island win?</summary>
+<p>No. Then \(S_{\rm island}=11+2=13\), so \(S(R)=\min(12,13)=12\). The no-island saddle wins.</p></details>
+
+<h2 id="trace"><span class="num">6.</span>End-to-end trace — trying to use islands in de Sitter</h2>
+<table>
+  <tr><th>Step</th><th>What happens</th><th>State/value</th></tr>
+  <tr><td>0 · target</td><td>Start with a cosmological horizon carrying area entropy</td><td class="tt">\(S_{dS}=A/4G\) <span class="tt">[settled]</span></td></tr>
+  <tr><td>1 · choose R</td><td>Pick what counts as radiation/records</td><td class="tt">ambiguous <span class="tt">[contested]</span></td></tr>
+  <tr><td>2 · candidate I</td><td>Search for a cosmological QES/island</td><td class="tt">model-dependent</td></tr>
+  <tr><td>3 · compute</td><td>Extremize generalized entropy</td><td class="tt">\(\mathrm{Area}/4G+S_{matter}\)</td></tr>
+  <tr><td>4 · interpret</td><td>Ask what entropy is really being computed</td><td class="tt">observer/bath issue</td></tr>
+  <tr><td>5 · verdict</td><td>Decide whether the setup is physical cosmology or a bath toy</td><td class="tt">open <span class="tt">[contested]</span></td></tr>
+</table>
+<div class="box intuition">
+  <span class="lbl">What the trace reveals</span>
+  <p>The formula can often be written down before its physical meaning is secure. In OP7, the hard step is not arithmetic; it is defining \(R\), the subsystem split, and the role of the observer in a fully gravitating universe.</p>
+</div>
+
+<h2 id="recap">Recap — rebuild it yourself</h2>
+<div class="box check">
+  <span class="lbl">Reconstruct the chain</span>
+  <ol>
+    <li>Write the island formula and identify \(R\), \(I\), and \(\partial I\). <a class="ref" href="#s1">(§1)</a></li>
+    <li>Why did black-hole island derivations use a bath? <a class="ref" href="#s2">(§2)</a></li>
+    <li>Name Camp A and Camp B without caricaturing either. <a class="ref" href="#s3">(§3)</a></li>
+    <li>Why do 2D models help but not settle the debate? <a class="ref" href="#s4">(§4)</a></li>
+    <li>Teach it back: explain cosmological islands using the smoke-with-no-tank analogy.</li>
+  </ol>
+</div>
+
+<h2 id="glossary">Glossary</h2>
+<table>
+  <tr><th>Term</th><th>Plain meaning</th></tr>
+  <tr><td>Island</td><td>A disconnected region counted as part of another region's entropy.</td></tr>
+  <tr><td>QES</td><td>Quantum extremal surface: surface extremizing generalized entropy.</td></tr>
+  <tr><td>Generalized entropy</td><td>Area term plus matter entropy, including counterterms.</td></tr>
+  <tr><td>Replica wormhole</td><td>Euclidean saddle connecting replica copies; derives islands in bath models.</td></tr>
+  <tr><td>Bath / reservoir</td><td>Usually non-gravitating system that collects radiation.</td></tr>
+  <tr><td>de Sitter horizon</td><td>Observer-dependent cosmological horizon with \(A/4G\) entropy.</td></tr>
+  <tr><td>Gauss-law constraint</td><td>Gravitational constraint tying bulk information to boundary/infinity data.</td></tr>
+  <tr><td>JT gravity</td><td>Solvable 2D gravity model used for controlled island calculations.</td></tr>
+  <tr><td>Bra-ket wormhole</td><td>Wormhole connecting bra and ket path integrals in a gravitationally prepared state.</td></tr>
+</table>
+
+<h2 id="refs">References &amp; further study</h2>
+<h4>Sources named in the source file</h4>
+<ol class="refs">
+  <li>Foundations: Page <a class="ref" href="https://arxiv.org/abs/hep-th/9306083" target="_blank">hep-th/9306083</a>; Ryu–Takayanagi <a class="ref" href="https://arxiv.org/abs/hep-th/0603001" target="_blank">hep-th/0603001</a>; Lewkowycz–Maldacena <a class="ref" href="https://arxiv.org/abs/1304.4926" target="_blank">1304.4926</a>; FLM <a class="ref" href="https://arxiv.org/abs/1307.2892" target="_blank">1307.2892</a>; Engelhardt–Wall <a class="ref" href="https://arxiv.org/abs/1408.3203" target="_blank">1408.3203</a>. <span class="tt">[verified]</span></li>
+  <li>Black-hole island success: Penington <a class="ref" href="https://arxiv.org/abs/1905.08255" target="_blank">1905.08255</a>; Almheiri–Engelhardt–Marolf–Maxfield <a class="ref" href="https://arxiv.org/abs/1905.08762" target="_blank">1905.08762</a>; PSSY <a class="ref" href="https://arxiv.org/abs/1911.11977" target="_blank">1911.11977</a>; AHMST <a class="ref" href="https://arxiv.org/abs/1911.12333" target="_blank">1911.12333</a>; review <a class="ref" href="https://arxiv.org/abs/2006.06872" target="_blank">2006.06872</a>. <span class="tt">[verified]</span></li>
+  <li>Cosmology/de Sitter constructions: Hartman–Kruthoff–Shaghoulian–Tajdini <a class="ref" href="https://arxiv.org/abs/2008.01022" target="_blank">2008.01022</a>; Balasubramanian–Kar–Ugajin <a class="ref" href="https://arxiv.org/abs/2008.05275" target="_blank">2008.05275</a>, <a class="ref" href="https://arxiv.org/abs/2008.05274" target="_blank">2008.05274</a>; Chen–Gorbenko–Maldacena <a class="ref" href="https://arxiv.org/abs/2007.16091" target="_blank">2007.16091</a>; Sybesma <a class="ref" href="https://arxiv.org/abs/2008.07994" target="_blank">2008.07994</a>. <span class="tt">[verified]</span></li>
+  <li>Crutch/objections: Geng–Karch <a class="ref" href="https://arxiv.org/abs/2006.02438" target="_blank">2006.02438</a>; Geng et al. <a class="ref" href="https://arxiv.org/abs/2012.04671" target="_blank">2012.04671</a>, <a class="ref" href="https://arxiv.org/abs/2107.03390" target="_blank">2107.03390</a>; Raju <a class="ref" href="https://arxiv.org/abs/2012.05770" target="_blank">2012.05770</a>; Laddha–Prabhu–Raju–Shrivastava <a class="ref" href="https://arxiv.org/abs/2002.02448" target="_blank">2002.02448</a>. <span class="tt">[verified]</span></li>
+  <li>Gibbons &amp; Hawking (1977), Phys. Rev. D 15, 2738 — de Sitter horizon entropy. <span class="tt">[verified as the standard classic reference; predates arXiv]</span></li>
+</ol>
+<h4>Best next things to read</h4>
+<ol class="refs">
+  <li>Previous → <a class="ref" href="bh-op6.html">OP6 · Entropy of de Sitter Space</a>; Next → <a class="ref" href="bh-op8.html">OP8 · Static-Patch Holography</a>.</li>
+</ol>
+
+<div class="navbtns">
+  <a href="bh-op6.html">◀ OP6 · Entropy of de Sitter Space</a>
+  <a class="r" href="bh-op8.html">OP8 · Static-Patch Holography ▶</a>
+</div>
+
+<div class="foot">
+  Black Hole theory — study notes · Note 7 · Built for learning (WHY→HOW · worked example · trace · check-yourself).
+  Diagrams: Mermaid · Equations: MathJax · Print this page to export a PDF.
+</div>
+
+</article></div>
+</body>
+</html>

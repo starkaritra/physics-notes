@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OP9 · Strominger–Vafa Microstates</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<!-- TOC -->
+<nav class="toc">
+  <p class="kicker">On this page</p>
+  <a href="#hook">Why this matters</a>
+  <a href="#prereq">Prerequisites (30-sec)</a>
+  <a href="#s1">1 · Entropy needs a head-count</a>
+  <a href="#s2">2 · The protected counting trick</a>
+  <a href="#s3">3 · D-branes to black hole</a>
+  <a href="#s4">4 · What is settled / open</a>
+  <a href="#worked">5 · Worked example</a>
+  <a href="#trace">6 · End-to-end trace</a>
+  <a href="#recap">Recap (as questions)</a>
+  <a href="#glossary">Glossary</a>
+  <a href="#refs">References</a>
+  <p class="prog">Black Hole · Microstates · Note 9 of 43</p>
+</nav>
+
+<article>
+<div class="hero">
+  <div class="series">Black Hole · Thermodynamics &amp; Microstates · OP9</div>
+  <h1>Strominger–Vafa Microstates</h1>
+  <p class="lead">The first honest microscopic count of black-hole entropy: D-brane quantum states reproduce \(S_{BH}=A/4G\) exactly for BPS extremal black holes.</p>
+  <div class="meta">
+    <span class="pill">🧮 exact microstate count</span><span class="pill">🧵 string theory / D-branes</span><span class="pill">📄 Source: OP9-strominger-vafa-microstates.md</span>
+  </div>
+</div>
+<section id="hook">
+<div class="box why"><span class="lbl">Why this matters</span>
+<ul>
+  <li>Every ordinary entropy means: <strong>there are hidden microscopic arrangements</strong>.</li>
+  <li>Black holes have the largest entropy in nature, \(S_{BH}=A/4G\), but classical GR says they have <strong>no hair</strong>.</li>
+  <li>Strominger &amp; Vafa (hep-th/9601029) solved the head-count for one controlled family: <strong>five-dimensional extremal BPS black holes</strong>. <span class="tt">[settled]</span></li>
+  <li>The remaining frontier is not the original count; it is <strong>generic non-BPS black holes</strong> and <strong>where the states physically live</strong>. <span class="tt">[open]</span></li>
+</ul></div>
+<div class="box analogy"><span class="lbl">Running analogy — the sealed library card</span>
+<p>A black hole looks from outside like one sealed library card: mass, charge, spin. Strominger–Vafa showed that, for BPS cards, the barcode secretly indexes \(e^{A/4G}\) shelves of books. The trick is to scan the barcode in a gentle weak-gravity lab, then trust the number after the card becomes a black hole.</p>
+</div></section>
+<div class="box prereq" id="prereq"><span class="lbl">Prerequisites — 30-second refresher</span>
+<ul>
+  <li><strong>Entropy</strong> — \(S=\ln\Omega\); we need a literal count \(\Omega\) of hidden states.</li>
+  <li><strong>Bekenstein–Hawking area law</strong> — \(S_{BH}=A/4G\); this is the target number.</li>
+  <li><strong>Extremal/BPS</strong> — maximally charged supersymmetric states; their degeneracy is protected.</li>
+  <li><strong>D-branes</strong> — charged surfaces where open strings end; they give countable quantum states.</li>
+  <li><strong>Cardy formula</strong> — universal high-energy state count in a 2-D CFT; it turns brane data into entropy.</li>
+</ul></div>
+<h2 id="s1"><span class="num">1.</span>Entropy needs a head-count</h2>
+<ul>
+  <li><strong>Plain problem:</strong> no-hair says a stationary black hole is fixed by \((M,Q,J)\); statistical mechanics says entropy means many hidden configurations.</li>
+  <li><strong>Target:</strong> identify states with the same macroscopic charges and show their degeneracy gives the horizon area law.</li>
+  <li><strong>Before 1996:</strong> nobody had derived the exact coefficient \(1/4\) from microscopic quantum gravity for any black hole.</li>
+</ul>
+<div class="box eqn"><span class="lbl">Key equation — the target</span>
+<p>$$S_{BH}=\frac{A}{4G\hbar}=\ln\Omega(M,Q,J).$$</p>
+<ul>
+  <li>\(A\) = horizon area of the macroscopic black hole.</li>
+  <li>\(G\) = Newton's constant; \(\hbar\) = quantum scale. The notes often set \(\hbar=1\).</li>
+  <li>\(\Omega(M,Q,J)\) = number of quantum microstates with the same mass, charge and spin.</li>
+</ul></div>
+<details class="check"><summary>✓ Check yourself — what exactly must be counted?</summary><p>Not different masses or charges. You count distinct quantum states that look identical from outside: same conserved charges, same classical black-hole label.</p></details>
+<h2 id="s2"><span class="num">2.</span>The protected counting trick</h2>
+<ul>
+  <li><strong>Step 1:</strong> choose a BPS object whose charges can be realized either as branes at weak coupling or as a black hole at strong coupling.</li>
+  <li><strong>Step 2:</strong> count at weak string coupling \(g_s\to0\), where gravity is gentle and brane states are ordinary quantum states.</li>
+  <li><strong>Step 3:</strong> dial \(g_s\) up. Because the states are BPS, the relevant index does not change smoothly with coupling. <span class="tt">[settled]</span></li>
+</ul>
+<figure><div class="mermaid">
+flowchart LR
+  A["weak coupling<br/>D-branes + strings"] --> B["count BPS bound states<br/>Ω"]
+  B --> C["protected index<br/>does not change with g_s"]
+  C --> D["strong coupling<br/>black hole with area A"]
+  D --> E["match: ln Ω = A/4G"]
+</div><figcaption>Same charged object, two descriptions. Supersymmetry lets the weak-coupling count survive into the strong-gravity black-hole regime.</figcaption></figure>
+<div class="box pitfall"><span class="lbl">Pitfall — “they counted any black hole”</span>
+<p>No. The clean result is for supersymmetric extremal black holes. It is a landmark success, not a solved count for Schwarzschild or generic Kerr. <span class="tt">[settled for BPS] / [open for generic]</span></p></div>
+<h2 id="s3"><span class="num">3.</span>D-branes to black hole</h2>
+<ul>
+  <li><strong>Microscopic side:</strong> type IIB string theory supplies D-branes carrying charges \((Q_1,Q_5,N)\).</li>
+  <li><strong>Low-energy physics:</strong> the D1–D5 system behaves like a 2-D conformal field theory.</li>
+  <li><strong>Counting engine:</strong> the Cardy formula gives the asymptotic number of states.</li>
+  <li><strong>Macroscopic side:</strong> with the same charges at large coupling, the object is a five-dimensional extremal black hole.</li>
+</ul>
+<div class="box eqn"><span class="lbl">Key equation — the famous match</span>
+<p>$$S_{micro}=2\pi\sqrt{Q_1Q_5N}=S_{BH}=\frac{A}{4G}.$$</p>
+<ul>
+  <li>\(Q_1\) = D1-brane charge, \(Q_5\) = D5-brane charge.</li>
+  <li>\(N\) = momentum excitation along the shared compact direction.</li>
+  <li>The equality includes the exact factor \(1/4\), not merely the scaling. <span class="tt">[settled]</span></li>
+</ul></div>
+<details class="check"><summary>✓ Check yourself — why is the factor \(1/4\) such a big deal?</summary><p>Many rough arguments can get “entropy proportional to area.” Matching \(A/4G\) exactly shows the microscopic theory knows the normalization of gravitational thermodynamics.</p></details>
+<h2 id="s4"><span class="num">4.</span>What is settled, and what remains open</h2>
+<ul>
+  <li><strong>Settled:</strong> Strominger &amp; Vafa, hep-th/9601029, derive \(S_{BH}=A/4\) for the BPS family by counting BPS soliton bound states. <span class="tt">[verified]</span></li>
+  <li><strong>Settled near extremality:</strong> Callan &amp; Maldacena, hep-th/9602043, reproduce entropy, Hawking emission and greybody factors for near-extremal branes. <span class="tt">[verified]</span></li>
+  <li><strong>Settled in broad Cardy regimes:</strong> Strominger, hep-th/9712251, explains near-horizon AdS\(_3\) entropy via Brown–Henneaux/Cardy. <span class="tt">[verified]</span></li>
+  <li><strong>Open:</strong> a first-principles count for non-supersymmetric astrophysical black holes.</li>
+  <li><strong>Open:</strong> the physical location/shape of the microstates — fuzzballs and soft hair give competing pictures.</li>
+</ul>
+<div class="box intuition"><span class="lbl">Strategic lesson</span><p>OP9 answers “how many?” better than almost anything in quantum gravity. OP10 and OP11 ask the next question: “what are those states made of?”</p></div>
+<details class="check"><summary>✓ Check yourself — name one thing OP9 solves and one thing it does not solve</summary><p>Solves: exact BPS microstate count. Does not solve: generic Schwarzschild counting, the detailed evaporation mechanism, or where the microstates sit.</p></details>
+<h2 id="worked"><span class="num">5.</span>Worked example — a tiny D1–D5–P count</h2>
+<p>Use the real formula in a toy-size charge sector. Choose \(Q_1=2\), \(Q_5=3\), \(N=6\).</p>
+<div class="box eqn"><span class="lbl">By-hand arithmetic</span>
+<p>$$Q_1Q_5N=2\times3\times6=36.$$</p>
+<p>$$\sqrt{Q_1Q_5N}=\sqrt{36}=6.$$</p>
+<p>$$S_{micro}=2\pi\sqrt{Q_1Q_5N}=2\pi\times6=12\pi\approx37.7.$$</p>
+<p>The degeneracy would be roughly</p>
+<p>$$\Omega\approx e^{S_{micro}}=e^{12\pi},$$</p>
+<p>meaning many microscopic brane states share the same macroscopic charges. Real black holes use huge charges; this toy only shows the arithmetic chain.</p></div>
+<details class="check"><summary>✓ Check yourself — change only \(N\) from 6 to 24</summary><p>Then \(Q_1Q_5N=2\times3\times24=144\), \(\sqrt{144}=12\), so \(S=24\pi\), twice the previous entropy.</p></details>
+<h2 id="trace"><span class="num">6.</span>End-to-end trace — one BPS charge sector</h2>
+<table>
+  <tr><th>Step</th><th>What happens</th><th>State/value</th></tr>
+  <tr><td>0 · choose charges</td><td>Fix D1, D5 and momentum charges</td><td class="tt">\((Q_1,Q_5,N)\)</td></tr>
+  <tr><td>1 · weak coupling</td><td>Describe the object as branes plus open-string excitations</td><td class="tt">countable quantum system</td></tr>
+  <tr><td>2 · count</td><td>Use BPS index / 2-D CFT Cardy growth</td><td class="tt">\(S_{micro}=2\pi\sqrt{Q_1Q_5N}\)</td></tr>
+  <tr><td>3 · protect</td><td>Increase \(g_s\); BPS degeneracy is invariant</td><td class="tt">same \(\Omega\)</td></tr>
+  <tr><td>4 · strong coupling</td><td>The same charges form an extremal black hole</td><td class="tt">area \(A\)</td></tr>
+  <tr><td>5 · compare</td><td>Microscopic entropy equals Bekenstein–Hawking entropy</td><td class="tt">\(\ln\Omega=A/4G\)</td></tr>
+</table>
+<div class="box intuition"><span class="lbl">What the trace reveals</span><p>The genius is not brute-force gravity. It is moving to the one regime where the states are countable, then using BPS protection to move the answer back.</p></div>
+<h2 id="recap">Recap — rebuild it yourself</h2>
+<div class="box check"><span class="lbl">Reconstruct the chain</span>
+<ol>
+  <li>Why does black-hole entropy demand microstates? <a class="ref" href="#s1">(§1)</a></li>
+  <li>Why can a weak-coupling brane count be trusted at strong coupling? <a class="ref" href="#s2">(§2)</a></li>
+  <li>State the Strominger–Vafa entropy formula and interpret each charge. <a class="ref" href="#s3">(§3)</a></li>
+  <li>What is settled, and what remains open for realistic black holes? <a class="ref" href="#s4">(§4)</a></li>
+  <li>Teach it back using the sealed-library-card analogy.</li>
+</ol></div>
+<h2 id="glossary">Glossary</h2>
+<table>
+  <tr><th>Term</th><th>Plain meaning</th></tr>
+  <tr><td>Bekenstein–Hawking entropy</td><td>Black-hole entropy \(S_{BH}=A/4G\), proportional to horizon area.</td></tr>
+  <tr><td>Microstate</td><td>A distinct quantum configuration hidden behind the same macroscopic labels.</td></tr>
+  <tr><td>BPS state</td><td>A supersymmetric protected state whose degeneracy is stable under coupling changes.</td></tr>
+  <tr><td>Extremal black hole</td><td>Maximally charged, zero-temperature black hole with finite area/entropy.</td></tr>
+  <tr><td>D-brane</td><td>A charged string-theory surface where open strings end.</td></tr>
+  <tr><td>String coupling \(g_s\)</td><td>Parameter controlling interaction/gravity strength.</td></tr>
+  <tr><td>Cardy formula</td><td>Universal 2-D CFT formula for high-energy state growth.</td></tr>
+  <tr><td>Greybody factor</td><td>Frequency-dependent filter modifying Hawking emission rates.</td></tr>
+</table>
+<h2 id="refs">References &amp; further study</h2>
+<h4>Sources named in the note</h4>
+<ol class="refs">
+  <li>Strominger &amp; Vafa. <strong>Microscopic Origin of the Bekenstein-Hawking Entropy.</strong> <a class="ref" href="https://arxiv.org/abs/hep-th/9601029" target="_blank">hep-th/9601029</a> — exact BPS entropy count. <span class="tt">[verified]</span></li>
+  <li>Callan &amp; Maldacena. <strong>D-brane Approach to Black Hole Quantum Mechanics.</strong> <a class="ref" href="https://arxiv.org/abs/hep-th/9602043" target="_blank">hep-th/9602043</a> — near-extremal entropy/radiation match. <span class="tt">[verified]</span></li>
+  <li>Sen. <strong>Extremal Black Holes and Elementary String States.</strong> <a class="ref" href="https://arxiv.org/abs/hep-th/9504147" target="_blank">hep-th/9504147</a> — precursor evidence. <span class="tt">[verified]</span></li>
+  <li>Strominger. <strong>Black Hole Entropy from Near-Horizon Microstates.</strong> <a class="ref" href="https://arxiv.org/abs/hep-th/9712251" target="_blank">hep-th/9712251</a> — Cardy/Brown–Henneaux explanation. <span class="tt">[verified]</span></li>
+</ol>
+<h4>Best next things to read</h4>
+<ol class="refs"><li>Previous → <a class="ref" href="bh-op8.html">OP8</a>; Next → <a class="ref" href="bh-op10.html">OP10 · Fuzzballs</a>.</li></ol>
+<div class="navbtns"><a href="bh-op8.html">◀ OP8</a><a class="r" href="bh-op10.html">OP10 · Fuzzballs ▶</a></div>
+<div class="foot">Black Hole theory — study notes · Note 9 · Built for learning (WHY→HOW · worked example · trace · check-yourself). Diagrams: Mermaid · Equations: MathJax · Print this page to export a PDF.</div>
+</article>
+</div>
+</body>
+</html>

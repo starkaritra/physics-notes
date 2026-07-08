@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project · Foundation-Model Evaluation</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc">
+  <p class="kicker">On this page</p>
+  <a href="#hook">Why this matters</a>
+  <a href="#prereq">Prerequisites (30-sec)</a>
+  <a href="#s1">1 · Foundation models</a>
+  <a href="#s2">2 · Evaluation wedge</a>
+  <a href="#s3">3 · Suite design</a>
+  <a href="#s4">4 · Verdict</a>
+  <a href="#worked">5 · Worked example</a>
+  <a href="#trace">6 · End-to-end trace</a>
+  <a href="#recap">Recap (as questions)</a>
+  <a href="#glossary">Glossary</a>
+  <a href="#refs">References</a>
+  <p class="prog">Computational Astrophysics · Note 32 of 43</p>
+</nav>
+
+<article>
+<div class="hero">
+  <div class="series">Computational Astrophysics · Project Scope</div>
+  <h1>Project · Foundation-Model Evaluation</h1>
+  <p class="lead">Build the leakage-controlled, calibration-aware benchmark suite astronomy foundation models need; evaluation is the wedge because it sets the field's measuring stick.</p>
+  <div class="meta">
+    <span class="pill">📦 Multimodal Universe</span>
+    <span class="pill">🧭 Benchmark design</span>
+    <span class="pill">📄 Source: foundation-model-eval\SCOPING.md</span>
+  </div>
+</div>
+
+<section id="hook">
+<div class="box why">
+  <span class="lbl">Why this matters</span>
+  <ul>
+    <li>Astronomy now has huge multimodal data and emerging foundation models, but not a settled answer to: <strong>which model should I trust for my science task?</strong></li>
+    <li>The source calls this the single highest-leverage project for the specialist because ML evaluation skill is rare and valuable in astro.</li>
+    <li>The public artifact is clear: a named, versioned eval suite with fixed splits, leakage audits, calibration, OOD slices, and a leaderboard.</li>
+  </ul>
+</div>
+<div class="box analogy">
+  <span class="lbl">Running analogy — crash tests for telescope brains</span>
+  <p>A foundation model is a powerful vehicle. The eval suite is the crash-test lab: same track, same dummies, same measurements. Without the lab, every manufacturer claims their car is safest.</p>
+</div>
+</section>
+
+<div class="box prereq" id="prereq">
+  <span class="lbl">Prerequisites — 30-second refresher</span>
+  <ul>
+    <li><strong>Foundation model</strong> — pretrained on broad data, adapted to many tasks; here, images, spectra, time-series, metadata.</li>
+    <li><strong>Linear probe</strong> — freeze a model and train a simple head; tests representation quality cheaply.</li>
+    <li><strong>Fine-tuning</strong> — update model weights for a task; stronger but more compute and leakage-sensitive.</li>
+    <li><strong>Leakage</strong> — train/test contamination or shortcuts; can make models look scientifically better than they are.</li>
+    <li><strong>OOD robustness</strong> — performance under survey/instrument/rare-class shift; needed for real telescope deployment.</li>
+  </ul>
+</div>
+
+<h2 id="s1"><span class="num">1.</span>Foundation models — what exists already</h2>
+<ul>
+  <li><strong>The Multimodal Universe:</strong> about 100 TB of unified astro data plus benchmark tasks; NeurIPS Datasets &amp; Benchmarks. <span class="tt">[verified]</span> arXiv:2412.02527</li>
+  <li><strong>Polymathic AI:</strong> publicly releases cross-discipline scientific foundation models. <span class="tt">[verified]</span> https://polymathic-ai.org/</li>
+  <li><strong>AstroCLIP / AstroPT / Zoobot:</strong> named as relevant, but not reopened in the scoping sweep. Keep them <span class="tt">[unverified]</span> until checkpoints/licenses are verified.</li>
+</ul>
+<div class="box eqn">
+  <span class="lbl">Key equation — expected calibration error</span>
+  <p>$$ \mathrm{ECE}=\sum_{b=1}^{B}\frac{n_b}{N}\,\left|\mathrm{acc}(b)-\mathrm{conf}(b)\right| $$</p>
+  <ul>
+    <li>$B$ — number of confidence bins.</li>
+    <li>$n_b$ — number of examples in bin $b$; $N$ — total examples.</li>
+    <li>$\mathrm{acc}(b)$ — empirical accuracy in the bin.</li>
+    <li>$\mathrm{conf}(b)$ — average predicted confidence in the bin.</li>
+    <li>ECE is small when probabilities mean what they say.</li>
+  </ul>
+</div>
+<figure>
+<div class="mermaid">
+flowchart LR
+  A["Released astro data"] --> B["Released foundation models"]
+  B --> C["Downstream tasks"]
+  C --> D["Leakage audit"]
+  D --> E["Calibration + OOD"]
+  E --> F["Benchmark paper"]
+</div>
+<figcaption>The point is not to pretrain a giant model; it is to make existing models comparable and trustworthy.</figcaption>
+</figure>
+<details class="check"><summary>✓ Check yourself — why is pretraining not the first move?</summary>
+<p>Because pretraining is compute-heavy and already done by larger groups. Evaluating released models with rigorous splits and uncertainty metrics is cheaper and more valuable for this specialist.</p></details>
+
+<h2 id="s2"><span class="num">2.</span>Evaluation is the wedge — because benchmarks shape fields</h2>
+<ul>
+  <li>The Multimodal Universe seeds benchmark tasks, but the scoping doc says the field still lacks an agreed, leakage-audited, calibration-aware evaluation standard.</li>
+  <li>That gap is a paper because every later model wants a fair comparison.</li>
+  <li>A benchmark is useful to both model builders and downstream astronomers: one needs rankings; the other needs trust.</li>
+</ul>
+<div class="box pitfall">
+  <span class="lbl">Wrong mental model — "a benchmark is just a leaderboard"</span>
+  <p>A serious eval suite is not a scoreboard alone. It defines <strong>data splits, allowed training protocols, leakage checks, uncertainty metrics, OOD slices, and versioned reproducibility</strong>. The leaderboard is only the visible tip.</p>
+</div>
+<details class="check"><summary>✓ Check yourself — name two ways leakage can happen in astro data</summary>
+<p>Same physical object can appear across surveys/splits; metadata can encode shortcut labels such as survey, redshift proxies, observing conditions, or processing pipeline artifacts.</p></details>
+
+<h2 id="s3"><span class="num">3.</span>Suite design — ship the core first</h2>
+<ol>
+  <li><strong>Downstream transfer battery:</strong> morphology, redshift regression, variable/transient classification; fixed splits and protocols.</li>
+  <li><strong>Leakage / contamination audit:</strong> cross-matched object overlap, survey shortcuts, metadata leakage.</li>
+  <li><strong>Calibration suite:</strong> reliability diagrams, ECE, coverage for regression intervals.</li>
+  <li><strong>OOD robustness:</strong> train on survey A, test on B; rare-class and long-tail slices.</li>
+  <li><strong>Scaling-law study:</strong> useful but compute-heavier; scope after the core.</li>
+</ol>
+<table>
+  <tr><th>Component</th><th>Free-GPU verdict</th><th>Practical scope</th></tr>
+  <tr><td>Full 100 TB download</td><td class="tt">No</td><td>stream subsets</td></tr>
+  <tr><td>Linear probes</td><td class="tt">Yes</td><td>freeze backbones, cache embeddings</td></tr>
+  <tr><td>Leakage/calibration/OOD</td><td class="tt">Yes</td><td>mostly data + inference</td></tr>
+  <tr><td>Scaling laws</td><td class="tt">Partial</td><td>small model range only</td></tr>
+</table>
+<details class="check"><summary>✓ Check yourself — what are axes 1–3, the core to ship first?</summary>
+<p>Downstream-task transfer battery, leakage/contamination audit, and calibration suite.</p></details>
+
+<h2 id="s4"><span class="num">4.</span>Verdict — single-GPU tractable and collaboration-opening</h2>
+<ul>
+  <li><strong>Artifact:</strong> a named benchmark repo / pip package / leaderboard plus paper.</li>
+  <li><strong>Venue:</strong> NeurIPS ML4PS / RASTI / possibly NeurIPS D&amp;B as companion evaluation work.</li>
+  <li><strong>Compute:</strong> yes for evaluation, probes, leakage, calibration, and OOD; no for full-data pretraining.</li>
+  <li><strong>Collaboration door:</strong> Polymathic and Multimodal Universe are open, GitHub-driven; a useful eval PR is a credible co-authorship magnet.</li>
+  <li><strong>Verification debts:</strong> re-open AstroCLIP/AstroPT/Zoobot, confirm loaders/licenses, search 2025–2026 competing benchmarks, verify metadata supports leakage audits. <span class="tt">[unverified]</span></li>
+</ul>
+<div class="box intuition">
+  <span class="lbl">The field-shaping move</span>
+  <p>If your benchmark becomes the default citation for "we evaluated fairly," you do not need to own the biggest model. You own the measuring stick.</p>
+</div>
+
+<h2 id="worked"><span class="num">5.</span>Worked example — leakage metric on five toy predictions</h2>
+<p>Suppose an eval split accidentally puts the same astronomical object in train and test under different survey IDs.</p>
+<div class="box eqn">
+  <span class="lbl">Step-by-step with real numbers</span>
+  <p>Five test objects have cross-match flags:</p>
+  <p>$$m=(1,0,1,0,0),$$</p>
+  <p>where $m_i=1$ means object $i$ overlaps training after cross-match.</p>
+  <p>Leakage rate:</p>
+  <p>$$\mathrm{leak}=\frac{\sum_i m_i}{N}=\frac{1+0+1+0+0}{5}=\frac25=0.40.$$</p>
+  <p>If the model gets leaked objects right and non-leaked objects wrong:</p>
+  <p>$$\mathrm{acc}=\frac{2}{5}=0.40,$$</p>
+  <p>then the apparent performance may be entirely explained by contamination, not generalization.</p>
+</div>
+<details class="check"><summary>✓ Check yourself — if only one of five test objects overlaps training, what is leakage rate?</summary>
+<p>$\mathrm{leak}=1/5=0.20$. Still large enough to report and probably fix for a scientific benchmark.</p></details>
+
+<h2 id="trace"><span class="num">6.</span>End-to-end trace — one benchmark instance</h2>
+<table>
+  <tr><th>Step</th><th>What happens</th><th>State/value</th></tr>
+  <tr><td>0 · data</td><td>Stream a galaxy morphology subset</td><td class="tt">images + metadata</td></tr>
+  <tr><td>1 · split</td><td>Cross-match objects; remove duplicates and shortcuts</td><td class="tt">leakage-controlled</td></tr>
+  <tr><td>2 · model</td><td>Extract frozen embeddings from released FM</td><td class="tt">feature matrix</td></tr>
+  <tr><td>3 · head</td><td>Train linear probe or small fine-tune</td><td class="tt">predictions + confidence</td></tr>
+  <tr><td>4 · metric</td><td>Report accuracy, ECE, OOD degradation</td><td class="tt">benchmark card</td></tr>
+  <tr><td>5 · artifact</td><td>Publish harness + paper + PR</td><td class="tt">collaboration door</td></tr>
+</table>
+<div class="box intuition">
+  <span class="lbl">What the trace reveals</span>
+  <p>The scientific novelty sits in steps 1 and 4. A fair split and honest uncertainty audit can change which model the community trusts.</p>
+</div>
+
+<h2 id="recap">Recap — rebuild it yourself</h2>
+<div class="box check"><span class="lbl">Reconstruct the chain</span>
+  <ol>
+    <li>What raw material exists already for astronomy foundation models? <a class="ref" href="#s1">(§1)</a></li>
+    <li>Why is evaluation more than a leaderboard? <a class="ref" href="#s2">(§2)</a></li>
+    <li>List the five benchmark axes and which three ship first. <a class="ref" href="#s3">(§3)</a></li>
+    <li>What is single-GPU feasible and what is not? <a class="ref" href="#s4">(§4)</a></li>
+    <li>Teach it back with the crash-test-lab analogy.</li>
+  </ol>
+</div>
+
+<h2 id="glossary">Glossary</h2>
+<table>
+  <tr><th>Term</th><th>Plain meaning</th></tr>
+  <tr><td>Multimodal Universe</td><td>~100 TB unified astronomy dataset with benchmark tasks. <span class="tt">[verified]</span></td></tr>
+  <tr><td>Polymathic AI</td><td>Open scientific foundation-model effort. <span class="tt">[verified]</span></td></tr>
+  <tr><td>Linear probe</td><td>Small supervised head trained on frozen representations.</td></tr>
+  <tr><td>Leakage</td><td>Train/test contamination or shortcuts that inflate apparent performance.</td></tr>
+  <tr><td>ECE</td><td>Expected calibration error: confidence vs actual accuracy gap.</td></tr>
+  <tr><td>OOD</td><td>Out-of-distribution shift: survey, instrument, or population changes.</td></tr>
+</table>
+
+<h2 id="refs">References &amp; further study</h2>
+<h4>Sources named in the scoping doc</h4>
+<ol class="refs">
+  <li>The Multimodal Universe — <a class="ref" href="https://arxiv.org/abs/2412.02527" target="_blank">arXiv:2412.02527</a>; code github.com/MultimodalUniverse/MultimodalUniverse <span class="tt">[verified]</span></li>
+  <li>Polymathic AI — <a class="ref" href="https://polymathic-ai.org/" target="_blank">https://polymathic-ai.org/</a> <span class="tt">[verified]</span></li>
+  <li>AstroCLIP / AstroPT / Zoobot 2.0 (<a class="ref" href="https://arxiv.org/abs/2404.02973" target="_blank">arXiv:2404.02973</a>) — <span class="tt">[unverified]</span> in this scoping sweep.</li>
+</ol>
+<h4>Best next things to read</h4>
+<ol class="refs"><li>Previous → <a class="ref" href="ca-gw.html">Project · ML Gravitational Waves</a>; Next → <a class="ref" href="ca-ariel.html">Project · Exoplanet Ariel Challenge</a>.</li></ol>
+
+<div class="navbtns"><a href="ca-gw.html">◀ Project · ML Gravitational Waves</a><a class="r" href="ca-ariel.html">Project · Exoplanet Ariel Challenge ▶</a></div>
+<div class="foot">Computational Astrophysics — study notes · Note 32 · Built for learning (WHY→HOW · worked example · trace · check-yourself).</div>
+</article>
+</div>
+</body>
+</html>

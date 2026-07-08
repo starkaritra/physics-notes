@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lane · Page-Curve Corrections</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc"><p class="kicker">On this page</p><a href="#hook">Why this matters</a><a href="#prereq">Prerequisites (30-sec)</a><a href="#s1">1 · Page corrections</a><a href="#s2">2 · Solved territory</a><a href="#s3">3 · Live openings</a><a href="#s4">4 · Tractability and debt</a><a href="#worked">5 · Worked example</a><a href="#trace">6 · End-to-end trace</a><a href="#recap">Recap (as questions)</a><a href="#glossary">Glossary</a><a href="#refs">References</a><p class="prog">Black Hole · Induction · Note 14 of 43</p></nav>
+<article><div class="hero"><div class="series">Black Hole · Induction · Lane</div><h1>Lane · Page-Curve Corrections</h1><p class="lead">The Page curve is not the opening; exact random-state corrections are solved. The opening is constrained ensembles or finite-N SYK where subleading entropy laws remain narrow and hard.</p><div class="meta"><span class="pill">📈 entanglement entropy</span><span class="pill">🧪 constrained ensembles / SYK</span><span class="pill">📄 Source: page-curve-corrections\SCOPING.md</span></div></div>
+<section id="hook"><div class="box why"><span class="lbl">Why this matters</span><ul><li>Page-curve physics asks how entropy rises, turns over, and reveals unitarity.</li><li>But the source warns: unconstrained random-pure-state Page averages and variances are already exact. <span class="tt">[known]</span></li><li>The ML strategy survives only by moving to <strong>subleading corrections</strong> in constrained ensembles or finite-N SYK.</li><li>Honest verdict: partially covered, with fragile white-space in the specific pairing SR × entanglement/Page/SYK corrections. <span class="tt">[verified zero-hits]</span></li></ul></div><div class="box analogy"><span class="lbl">Running analogy — measuring wrinkles after the map is drawn</span><p>The coastline shape is already on the map. The research question is not "where is the coast?" It is whether tides, rocks, and local constraints create a small wrinkle with a clean formula.</p></div></section>
+<div class="box prereq" id="prereq"><span class="lbl">Prerequisites — 30-second refresher</span><ul><li><strong>Entanglement entropy</strong> — $S=-\mathrm{Tr}\rho\log\rho$; the quantity behind the Page curve.</li><li><strong>Page formula</strong> — exact average entropy of a subsystem of a random pure state; needed because it kills the easy novelty claim.</li><li><strong>Constrained ensemble</strong> — random states with charges/symmetries fixed; where corrections may differ.</li><li><strong>SYK</strong> — a solvable-ish chaotic fermion model; high-upside black-hole toy model.</li><li><strong>Symbolic regression</strong> — formula search used as conjecture engine, not as proof.</li></ul></div>
+<h2 id="s1"><span class="num">1.</span>Page corrections from the ground up</h2><ul><li>Split a pure quantum system into subsystem $A$ and environment $B$.</li><li>Even if $AB$ is pure, $A$ can look mixed because it is entangled with $B$.</li><li>Page's question: for a random pure state, what is the typical entropy of $A$?</li><li>The black-hole link: radiation entropy rising and falling is a Page-curve diagnostic of information preservation.</li></ul><div class="box eqn"><span class="lbl">Key equation — Page average, and why the easy lane is dead</span><p>For dimensions $m\le n$,</p><p>$$ \langle S_A\rangle=\sum_{k=n+1}^{mn}\frac1k-\frac{m-1}{2n}. $$</p><ul><li>$m$ — dimension of subsystem $A$.</li><li>$n$ — dimension of subsystem $B$.</li><li>$\langle S_A\rangle$ — exact average entropy in nats for Haar-random pure states.</li><li>Because this is exact, SR rediscovering it is not a discovery. <span class="tt">[known]</span></li></ul></div><details class="check"><summary>✓ Check yourself — why is "ML rediscovers Page corrections" not publishable?</summary><p>Because Page's average formula is exact, Sen proved it, and variance formulas are also known. The source calls the unconstrained sub-lane dead as a discovery.</p></details>
+<h2 id="s2"><span class="num">2.</span>Solved territory and method precedent</h2><ul><li>Page <span class="tt">gr-qc/9305007</span>: exact average subsystem entropy. <span class="tt">[known]</span></li><li>Sen <span class="tt">hep-th/9601132</span>: proof of Page's conjecture. <span class="tt">[known]</span></li><li>Wei <span class="tt">1807.02212</span>: exact variance / related Tsallis variance. <span class="tt">[known]</span></li><li>Bianchi–Donà–Kumar <span class="tt">2405.00597</span>: fixed non-abelian charge average+variance, active frontier.</li><li>The ML/SR conjecture→prove loop already exists in hep-th/math, so the loop itself is not novel. <span class="tt">[known]</span></li></ul><figure><div class="mermaid">flowchart LR
+A["Unconstrained Haar states"] --> B["Page avg exact"]
+A --> C["Variance known"]
+B --> D["Do not headline"]
+C --> D
+E["Constrained charges / finite-N SYK"] --> F["possible correction law"]
+F --> G["SR conjecture → proof"]
+</div></figure><figcaption>The safe path leaves the solved Page formula and targets constraints or finite-N effects.</figcaption>
+<h2 id="s3"><span class="num">3.</span>Live openings</h2><ul><li><strong>Finite-N SYK eigenstate-entanglement coefficient</strong>: leading term known; finite deviation proven; closed-form $1/N$ correction vs energy density/subsystem fraction is open. <span class="tt">[Med]</span></li><li><strong>Rényi-index dependence under non-abelian charge constraints</strong>: incomplete full $q$-analytic structure.</li><li><strong>Finite-d smoothed Page transition</strong>: lowest novelty, lowest risk, self-contained from Page's exact sum.</li><li><strong>Recommended pairing</strong>: safe charge-constrained random-state theorem plus ambitious SYK finite-N conjecture.</li></ul><div class="box pitfall"><span class="lbl">Wrong mental model — "Page curve = open everywhere"</span><p>No. The coarse Page story and unconstrained random-state corrections are solved. The open space is specialized: charges, finite-N SYK, and subleading terms.</p></div><details class="check"><summary>✓ Check yourself — which model is safest for a solo proof?</summary><p>Random pure states with conserved charge: very high solo tractability and moderate openness.</p></details>
+<h2 id="s4"><span class="num">4.</span>Tractability and debt</h2><ul><li><strong>Random pure states + conserved charge</strong>: very high solo tractability; role = provable core.</li><li><strong>SYK finite-N</strong>: moderate tractability and high openness; role = high-upside discovery.</li><li><strong>Haar/general RMT</strong>: high tractability but low openness; use as validation only.</li><li><strong>Verification debts</strong>: INSPIRE full-text search; Google Scholar pass; fetch unverified IDs including PSSY <span class="tt">1911.11977</span>, Liu–Chen–Balents correct ID, Davies-Nature 2021, AI-Feynman <span class="tt">1905.11481</span>, PySR <span class="tt">2305.01582</span>.</li></ul><div class="box check"><span class="lbl">Honest verdict</span><p>Core confidence is <strong>Med-High</strong>; openness of SYK sub-question #1 is <strong>Med</strong> pending INSPIRE. The lane is attractive but heavier than holographic complexity.</p></div>
+<h2 id="worked"><span class="num">5.</span>Worked example — Page average for two qubits</h2><div class="box eqn"><span class="lbl">Step-by-step with real numbers</span><p>Let $A$ and $B$ each be one qubit: $m=n=2$.</p><p>$$ \sum_{k=n+1}^{mn}\frac1k=\sum_{k=3}^{4}\frac1k=\frac13+\frac14=\frac7{12}. $$</p><p>The correction term is:</p><p>$$ \frac{m-1}{2n}=\frac{2-1}{2\cdot2}=\frac14=\frac3{12}. $$</p><p>So the exact average entropy is:</p><p>$$ \langle S_A\rangle=\frac7{12}-\frac3{12}=\frac4{12}=\frac13 \text{ nats}. $$</p><p>This tiny calculation shows why the easy random-state target is already analytically controlled.</p></div><details class="check"><summary>✓ Check yourself — for $m=2,n=3$, compute the harmonic-sum part.</summary><p>$\sum_{k=4}^{6}1/k=1/4+1/5+1/6=(15+12+10)/60=37/60$.</p></details>
+<h2 id="trace"><span class="num">6.</span>End-to-end trace — from entropy data to analytic core</h2><table><tr><th>Step</th><th>What happens</th><th>State/value</th></tr><tr><td>0 · choose ensemble</td><td>Conserved-charge random states or finite-N SYK</td><td class="tt">not Haar-only</td></tr><tr><td>1 · generate entropy</td><td>Compute $S_A$, Rényi entropies, finite-size deviations</td><td class="tt">data table</td></tr><tr><td>2 · SR</td><td>Fit subleading form in $1/N$, charge, $q$, or fraction</td><td class="tt">candidate formula</td></tr><tr><td>3 · prior-art filter</td><td>Reject Page/Sen/Wei known formulas</td><td class="tt">surviving wrinkle</td></tr><tr><td>4 · proof</td><td>Use exact sums or G–Σ fluctuations</td><td class="tt">Paper B target</td></tr></table><div class="box intuition"><span class="lbl">What the trace reveals</span><p>The data engine must be aimed at the wrinkle, not the coastline. Otherwise the strongest possible result is merely a replication of Page's solved formula.</p></div><details class="check"><summary>✓ Check yourself — where should Haar random states appear?</summary><p>As validation ground only, not as the discovery headline, because unconstrained Haar/Page corrections are solved.</p></details>
+<h2 id="recap">Recap — rebuild it yourself</h2><div class="box check"><span class="lbl">Reconstruct the chain</span><ol><li>What does Page's exact formula compute? <a class="ref" href="#s1">(§1)</a></li><li>Name two solved references and what they solved. <a class="ref" href="#s2">(§2)</a></li><li>What are the three surviving analytic cores? <a class="ref" href="#s3">(§3)</a></li><li>Why is finite-N SYK higher-ceiling but heavier? <a class="ref" href="#s4">(§4)</a></li><li>Teach it back using the coastline analogy.</li></ol></div>
+<h2 id="glossary">Glossary</h2><table><tr><th>Term</th><th>Plain meaning</th></tr><tr><td>Page curve</td><td>Entropy of radiation rises then falls if evaporation is unitary.</td></tr><tr><td>Page correction</td><td>Subleading finite-size term in typical entanglement entropy.</td></tr><tr><td>Rényi entropy</td><td>Family $S_q$ of entropies probing spectra beyond von Neumann entropy.</td></tr><tr><td>Conserved charge</td><td>Constraint such as SU(2) charge that changes the random-state ensemble.</td></tr><tr><td>SYK</td><td>Chaotic fermion model used as a black-hole toy model.</td></tr></table>
+<h2 id="refs">References &amp; further study</h2><h4>Sources named in the note</h4><ol class="refs"><li>Page <a class="ref" href="https://arxiv.org/abs/gr-qc/9305007" target="_blank">gr-qc/9305007</a>; Sen <a class="ref" href="https://arxiv.org/abs/hep-th/9601132" target="_blank">hep-th/9601132</a>; Wei <a class="ref" href="https://arxiv.org/abs/1807.02212" target="_blank">1807.02212</a> <span class="tt">[known]</span>.</li><li>Bianchi–Donà–Kumar <a class="ref" href="https://arxiv.org/abs/2405.00597" target="_blank">2405.00597</a> active frontier.</li><li>Huang–Gu <a class="ref" href="https://arxiv.org/abs/1709.09160" target="_blank">1709.09160</a>; Huang–Tan–Yao <a class="ref" href="https://arxiv.org/abs/2409.07043" target="_blank">2409.07043</a>; P. Zhang review <a class="ref" href="https://arxiv.org/abs/2203.01513" target="_blank">2203.01513</a>.</li><li>Method precedent: Carifio–Halverson <a class="ref" href="https://arxiv.org/abs/1707.00655" target="_blank">1707.00655</a>; Lisitsa <a class="ref" href="https://arxiv.org/abs/2307.12185" target="_blank">2307.12185</a>; Halverson <a class="ref" href="https://arxiv.org/abs/2402.13321" target="_blank">2402.13321</a>; Aggarwal <a class="ref" href="https://arxiv.org/abs/2404.10910" target="_blank">2404.10910</a>.</li><li>PSSY <span class="tt">1911.11977</span> <span class="tt">[not directly fetched]</span>; You–Ludwig–Xu <span class="tt">1602.06964</span> is level statistics, not entanglement corrections — do not mis-cite.</li></ol><h4>Best next things to read</h4><ol class="refs"><li>Previous → <a class="ref" href="bh-ind-hc.html">Lane · Holographic Complexity</a>; Next → <a class="ref" href="bh-ind-syk.html">Lane · SYK Chaos &amp; Scrambling</a>.</li></ol><div class="navbtns"><a href="bh-ind-hc.html">◀ Lane · Holographic Complexity</a><a class="r" href="bh-ind-syk.html">Lane · SYK Chaos &amp; Scrambling ▶</a></div><div class="foot">Black Hole induction — study notes · Note 14 · Built for learning (WHY→HOW · worked example · trace · check-yourself).</div></article>
+</div>
+</body>
+</html>

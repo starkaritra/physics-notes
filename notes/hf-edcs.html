@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kill-Sweep · EDCS</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc">
+  <p class="kicker">On this page</p>
+  <a href="#hook">Why this matters</a>
+  <a href="#prereq">Prerequisites (30-sec)</a>
+  <a href="#s1">1 · What EDCS kills and what survives</a>
+  <a href="#s2">2 · Diffusion ↔ RG</a>
+  <a href="#s3">3 · Equation discovery</a>
+  <a href="#s4">4 · The dS block and the pivot</a>
+  <a href="#worked">5 · Worked example</a>
+  <a href="#trace">6 · End-to-end trace</a>
+  <a href="#recap">Recap (as questions)</a>
+  <a href="#glossary">Glossary</a>
+  <a href="#refs">References</a>
+  <p class="prog">holoflow · Note 20 of 43</p>
+</nav>
+
+<article>
+<div class="hero">
+  <div class="series">holoflow · prior-art kill sweep</div>
+  <h1>Kill-Sweep · EDCS</h1>
+  <p class="lead">The grand discovery version is dead at $0 scale; the surviving statement is diffusion depth as an RG/spatial-scale direction, not a new spacetime dimension.</p>
+  <div class="meta"><span class="pill">HIGH-confidence kill</span>
+    <span class="pill">diffusion⇔RG</span>
+    <span class="pill">dS firewall</span>
+    <span class="pill">📄 Source: landscape.EDCS.md</span></div>
+</div>
+<section id="hook">
+<div class="box why"><span class="lbl">Why this matters</span><ul><li>The holoflow arm is tempting because RG, diffusion, MERA, and holography really do rhyme.</li><li>It is dangerous because the same rhymes can become numerology if claims are chosen after the fact.</li><li>This note teaches the source’s honest verdict with the three firewalls central, not decorative.</li></ul></div>
+<div class="box analogy"><span class="lbl">Running analogy — the zoom lens with a safety lock</span><p>Imagine a camera that sharpens a cosmic photograph one zoom ring at a time. The zoom ring may correspond to real spatial scale, but the safety lock prevents you from calling every pretty filament “new physics.” The lock is pre-registration + nulls + known-physics recovery.</p></div>
+</section>
+<div class="box prereq" id="prereq"><span class="lbl">Prerequisites — 30-second refresher</span><ul><li><strong>Wavenumber k</strong> — inverse spatial scale; large k means small structures.</li><li><strong>Coarse-graining</strong> — blur or integrate out fine detail; needed because model depth is compared to scale.</li><li><strong>RG flow</strong> — the physics language for scale-by-scale change; the safest holoflow scaffold.</li><li><strong>Holography / AdS-CFT</strong> — motivation where radial coordinate behaves like scale; here it is not a claim about our universe.</li><li><strong>Pre-registration</strong> — a fixed decision rule written before data; the antidote to apophenia.</li></ul></div>
+<h2 id="s1"><span class="num">1.</span>What EDCS kills and what survives</h2>
+<ul><li><strong>Killed:</strong> “denoising depth = RG scale = holographic radial dimension = real emergent spacetime dimension” as a fundamental-discovery target.</li><li><strong>Survives:</strong> denoising/coarse-graining depth can be a spatial-scale/RG axis.</li><li><strong>Already known:</strong> diffusion⇔RG is formalized and applied to cosmology fields.</li><li><strong>Confidence:</strong> source states HIGH that the grand hope is dead for $0 solo work.</li></ul><div class="box eqn"><span class="lbl">Key equation — RG is a scale flow, not time travel</span><p>$$ k \rightarrow k/b,\qquad b&gt;1 $$</p><ul><li>$k$ is wavenumber; large $k$ means small spatial scales.</li><li>$b$ is the coarse-graining factor.</li><li>An RG step lowers resolution; it is not automatically redshift evolution.</li></ul></div>
+<details class="check"><summary>✓ Check yourself — name the firewall this section uses</summary><p>The answer should include E10 apophenia: pre-commit targets, rediscover known structure, and beat nulls before treating a pattern as real. E11 and E12 often appear too.</p></details><details class="check"><summary>✓ Check yourself — what claim is explicitly forbidden?</summary><p>Do not say this proves holography, explains dark energy/dark matter, or discovers new fundamental physics. These notes preserve the source's scoped, honest verdict.</p></details>
+<h2 id="s2"><span class="num">2.</span>Diffusion ↔ RG: real, but constructed</h2>
+<ul><li><strong>Formal constructions:</strong> Cotler–Rezchikov show RG schemes can be diffusion/optimal transport constructions <span class="tt">[verified]</span>.</li><li><strong>Cosmology application:</strong> Wavelet Conditional RG applies coarse-to-fine generative RG to dark-matter / weak-lensing fields <span class="tt">[verified]</span>.</li><li><strong>Caveat:</strong> true when noising is built to be RG-like; not automatic for arbitrary trained models.</li></ul><div class="box pitfall"><span class="lbl">Wrong mental model — “already published = useless”</span><p>No. It means T2 can be a rigorous validation/firewall demonstration, but a PASS cannot be sold as fundamental discovery.</p></div>
+<h2 id="s3"><span class="num">3.</span>Equation discovery: rediscovery yes, new laws no</h2>
+<ul><li><strong>SINDy / AI-Feynman / PySR:</strong> mature tools for recovering equations from data.</li><li><strong>Known pattern:</strong> they re-derive known laws and sometimes empirical fitting formulas.</li><li><strong>Fatal limitation:</strong> residuals are more likely discretization, baryons, mode-coupling, or simulation artifact than new physics.</li><li><strong>Firewall:</strong> rediscover-known-first before any residual is even named.</li></ul>
+<h2 id="s4"><span class="num">4.</span>The dS block and the pivot</h2>
+<ul><li><strong>AdS works best in negative curvature:</strong> not our late-time accelerating universe.</li><li><strong>dS/CFT:</strong> unsettled, with non-unitary candidate duals and instabilities in cited examples.</li><li><strong>Pivot:</strong> methods/negative-result notes: depth↔scale, equation rediscovery, or where the analogy breaks.</li></ul>
+
+<figure><div class="mermaid">
+flowchart LR
+  A["known physics<br/>RG / equations"] --> B["model depth<br/>coarse-graining"]
+  B --> C["pre-registered metric"]
+  C --> D{"beats null?"}
+  D -- "no" --> E["KILL / negative result"]
+  D -- "yes" --> F["bounded validation claim"]
+  F --> G["no holography / DE / DM overclaim"]
+</div><figcaption>The holoflow safety circuit: analogy only becomes science after a metric, a null, and a bounded verdict.</figcaption></figure>
+<details class="check"><summary>✓ Check yourself — what is the honest ceiling?</summary><p>A validation, method, or negative-result on-ramp unless the source’s extremely strict SURPRISE criteria are met. Even then it is only a pointer.</p></details>
+<h2 id="worked"><span class="num">5.</span>Worked example — scale is not time</h2><div class="box eqn"><span class="lbl">Smallest honest arithmetic</span><p>Take a toy field with $L=25$ Mpc/h and 100 Fourier bins. One RG step halves resolution:</p><p>$$k_{max,0}=100k_f,\quad k_{max,1}=50k_f,\quad k_{max,2}=25k_f.$$</p><p>Cosmic time changes growth amplitude, not simply $k$ labels:</p><p>$$\delta(k,z=0)=D(0)\delta(k,z_i),\quad \text{same }k\text{ labels.}$$</p></div><details class="check"><summary>✓ Check yourself — if b=4 instead of 2, what is kmax1?</summary><p>$k_{max,1}=100k_f/4=25k_f$. Still a scale-flow operation.</p></details>
+<h2 id="trace"><span class="num">6.</span>End-to-end trace — follow one concrete run</h2><table><tr><th>Step</th><th>What happens</th><th>State/value</th></tr><tr><td>0 · chain</td><td>Depth→RG→holography→spacetime</td><td class="tt">over-composed</td></tr><tr><td>1 · prior art</td><td>Diffusion⇔RG already exists</td><td class="tt">known scale axis</td></tr><tr><td>2 · equation discovery</td><td>SR rediscovers known laws</td><td class="tt">no new law</td></tr><tr><td>3 · dS</td><td>AdS tools do not fit late universe</td><td class="tt">blocked</td></tr><tr><td>4 · pivot</td><td>Methods/negative results</td><td class="tt">survives</td></tr></table><div class="box intuition"><span class="lbl">What the trace reveals</span><p>The trace is deliberately procedural: the project earns credibility by fixing decisions before data, comparing to nulls, and reporting the ceiling instead of upgrading an analogy into a claim.</p></div><details class="check"><summary>✓ Check yourself — where does apophenia enter the trace?</summary><p>At the moment a pattern looks meaningful before a null or known-answer gate. The protocol prevents that by locking metrics and decision rules first.</p></details>
+<h2 id="recap">Recap — rebuild it yourself</h2><div class="box check"><span class="lbl">Reconstruct the chain</span><ol><li>What is the precise measured object in this source? <a class="ref" href="#s1">(§1)</a></li><li>Which firewall prevents pattern-matching after the fact? <a class="ref" href="#s2">(§2)</a></li><li>Where does RG/scale end and holography overclaim begin? <a class="ref" href="#s3">(§3)</a></li><li>State the PASS/KILL-style verdict the source actually supports. <a class="ref" href="#s4">(§4)</a></li><li>Teach it back using the zoom-lens safety-lock analogy.</li></ol></div>
+<h2 id="glossary">Glossary</h2><table><tr><th>Term</th><th>Plain meaning</th></tr><tr><td>RG flow</td><td>A scale-by-scale coarse-graining procedure; it changes resolution, not automatically cosmic time.</td></tr><tr><td>Holography</td><td>A scaffold from AdS/CFT where a radial coordinate behaves like scale; not asserted for our universe here.</td></tr><tr><td>AdS / dS</td><td>Negative-curvature AdS has the best-developed duality; our late universe is dS-like, where holography is unsettled.</td></tr><tr><td>MERA</td><td>A tensor-network ladder whose depth is a coarse-graining scale.</td></tr><tr><td>PINN</td><td>A neural net trained with equation-residual penalties so known physics constrains it.</td></tr><tr><td>Symbolic regression</td><td>Search for compact equations fitting data or learned dynamics.</td></tr><tr><td>Pre-registration</td><td>A written analysis contract fixed before data to prevent post-hoc pattern invention.</td></tr><tr><td>Null-to-beat</td><td>A baseline that explains the pattern without the exciting hypothesis.</td></tr></table>
+<h2 id="refs">References &amp; further study</h2><h4>Sources named in the note</h4><ol class="refs"><li><span class="tt">[verified]</span> arXiv:2308.12355 — Cotler & Rezchikov, Renormalizing Diffusion Models.</li><li><span class="tt">[verified]</span> arXiv:2202.11737 — RG Flow as Optimal Transport.</li><li><span class="tt">[verified]</span> arXiv:2207.04941 — Wavelet Conditional Renormalization Group.</li><li><span class="tt">[verified]</span> arXiv:1509.03580, 1905.11481, 2305.01582 — SINDy, AI-Feynman, PySR.</li><li><span class="tt">[verified]</span> hep-th/0106113 and arXiv:1207.5517 — dS/CFT issues.</li><li>Quarantined fabricated IDs include 2206.14172, 1701.08734, 2104.03920, 2003.02848, 2101.06804.</li></ol><h4>Best next things to read</h4><ol class="refs"><li>Previous → <a class="ref" href="hf-cfes.html">Landscape · CFES</a>; Next → <a class="ref" href="hf-mera.html">Landscape · MERA</a>.</li></ol>
+<div class="navbtns"><a href="hf-cfes.html">◀ Landscape · CFES</a><a class="r" href="hf-mera.html">Landscape · MERA ▶</a></div>
+<div class="foot">holoflow — study notes · Note 20 · Built for learning (WHY→HOW · worked example · trace · check-yourself). Diagrams: Mermaid · Equations: MathJax · Print this page to export a PDF.</div>
+</article>
+</div>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ML for Collider Anomaly Detection</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc"><p class="kicker">On this page</p><a href="#hook">Why this matters</a><a href="#prereq">Prerequisites (30-sec)</a><a href="#s1">1 · Model-independent search</a><a href="#s2">2 · Anchor datasets</a><a href="#s3">3 · The barbell</a><a href="#s4">4 · Risks first</a><a href="#worked">Worked example</a><a href="#trace">End-to-end trace</a><a href="#recap">Recap (as questions)</a><a href="#glossary">Glossary</a><a href="#refs">References</a><p class="prog">Particle Physics · Note 40 of 43</p></nav>
+<article>
+<div class="hero"><div class="series">Particle Physics · ML Barbell Scoping</div><h1>ML for Collider Anomaly Detection</h1><p class="lead">Public collider challenges make a solo model-independent search realistic; the publishable part is calibrated significance and interpretable physics, not another uncalibrated autoencoder.</p><div class="meta"><span class="pill">🤖 anomaly detection</span><span class="pill">📊 calibration</span><span class="pill">🔎 public data</span><span class="pill">📄 Source: SCOPING.md</span></div></div>
+<section id="hook"><div class="box why"><span class="lbl">Why this matters</span><ul><li>Collider searches usually assume a target model; anomaly detection asks for surprises without that assumption.</li><li>The source identifies two public, verified challenges that make a solo benchmark artifact possible. <span class="tt">[verified]</span></li><li>The field is crowded; novelty must be in calibration, robustness, or interpretation. <span class="tt">[believed]</span></li></ul></div><div class="box analogy"><span class="lbl">Running analogy — airport screening</span><p>A model-dependent search looks for one named suspect. Model-independent anomaly detection is airport screening: flag unusual patterns, then prove the flag is not just a scanner quirk, and finally explain what made it unusual.</p></div></section>
+<div class="box prereq" id="prereq"><span class="lbl">Prerequisites — 30-second refresher</span><ul><li><strong>Collider event</strong> — reconstructed particles/jets and kinematic features; this is the data point.</li><li><strong>Background</strong> — ordinary SM events; anomaly scores mean nothing without its model.</li><li><strong>Unsupervised learning</strong> — learns structure without signal labels; central to model independence.</li><li><strong>Look-elsewhere effect</strong> — scanning many places inflates false positives; needed for honest significance.</li><li><strong>EFT/kinematics</strong> — language for interpreting a real anomaly after ML flags it.</li></ul></div>
+<h2 id="s1"><span class="num">1.</span>Model-independent search</h2><ul><li><strong>Goal:</strong> detect unusual collider events without assuming a specific new particle.</li><li><strong>Common methods:</strong> autoencoders, normalizing flows, density estimation, CWoLa/weak supervision. <span class="tt">[believed]</span></li><li><strong>Source verdict:</strong> the method/domain is mature, active, and not white-space. <span class="tt">[believed; strong]</span></li><li><strong>Publishable angle:</strong> calibrated significance, robustness to mismodeling, or interpretable physics.</li></ul><div class="box eqn"><span class="lbl">Key equation — anomaly score</span><p>$$s(x)=-\log p_{\rm bkg}(x).$$</p><ul><li>$x$ is one event's feature vector.</li><li>$p_{\rm bkg}(x)$ is a learned background probability density.</li><li>Large $s$ means the event is unlikely under the learned background.</li></ul></div><figure><div class="mermaid">flowchart LR
+D["public events"] --> M["unsupervised model"]
+M --> S["anomaly score"]
+S --> C["calibrated significance"]
+C --> I["physics interpretation"]
+</div><figcaption>An anomaly score is only the middle of the pipeline, not the conclusion.</figcaption></figure><details class="check"><summary>✓ Check yourself — what is not novel?</summary><p>Training a standard autoencoder and claiming high-loss events are discoveries.</p></details>
+<h2 id="s2"><span class="num">2.</span>Anchor datasets</h2><ul><li><strong>LHC Olympics 2020:</strong> community challenge for anomaly detection, <span class="tt">arXiv:2101.08320</span> <span class="tt">[verified]</span>; black-box dijet/resonant benchmark.</li><li><strong>Dark Machines:</strong> anomaly-score challenge, <span class="tt">arXiv:2105.14027</span> <span class="tt">[verified]</span>; multi-channel event classification.</li><li><strong>Trunk criterion:</strong> choose the target where a solo author can produce a defensible, citable, leaderboard-comparable result.</li><li><strong>Compute:</strong> laptop/single-GPU tractable by dataset/tool design. <span class="tt">[verified]</span></li></ul><div class="box pitfall"><span class="lbl">Pitfall — "public challenge means easy discovery"</span><p>No. Public data make honest comparison possible; they do not make new physics likely. Most of the value is rigorous false-positive control.</p></div><details class="check"><summary>✓ Check yourself — safest anchor?</summary><p>The source ranks a calibrated model-independent search on LHC Olympics as the safest Paper-A anchor.</p></details>
+<h2 id="s3"><span class="num">3.</span>The barbell</h2><ul><li><strong>Paper A:</strong> ML-forward benchmark — competitive unsupervised method with honest false-positive/look-elsewhere calibration. High ship probability. <span class="tt">[believed]</span></li><li><strong>Paper B:</strong> physics-forward interpretation — turn one robust flagged feature into an EFT or kinematic explanation. Medium risk. <span class="tt">[believed]</span></li><li><strong>Discipline:</strong> ship Paper A fully before touching B.</li><li><strong>Symbolic regression:</strong> PySR can propose compact analytic relations; human proof/interpretation is mandatory. <span class="tt">[verified]</span></li></ul><figure><div class="mermaid">flowchart TB
+T["shared data + model trunk"] --> A["Paper A: benchmark + calibration"]
+T --> B["Paper B: SR + EFT / kinematics"]
+A --> G["ship first"]
+B --> H["higher-risk interpretation"]
+</div><figcaption>The barbell is one trunk with two publication faces.</figcaption></figure><details class="check"><summary>✓ Check yourself — why not start with Paper B?</summary><p>Because interpretation is not schedulable; first establish a robust, citable benchmark artifact.</p></details>
+<h2 id="s4"><span class="num">4.</span>Risks first</h2><ul><li><strong>R1:</strong> pipeline only reproduces a known baseline with no novelty; one-week spike must reproduce a baseline and add calibration. <span class="tt">[believed]</span></li><li><strong>R2:</strong> calibration/interpretable white-space may already be filled by 2024–2026 papers; targeted INSPIRE/arXiv sweep remains open. <span class="tt">[believed — not yet swept]</span></li><li><strong>R3:</strong> Paper-B anomaly may be simulation artifact or mismodeling.</li><li><strong>Bottom line:</strong> datasets verified; white-space medium confidence, not verified. <span class="tt">[believed — Med confidence]</span></li></ul><details class="check"><summary>✓ Check yourself — first-week success?</summary><p>Download LHC Olympics R&amp;D, reproduce a published baseline sensitivity, and implement one false-positive / look-elsewhere calibration.</p></details>
+<h2 id="worked">Worked numeric micro-example</h2><p>Compute a simple look-elsewhere correction.</p><div class="box eqn"><span class="lbl">By hand</span><p>Suppose one window has local false-positive probability $p_{\rm local}=0.001$, and you scan $N=50$ independent windows.</p><p>$$p_{\rm global}=1-(1-p_{\rm local})^N=1-0.999^{50}.$$</p><p>Use $0.999^{50}\approx e^{-0.050}=0.951$:</p><p>$$p_{\rm global}\approx1-0.951=0.049.$$</p><p>A $0.1\%$ local surprise becomes a roughly $5\%$ global surprise.</p></div><details class="check"><summary>✓ Check yourself — if $N=10$?</summary><p>$$p_{\rm global}\approx1-0.999^{10}\approx1-e^{-0.010}\approx0.010.$$</p></details>
+<h2 id="trace">End-to-end trace — one anomaly-search pass</h2><table><tr><th>Step</th><th>What happens</th><th>State/value</th></tr><tr><td>0 · data</td><td>Load LHC Olympics R&amp;D sample</td><td class="tt">public benchmark</td></tr><tr><td>1 · train</td><td>Fit background model or weakly supervised classifier</td><td class="tt">$p_{\rm bkg}(x)$</td></tr><tr><td>2 · score</td><td>Assign event anomaly scores</td><td class="tt">$s(x)$</td></tr><tr><td>3 · calibrate</td><td>Correct for false positives and look-elsewhere effect</td><td class="tt">global $p$ / significance</td></tr><tr><td>4 · interpret</td><td>If robust, seek EFT/kinematic explanation</td><td class="tt">Paper B candidate</td></tr></table><div class="box intuition"><span class="lbl">What the trace reveals</span><p>Without the calibration step, an anomaly detector is mostly a machine for generating exciting false positives.</p></div>
+<h2 id="recap">Recap — rebuild it yourself</h2><div class="box check"><span class="lbl">Reconstruct the chain</span><ol><li>What does model-independent mean here? <a class="ref" href="#s1">(§1)</a></li><li>Name the two verified public datasets. <a class="ref" href="#s2">(§2)</a></li><li>Distinguish Paper A from Paper B. <a class="ref" href="#s3">(§3)</a></li><li>Why does the look-elsewhere effect matter? <a class="ref" href="#worked">(worked)</a></li><li>Teach it back with the airport-screening analogy.</li></ol></div>
+<h2 id="glossary">Glossary</h2><table><tr><th>Term</th><th>Plain meaning</th></tr><tr><td>Anomaly detection</td><td>Finding events unlike the learned background.</td></tr><tr><td>Model-independent</td><td>Not assuming a specific new particle signal.</td></tr><tr><td>LHC Olympics</td><td>Public resonant-anomaly challenge dataset.</td></tr><tr><td>Dark Machines</td><td>Public anomaly-score challenge dataset.</td></tr><tr><td>CWoLa</td><td>Classification without labels; weak-supervision method.</td></tr><tr><td>LEE</td><td>Look-elsewhere effect from scanning many hypotheses.</td></tr><tr><td>PySR</td><td>Symbolic-regression tool for compact formulas.</td></tr><tr><td>EFT interpretation</td><td>Mapping a pattern to effective operators or kinematics.</td></tr></table>
+<h2 id="refs">References &amp; further study</h2><h4>Sources named in the note</h4><ol class="refs"><li>LHC Olympics 2020, <em>A Community Challenge for Anomaly Detection in High Energy Physics</em>, <a class="ref" href="https://arxiv.org/abs/2101.08320" target="_blank">arXiv:2101.08320</a> <span class="tt">[verified]</span>.</li><li>Dark Machines Anomaly Score Challenge, <a class="ref" href="https://arxiv.org/abs/2105.14027" target="_blank">arXiv:2105.14027</a> <span class="tt">[verified]</span>.</li><li>PySR, <em>Interpretable Machine Learning for Science with PySR and SymbolicRegression.jl</em>, <a class="ref" href="https://arxiv.org/abs/2305.01582" target="_blank">arXiv:2305.01582</a> <span class="tt">[verified]</span>.</li><li>The calibration/interpretability white-space is explicitly not yet exhaustively swept for 2024–2026 <span class="tt">[believed]</span>.</li></ol><h4>Best next things to read</h4><ol class="refs"><li>Previous → <a class="ref" href="pp-flav.html">Flavor &amp; the CKM Puzzle</a>; Next → <a class="ref" href="gd-park.html">GD · Parking</a>.</li></ol><div class="navbtns"><a href="pp-flav.html">◀ Flavor &amp; the CKM Puzzle</a><a class="r" href="gd-park.html">GD · Parking ▶</a></div><div class="foot">Particle Physics — study notes · Note 40 · Built for learning (WHY→HOW · worked example · trace · check-yourself). Diagrams: Mermaid · Equations: MathJax · Print this page to export a PDF.</div>
+</article>
+</div>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OP10 · Fuzzballs</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<!-- TOC -->
+<nav class="toc">
+  <p class="kicker">On this page</p>
+  <a href="#hook">Why this matters</a>
+  <a href="#prereq">Prerequisites (30-sec)</a>
+  <a href="#s1">1 · The horizon must change</a>
+  <a href="#s2">2 · What a fuzzball is</a>
+  <a href="#s3">3 · Evidence and limits</a>
+  <a href="#s4">4 · Frontier questions</a>
+  <a href="#worked">5 · Worked example</a>
+  <a href="#trace">6 · End-to-end trace</a>
+  <a href="#recap">Recap (as questions)</a>
+  <a href="#glossary">Glossary</a>
+  <a href="#refs">References</a>
+  <p class="prog">Black Hole · Microstates · Note 10 of 43</p>
+</nav>
+<article>
+<div class="hero"><div class="series">Black Hole · Thermodynamics &amp; Microstates · OP10</div>
+  <h1>Fuzzballs</h1>
+  <p class="lead">A radical answer to “where are the microstates?”: each black hole is a horizon-sized stringy object, with no smooth interior, no horizon, and no singularity.</p>
+  <div class="meta"><span class="pill">🧶 horizon-scale structure</span><span class="pill">🧯 information paradox</span><span class="pill">📄 Source: OP10-fuzzballs.md</span></div>
+</div>
+<section id="hook"><div class="box why"><span class="lbl">Why this matters</span>
+<ul>
+  <li>OP9 counted \(e^{A/4G}\) microstates but did not say <strong>where</strong> they are.</li>
+  <li>Fuzzballs answer: the states are not hidden behind a smooth horizon; the would-be horizon is replaced by a quantum/stringy cap. <span class="tt">[contested for generic holes]</span></li>
+  <li>If true, information is never trapped in an interior; the object radiates from a real surface, like an ordinary warm body.</li>
+  <li>The program's hard win: many explicit smooth horizonless BPS microstate geometries exist. <span class="tt">[settled that they exist]</span></li>
+</ul></div>
+<div class="box analogy"><span class="lbl">Running analogy — the “black cave” that is really a sponge</span>
+<p>From far away, the object looks like a dark cave entrance. In the fuzzball picture, walking closer reveals no empty tunnel: the cave mouth is a sponge-like surface with many microscopic pores. The classical cave is the blur you get after averaging over all sponges.</p></div></section>
+<div class="box prereq" id="prereq"><span class="lbl">Prerequisites — 30-second refresher</span>
+<ul>
+  <li><strong>Information paradox</strong> — thermal Hawking radiation seems to erase information; fuzzballs remove the place where information could hide.</li>
+  <li><strong>Page curve</strong> — unitary radiation entropy rises then falls; any proposal must reproduce it.</li>
+  <li><strong>Mathur's theorem</strong> — small near-horizon corrections fail; this motivates order-one structure.</li>
+  <li><strong>Microstate geometry</strong> — a smooth, horizonless solution carrying black-hole charges.</li>
+  <li><strong>BPS/extremal control</strong> — most successes live in supersymmetric examples, not realistic Schwarzschild holes.</li>
+</ul></div>
+<h2 id="s1"><span class="num">1.</span>The horizon must change — Mathur's pressure</h2>
+<ul>
+  <li>Hawking pair creation makes each outgoing quantum entangled with an interior partner.</li>
+  <li>If the horizon remains the standard vacuum up to tiny \(O(\epsilon)\) corrections, radiation entropy keeps increasing.</li>
+  <li>Mathur's small-corrections theorem says tiny adjustments cannot restore unitarity. <span class="tt">[settled]</span></li>
+</ul>
+<div class="box eqn"><span class="lbl">Key equation — small corrections still lose</span>
+<p>$$\Delta S_{rad}\gtrsim \ln 2 - O(\epsilon).$$</p>
+<ul><li>\(\Delta S_{rad}\) = entropy added to radiation by one more Hawking pair.</li><li>\(\ln2\) = one fresh qubit of ideal entanglement.</li><li>\(\epsilon\) = size of the correction to the smooth-horizon vacuum.</li><li>If \(\epsilon\) is small, \(\Delta S_{rad}\) stays positive; the Page curve cannot turn down.</li></ul></div>
+<div class="box pitfall"><span class="lbl">Pitfall — “a little quantum leakage is enough”</span><p>No. Perturbatively small corrections cannot carry enough information. Fuzzballs take the strong reading: horizon-scale geometry must differ by order one. <span class="tt">[settled theorem, contested implication]</span></p></div>
+<details class="check"><summary>✓ Check yourself — if \(\epsilon\) is tiny, what happens to radiation entropy?</summary><p>It keeps increasing by almost \(\ln2\) per emission. That cannot produce the Page-curve downturn required by unitarity.</p></details>
+<h2 id="s2"><span class="num">2.</span>What a fuzzball is</h2>
+<ul>
+  <li><strong>Not:</strong> a normal black hole with fuzz hidden at the singularity.</li>
+  <li><strong>Instead:</strong> a horizonless, singularity-free stringy/supergravity object extending to the would-be horizon radius.</li>
+  <li><strong>Classical black hole:</strong> the coarse-grained average over \(e^{A/4G}\) individual states. <span class="tt">[believed]</span></li>
+  <li><strong>Radiation:</strong> emitted from a state-dependent surface, so information can in principle come out unitarily.</li>
+</ul>
+<figure><div class="mermaid">
+flowchart LR
+  C["classical picture:<br/>smooth horizon + interior + singularity"] --> P["information trapped<br/>behind horizon"]
+  F["fuzzball picture:<br/>cap at would-be horizon"] --> R["radiates from surface<br/>state-dependent"]
+  F --> A["coarse-grain many caps<br/>→ classical black hole"]
+</div><figcaption>Fuzzballs replace the single smooth-interior geometry by many capped microstates. The familiar black hole is the averaged description.</figcaption></figure>
+<div class="box intuition"><span class="lbl">Mental model</span><p>OP9 supplies the number of library books. Fuzzballs propose each book is a different geometry — often a capped throat — rather than a page hidden behind an identical horizon.</p></div>
+<h2 id="s3"><span class="num">3.</span>Evidence and limits</h2>
+<ul>
+  <li><strong>Two-charge D1–D5:</strong> Lunin &amp; Mathur (hep-th/0109154) mapped individual states to smooth horizonless geometries. <span class="tt">[verified]</span></li>
+  <li><strong>Three-charge D1–D5–P:</strong> many smooth bubbling microstate geometries and superstrata have been built; Bena &amp; Warner (hep-th/0701216) is a key reference. <span class="tt">[verified]</span></li>
+  <li><strong>Caps:</strong> geometries end smoothly through flux-supported topological cycles, not at singularities. <span class="tt">[settled for these examples]</span></li>
+  <li><strong>Limit:</strong> known smooth geometries likely represent a small, special subset of all states. <span class="tt">[contested]</span></li>
+</ul>
+<details class="check"><summary>✓ Check yourself — what is the strongest evidence for fuzzballs?</summary><p>Explicit construction: many smooth, horizonless microstate geometries carrying black-hole charges exist, especially in controlled BPS systems.</p></details>
+<h2 id="s4"><span class="num">4.</span>Frontier questions</h2>
+<ul>
+  <li><strong>Genericity:</strong> are typical states geometric, or mostly stringy/quantum and not smooth supergravity? <span class="tt">[contested]</span></li>
+  <li><strong>Realism:</strong> can non-supersymmetric Schwarzschild/Kerr fuzzballs be built and stabilized? <span class="tt">[open]</span></li>
+  <li><strong>Evaporation:</strong> can one compute a detailed unitary Page curve from fuzzball radiation? <span class="tt">[open]</span></li>
+  <li><strong>Infall:</strong> does fuzzball complementarity make high-energy infall effectively smooth? <span class="tt">[contested]</span></li>
+  <li><strong>Islands:</strong> are fuzzballs and replica/island calculations dual descriptions or different physics? <span class="tt">[contested]</span></li>
+  <li><strong>Observation:</strong> gravitational-wave echoes from horizon-scale structure remain unconfirmed. <span class="tt">[speculative]</span></li>
+</ul>
+<details class="check"><summary>✓ Check yourself — what is the difference between “many examples exist” and “the proposal is solved”?</summary><p>Examples show the mechanism is possible. A solution requires showing typical, entropy-dominating and realistic non-BPS states are also horizonless and radiate unitarily.</p></details>
+<h2 id="worked"><span class="num">5.</span>Worked example — why small corrections cannot turn the Page curve</h2>
+<p>Use Mathur's inequality as arithmetic. Let the correction size be \(\epsilon=0.05\), and take the conservative toy form \(\Delta S\approx\ln2-2\epsilon\).</p>
+<div class="box eqn"><span class="lbl">By-hand arithmetic</span>
+<p>$$\ln2\approx0.693.$$</p><p>$$2\epsilon=2(0.05)=0.10.$$</p><p>$$\Delta S\approx0.693-0.10=0.593>0.$$</p><p>After 4 emissions, the entropy has still increased by roughly</p><p>$$4\Delta S\approx4(0.593)=2.372.$$</p><p>So small corrections reduce the slope; they do not reverse it. A Page-curve downturn needs order-one change in the horizon physics, or a different nonlocal mechanism such as islands.</p></div>
+<details class="check"><summary>✓ Check yourself — change \(\epsilon\) to 0.30 in the same toy estimate</summary><p>Then \(2\epsilon=0.60\), so \(\Delta S\approx0.693-0.600=0.093>0\). Even fairly large-but-not-order-one corrections barely stop the rise in this crude toy.</p></details>
+<h2 id="trace"><span class="num">6.</span>End-to-end trace — one infalling qubit in the fuzzball picture</h2>
+<table>
+  <tr><th>Step</th><th>What happens</th><th>State/value</th></tr>
+  <tr><td>0 · outside</td><td>Far away, the object has the same mass/charges as a black hole</td><td class="tt">coarse black-hole label</td></tr>
+  <tr><td>1 · approach</td><td>Instead of empty horizon, the qubit meets state-dependent cap structure</td><td class="tt">no smooth horizon</td></tr>
+  <tr><td>2 · absorption</td><td>The fuzzball microstate changes</td><td class="tt">state-dependent excitation</td></tr>
+  <tr><td>3 · emission</td><td>Radiation comes from the fuzzball surface</td><td class="tt">not universal thermal pair</td></tr>
+  <tr><td>4 · coarse view</td><td>Averaged over many microstates, emission looks approximately thermal</td><td class="tt">classical BH thermodynamics</td></tr>
+  <tr><td>5 · fine view</td><td>Fine correlations can carry the qubit out</td><td class="tt">unitary in principle</td></tr>
+</table>
+<div class="box intuition"><span class="lbl">What the trace reveals</span><p>Fuzzballs solve the paradox by denying the premise that there is an empty interior. The cost is high: the classical smooth horizon is not fundamental for individual microstates.</p></div>
+<h2 id="recap">Recap — rebuild it yourself</h2>
+<div class="box check"><span class="lbl">Reconstruct the chain</span><ol><li>Why are small corrections not enough? <a class="ref" href="#s1">(§1)</a></li><li>Define a fuzzball without using the word “inside.” <a class="ref" href="#s2">(§2)</a></li><li>What is the best established evidence, and what is it evidence for? <a class="ref" href="#s3">(§3)</a></li><li>Name two reasons the generic/realistic case remains open. <a class="ref" href="#s4">(§4)</a></li><li>Teach it back using the sponge-not-cave analogy.</li></ol></div>
+<h2 id="glossary">Glossary</h2>
+<table>
+  <tr><th>Term</th><th>Plain meaning</th></tr><tr><td>Fuzzball</td><td>Horizonless, singularity-free quantum/stringy black-hole microstate.</td></tr><tr><td>Mathur's theorem</td><td>Small near-horizon corrections cannot restore unitarity.</td></tr><tr><td>Microstate geometry</td><td>Smooth horizonless solution carrying black-hole charges.</td></tr><tr><td>Two-charge / three-charge</td><td>D1–D5 and D1–D5–P brane systems studied in string theory.</td></tr><tr><td>Cap</td><td>Smooth end of a throat where a classical horizon would have formed.</td></tr><tr><td>Coarse-graining</td><td>Averaging many microstates into one classical black-hole description.</td></tr><tr><td>Firewall</td><td>High-energy horizon structure proposed by AMPS; distinct from fuzzballs.</td></tr><tr><td>Fuzzball complementarity</td><td>Conjecture that many fuzzballs may mimic smooth infall for high-energy observers.</td></tr>
+</table>
+<h2 id="refs">References &amp; further study</h2>
+<h4>Sources named in the note</h4>
+<ol class="refs">
+  <li>Mathur. <strong>The fuzzball proposal for black holes: an elementary review.</strong> <a class="ref" href="https://arxiv.org/abs/hep-th/0502050" target="_blank">hep-th/0502050</a>. <span class="tt">[verified]</span></li>
+  <li>Mathur. <strong>Fuzzballs and the information paradox: a summary and conjectures.</strong> <a class="ref" href="https://arxiv.org/abs/0810.4525" target="_blank">0810.4525</a>. <span class="tt">[verified]</span></li>
+  <li>Lunin &amp; Mathur. <strong>AdS/CFT duality and the black hole information paradox.</strong> <a class="ref" href="https://arxiv.org/abs/hep-th/0109154" target="_blank">hep-th/0109154</a>. <span class="tt">[verified]</span></li>
+  <li>Skenderis &amp; Taylor. <strong>The fuzzball proposal for black holes.</strong> <a class="ref" href="https://arxiv.org/abs/0804.0552" target="_blank">0804.0552</a>. <span class="tt">[verified]</span></li>
+  <li>Bena &amp; Warner. <strong>Black Holes, Black Rings and their Microstates.</strong> <a class="ref" href="https://arxiv.org/abs/hep-th/0701216" target="_blank">hep-th/0701216</a>. <span class="tt">[verified]</span></li>
+  <li>Strominger &amp; Vafa. <strong>Microscopic Origin of the Bekenstein-Hawking Entropy.</strong> <a class="ref" href="https://arxiv.org/abs/hep-th/9601029" target="_blank">hep-th/9601029</a>. <span class="tt">[verified]</span></li>
+  <li>Mathur small-corrections theorem: <a class="ref" href="https://arxiv.org/abs/0909.1038" target="_blank">0909.1038</a>; AMPS firewall: <a class="ref" href="https://arxiv.org/abs/1207.3123" target="_blank">1207.3123</a> — noted in source as referenced in text, with AMPS <span class="tt">[unverified this session]</span>.</li>
+</ol>
+<h4>Best next things to read</h4><ol class="refs"><li>Previous → <a class="ref" href="bh-op9.html">OP9 · Strominger–Vafa Microstates</a>; Next → <a class="ref" href="bh-op11.html">OP11 · Soft Hair</a>.</li></ol>
+<div class="navbtns"><a href="bh-op9.html">◀ OP9 · Strominger–Vafa Microstates</a><a class="r" href="bh-op11.html">OP11 · Soft Hair ▶</a></div>
+<div class="foot">Black Hole theory — study notes · Note 10 · Built for learning (WHY→HOW · worked example · trace · check-yourself). Diagrams: Mermaid · Equations: MathJax · Print this page to export a PDF.</div>
+</article>
+</div>
+</body>
+</html>

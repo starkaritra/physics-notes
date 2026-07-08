@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project · ML Gravitational Waves</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc">
+  <p class="kicker">On this page</p>
+  <a href="#hook">Why this matters</a>
+  <a href="#prereq">Prerequisites (30-sec)</a>
+  <a href="#s1">1 · Detection</a>
+  <a href="#s2">2 · Parameter estimation</a>
+  <a href="#s3">3 · Project scope</a>
+  <a href="#s4">4 · Verdict</a>
+  <a href="#worked">5 · Worked example</a>
+  <a href="#trace">6 · End-to-end trace</a>
+  <a href="#recap">Recap (as questions)</a>
+  <a href="#glossary">Glossary</a>
+  <a href="#refs">References</a>
+  <p class="prog">Computational Astrophysics · Note 31 of 43</p>
+</nav>
+
+<article>
+<div class="hero">
+  <div class="series">Computational Astrophysics · Project Scope</div>
+  <h1>Project · ML Gravitational Waves</h1>
+  <p class="lead">Use open GW data to ship a detection benchmark or neural-posterior calibration study; the wedge is rigorous evaluation under noise and glitches.</p>
+  <div class="meta">
+    <span class="pill">🌊 LIGO/Virgo/KAGRA open data</span>
+    <span class="pill">🧠 NPE / SBI</span>
+    <span class="pill">📄 Source: gw-ml\SCOPING.md</span>
+  </div>
+</div>
+
+<section id="hook">
+<div class="box why">
+  <span class="lbl">Why this matters</span>
+  <ul>
+    <li>Gravitational-wave astronomy asks a brutal ML question: <strong>is a tiny chirp hiding in noisy strain data?</strong></li>
+    <li>The source's bottom line: this is the cleanest cold-start lane because MLGWSC-1 is public and frozen. <span class="tt">[verified]</span> arXiv:2209.11146</li>
+    <li>The citable contribution is not "I trained a neural net"; it is <strong>detection sensitivity, false-alarm control, posterior calibration, and robustness</strong>.</li>
+  </ul>
+</div>
+<div class="box analogy">
+  <span class="lbl">Running analogy — hearing a mosquito in a storm</span>
+  <p>The gravitational wave is the mosquito; detector noise is the storm. Classical matched filtering uses a library of mosquito songs. ML tries to learn the listening strategy — but must prove it does not hallucinate mosquitoes whenever thunder changes shape.</p>
+</div>
+</section>
+
+<div class="box prereq" id="prereq">
+  <span class="lbl">Prerequisites — 30-second refresher</span>
+  <ul>
+    <li><strong>Strain $h(t)$</strong> — the detector's fractional length change time series; this is the raw data stream.</li>
+    <li><strong>Template</strong> — a predicted waveform for a binary's masses/spins; needed for matched filtering.</li>
+    <li><strong>False-alarm rate (FAR)</strong> — how often noise alone triggers; science needs low FAR, not just high recall.</li>
+    <li><strong>Parameter estimation</strong> — inferring masses, spins, distance, sky position after detection.</li>
+    <li><strong>Neural posterior estimation (NPE)</strong> — train a neural density model to output $p(\theta\mid x)$ quickly.</li>
+  </ul>
+</div>
+
+<h2 id="s1"><span class="num">1.</span>Detection — signal-in-noise, not image classification</h2>
+<ul>
+  <li>Classical matched filtering correlates data with a bank of waveforms; it is strong when the waveform family is known.</li>
+  <li>MLGWSC-1 reports the hard truth: best ML reached about <strong>95%</strong> of matched-filter sensitive distance in simulated Gaussian noise, but only about <strong>70%</strong> in real O3a noise at one false alarm per month. <span class="tt">[verified]</span> arXiv:2209.11146</li>
+  <li>Translation: the open problem is <strong>real noise at low FAR</strong>, not toy Gaussian detection.</li>
+</ul>
+<div class="box eqn">
+  <span class="lbl">Key equation — matched-filter SNR</span>
+  <p>$$ \rho=\frac{(s|h)}{\sqrt{(h|h)}} $$</p>
+  <ul>
+    <li>$s$ — detector data: possible signal plus noise.</li>
+    <li>$h$ — template waveform.</li>
+    <li>$(a|b)$ — noise-weighted inner product; frequencies with high detector noise count less.</li>
+    <li>$\rho$ — signal-to-noise ratio; larger means the data resemble the template more strongly.</li>
+  </ul>
+</div>
+<figure>
+<div class="mermaid">
+flowchart LR
+  A["strain segment"] --> B["whiten / normalize"]
+  B --> C["template bank or CNN"]
+  C --> D["score"]
+  D --> E["threshold by FAR"]
+  E --> F["candidate event"]
+</div>
+<figcaption>Detection is a thresholded scoring pipeline. The threshold is set by false alarms, not by vibes.</figcaption>
+</figure>
+<details class="check"><summary>✓ Check yourself — why can high accuracy be misleading in GW detection?</summary>
+<p>Because true events are rare. A model can look accurate on balanced toy data yet produce too many triggers in real continuous noise. FAR is the scientific gate.</p></details>
+
+<h2 id="s2"><span class="num">2.</span>Parameter estimation — from "event exists" to "what produced it?"</h2>
+<ul>
+  <li>After detection, scientists need a posterior over parameters $\theta$: masses, spins, distance, sky location, inclination.</li>
+  <li>DINGO replaces slow sampling with amortized neural posterior estimation and reports roughly minute-scale inference matching standard codes on GWTC-1 events. <span class="tt">[verified]</span> arXiv:2106.12594</li>
+  <li>The best newcomer contribution is <strong>calibration</strong>: do 90% credible regions contain truth 90% of the time under simulated injections?</li>
+</ul>
+<div class="box eqn">
+  <span class="lbl">Key equation — posterior target</span>
+  <p>$$ p(\theta\mid x)=\frac{p(x\mid\theta)p(\theta)}{p(x)} $$</p>
+  <ul>
+    <li>$x$ — observed strain data around an event.</li>
+    <li>$\theta$ — source parameters.</li>
+    <li>$p(x\mid\theta)$ — likelihood from waveform + noise model.</li>
+    <li>$p(\theta)$ — prior over allowed systems.</li>
+    <li>NPE trains a network to approximate this posterior directly.</li>
+  </ul>
+</div>
+<div class="box pitfall">
+  <span class="lbl">Wrong mental model — "fast posterior = trustworthy posterior"</span>
+  <p>Speed is not calibration. A one-minute posterior that undercovers in shifted noise is a dangerous scientific instrument. The proposed paper is valuable because it checks the uncertainty, not because it makes pretty contours.</p>
+</div>
+<details class="check"><summary>✓ Check yourself — what does 90% posterior coverage mean?</summary>
+<p>Across many simulated events, the true parameter should fall inside the model's nominal 90% credible interval about 90% of the time.</p></details>
+
+<h2 id="s3"><span class="num">3.</span>Project scope — choose one shippable path</h2>
+<ul>
+  <li><strong>Safest:</strong> MLGWSC-1 detection entry + evaluation report.</li>
+  <li><strong>Higher method credibility:</strong> DINGO-style NPE calibration and noise-drift study.</li>
+  <li><strong>Source recommendation:</strong> start with detection because the benchmark and scoring are frozen; keep NPE as follow-on.</li>
+</ul>
+<table>
+  <tr><th>Task</th><th>Free-GPU verdict</th><th>How to fit</th></tr>
+  <tr><td>MLGWSC short Gaussian/colored segments</td><td class="tt">Feasible</td><td>1–4 s, single detector, compact CNN</td></tr>
+  <tr><td>Real O3a, 20 s, precession + higher modes</td><td class="tt">Not free-GPU-friendly</td><td>future work frontier</td></tr>
+  <tr><td>Restricted NPE calibration</td><td class="tt">Feasible</td><td>4–6 parameters, simulated injections</td></tr>
+  <tr><td>Full DINGO reproduction</td><td class="tt">Not free-GPU-friendly</td><td>cluster-scale configs likely needed</td></tr>
+</table>
+<details class="check"><summary>✓ Check yourself — what should be scoped out first?</summary>
+<p>Full O3-real-noise, 20 s precessing-waveform training and full 15D DINGO reproduction. Keep the first artifact narrow and honest.</p></details>
+
+<h2 id="s4"><span class="num">4.</span>Verdict — citable artifact + door-opening value</h2>
+<ul>
+  <li><strong>Citable artifact:</strong> public repo + reproducible eval harness + short ML4PS/PRD-style paper.</li>
+  <li><strong>Defensible claim:</strong> e.g. "FAR inflates by X under glitch type Y" or "coverage drops under PSD drift by Z".</li>
+  <li><strong>Collaboration door:</strong> MLGWSC and DINGO groups maintain open repos; a benchmark result or calibration bug report is a concrete warm intro.</li>
+  <li><strong>Open debts:</strong> Gravity Spy DOI/license, MLGWSC download availability, minimal DINGO T4 footprint, and newer challenge iterations remain <span class="tt">[unverified]</span>.</li>
+</ul>
+<div class="box intuition">
+  <span class="lbl">The honest one-free-GPU verdict</span>
+  <p>Yes, if the claim is narrow: short segments, restricted parameters, inference-time robustness tests. No, if the claim is "state-of-the-art full GW production pipeline."</p>
+</div>
+
+<h2 id="worked"><span class="num">5.</span>Worked example — toy matched-filter SNR</h2>
+<p>Use the simplest unweighted inner product so the arithmetic is visible.</p>
+<div class="box eqn">
+  <span class="lbl">Step-by-step with real numbers</span>
+  <p>Data and template:</p>
+  <p>$$s=(0,1,2,1,0),\qquad h=(0,1,1,1,0).$$</p>
+  <p>Numerator:</p>
+  <p>$$s\cdot h=0\cdot0+1\cdot1+2\cdot1+1\cdot1+0\cdot0=4.$$</p>
+  <p>Template norm:</p>
+  <p>$$h\cdot h=0^2+1^2+1^2+1^2+0^2=3,
+  \qquad \sqrt{h\cdot h}=\sqrt3\approx1.732.$$</p>
+  <p>Toy SNR:</p>
+  <p>$$\rho=\frac{4}{1.732}\approx2.31.$$</p>
+</div>
+<details class="check"><summary>✓ Check yourself — if the middle data value were 1 instead of 2, what is $\rho$?</summary>
+<p>Then $s=(0,1,1,1,0)$, so $s\cdot h=3$ and $\rho=3/\sqrt3=\sqrt3\approx1.73$.</p></details>
+
+<h2 id="trace"><span class="num">6.</span>End-to-end trace — one detection project</h2>
+<table>
+  <tr><th>Step</th><th>What happens</th><th>State/value</th></tr>
+  <tr><td>0 · data</td><td>Download MLGWSC/GWOSC segments and labels</td><td class="tt">strain windows</td></tr>
+  <tr><td>1 · preprocess</td><td>Whiten, bandpass, normalize, split</td><td class="tt">model-ready tensors</td></tr>
+  <tr><td>2 · model</td><td>Train compact CNN or matched-filter baseline</td><td class="tt">score per segment</td></tr>
+  <tr><td>3 · metric</td><td>Evaluate sensitive distance vs FAR and glitch slices</td><td class="tt">curves + ablations</td></tr>
+  <tr><td>4 · artifact</td><td>Release repo, eval script, short paper</td><td class="tt">citable result</td></tr>
+  <tr><td>5 · door</td><td>Open issue/PR or email maintainers with findings</td><td class="tt">warm contact</td></tr>
+</table>
+<div class="box intuition">
+  <span class="lbl">What the trace reveals</span>
+  <p>The artifact is valuable only when the metric step is strong. In GW, that means FAR, sensitivity, calibration, and noise robustness — not a single leaderboard number.</p>
+</div>
+
+<h2 id="recap">Recap — rebuild it yourself</h2>
+<div class="box check"><span class="lbl">Reconstruct the chain</span>
+  <ol>
+    <li>Why is real-noise low-FAR detection the hard part? <a class="ref" href="#s1">(§1)</a></li>
+    <li>What does NPE estimate, and why is calibration the key evaluation? <a class="ref" href="#s2">(§2)</a></li>
+    <li>Which project path is safest for a first artifact? <a class="ref" href="#s3">(§3)</a></li>
+    <li>What is the one-free-GPU honest limit? <a class="ref" href="#s4">(§4)</a></li>
+    <li>Teach it back with the mosquito-in-a-storm analogy.</li>
+  </ol>
+</div>
+
+<h2 id="glossary">Glossary</h2>
+<table>
+  <tr><th>Term</th><th>Plain meaning</th></tr>
+  <tr><td>GWOSC</td><td>Gravitational Wave Open Science Center, the public strain-data portal.</td></tr>
+  <tr><td>MLGWSC-1</td><td>First ML gravitational-wave search mock data challenge.</td></tr>
+  <tr><td>DINGO</td><td>Neural posterior estimation system for fast GW parameter inference.</td></tr>
+  <tr><td>FAR</td><td>False-alarm rate: how often noise triggers a candidate.</td></tr>
+  <tr><td>PSD</td><td>Power spectral density: frequency-dependent noise level.</td></tr>
+  <tr><td>Glitch</td><td>Non-astrophysical detector transient that can mimic a signal.</td></tr>
+</table>
+
+<h2 id="refs">References &amp; further study</h2>
+<h4>Sources named in the scoping doc</h4>
+<ol class="refs">
+  <li>MLGWSC-1 — <a class="ref" href="https://arxiv.org/abs/2209.11146" target="_blank">arXiv:2209.11146</a>; code github.com/gwastro/ml-mock-data-challenge-1 <span class="tt">[verified]</span></li>
+  <li>DINGO — <a class="ref" href="https://arxiv.org/abs/2106.12594" target="_blank">arXiv:2106.12594</a>; code github.com/dingo-gw/dingo <span class="tt">[verified]</span></li>
+  <li>GWOSC — <a class="ref" href="https://gwosc.org/" target="_blank">https://gwosc.org/</a> <span class="tt">[verified]</span></li>
+  <li>Gravity Spy glitch dataset (Zenodo) — <span class="tt">[unverified]</span> verify DOI and license before use.</li>
+</ol>
+<h4>Best next things to read</h4>
+<ol class="refs"><li>Previous → <a class="ref" href="ca-land.html">Landscape · Computational Astrophysics</a>; Next → <a class="ref" href="ca-fm.html">Project · Foundation-Model Evaluation</a>.</li></ol>
+
+<div class="navbtns"><a href="ca-land.html">◀ Landscape · Computational Astrophysics</a><a class="r" href="ca-fm.html">Project · Foundation-Model Evaluation ▶</a></div>
+<div class="foot">Computational Astrophysics — study notes · Note 31 · Built for learning (WHY→HOW · worked example · trace · check-yourself).</div>
+</article>
+</div>
+</body>
+</html>

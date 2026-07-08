@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parked Idea · Gödel × QM → Consciousness</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc">
+  <p class="kicker">On this page</p>
+  <a href="#hook">Why this matters</a>
+  <a href="#prereq">Prerequisites (30-sec)</a>
+  <a href="#s1">1 · The parked inversion</a>
+  <a href="#s2">2 · Gödel, carefully</a>
+  <a href="#s3">3 · Lucas–Penrose and rebuttals</a>
+  <a href="#s4">4 · Quantum is not magic</a>
+  <a href="#s5">5 · Consciousness target</a>
+  <a href="#worked">6 · Worked example</a>
+  <a href="#trace">7 · End-to-end trace</a>
+  <a href="#recap">Recap (as questions)</a>
+  <a href="#glossary">Glossary</a>
+  <a href="#refs">References</a>
+  <p class="prog">Gödel · QM · Consciousness · Note 41 of 43</p>
+</nav>
+
+<article>
+
+<div class="hero">
+  <div class="series">Gödel · QM · Consciousness · Parked Side-Quest</div>
+  <h1>Parked Idea · Gödel × QM → Consciousness</h1>
+  <p class="lead">A skeptical holding note: if Gödel marks a limit of fixed calculi, can a quantum-augmented Turing machine supply the missing step — or is that just Penrose rebranded?</p>
+  <div class="meta">
+    <span class="pill">Status: PARKED</span>
+    <span class="pill">Speculative seam, not a result</span>
+    <span class="pill">📄 Source: idea-parking.md</span>
+  </div>
+</div>
+
+<section id="hook">
+<div class="box why">
+  <span class="lbl">Why this matters</span>
+  <ul>
+    <li>The owner's seed claim is bold: <strong>combine quantum mechanics and Gödel incompleteness to induce consciousness in Turing machines</strong>.</li>
+    <li>The danger: this territory is crowded with overclaims — especially "Gödel proves minds are non-computers" and "quantum means non-computable."</li>
+    <li>The useful outcome of this note is not belief; it is a sharper research question:
+      <ul>
+        <li>What exactly would Gödel contribute?</li>
+        <li>What exact kind of quantum effect is being invoked?</li>
+        <li>What would count as induced consciousness?</li>
+      </ul>
+    </li>
+  </ul>
+</div>
+<div class="box analogy">
+  <span class="lbl">Running analogy — the locked rulebook and the outside judge</span>
+  <p>Imagine a robot judge with a fixed rulebook. Gödel says: for rich enough rulebooks, there are statements the rulebook cannot settle from inside. Lucas–Penrose says a human can step outside and see the truth. The owner's inversion asks: can we give the robot an "outside handle" — perhaps quantum, perhaps non-computable — without pretending the rulebook itself became complete?</p>
+</div>
+</section>
+
+<div class="box prereq" id="prereq">
+  <span class="lbl">Prerequisites — 30-second refresher</span>
+  <ul>
+    <li><strong>Turing machine</strong> — a finite rule table manipulating symbols; needed because the idea explicitly targets Turing machines.</li>
+    <li><strong>Formal system</strong> — axioms plus mechanical inference rules; needed because Gödel's theorem talks about systems strong enough for arithmetic.</li>
+    <li><strong>Consistent</strong> — never proves both a claim and its negation; needed because Gödel's "true but unprovable" reading assumes consistency.</li>
+    <li><strong>Church–Turing thesis</strong> — effective calculation matches Turing-computation; needed to separate algorithms from speculative physics.</li>
+    <li><strong>BQP</strong> — problems efficiently decidable by quantum computers; needed because quantum speedup is not the same as non-computability.</li>
+    <li><strong>Consciousness operationalization</strong> — a measurable target such as functional markers, IIT \( \Phi \), or Global Workspace; needed because otherwise the project is unfalsifiable.</li>
+  </ul>
+</div>
+
+<h2 id="s1"><span class="num">1.</span>The parked inversion</h2>
+<p>The source's key tension is simple and severe:</p>
+<ul>
+  <li><strong>Penrose direction:</strong> Gödel suggests human insight is non-algorithmic, so consciousness is <em>not</em> achievable by a plain Turing machine.</li>
+  <li><strong>Owner direction:</strong> use Gödel plus quantum mechanics to induce consciousness <em>inside</em> a Turing machine.</li>
+  <li><strong>Possible contradiction:</strong> if Penrose is right, a Turing machine alone cannot host the relevant non-algorithmic step.</li>
+  <li><strong>Sharpest possibly-novel seam:</strong> augment the machine with a genuine non-algorithmic physical component, then ask whether it is still "just" a Turing machine and whether that supplies the step Penrose says is missing. <span class="tt">[speculative]</span></li>
+</ul>
+<div class="box eqn">
+  <span class="lbl">Key formal split — plain TM vs. augmented device</span>
+  <p>$$ M_{\text{plain}}=(Q,\Gamma,\delta) \qquad\text{but}\qquad M_{\text{aug}}=(Q,\Gamma,\delta,O_{\text{phys}}) $$</p>
+  <ul>
+    <li>\(Q\) — finite internal states of the machine.</li>
+    <li>\(\Gamma\) — tape alphabet.</li>
+    <li>\(\delta\) — fixed transition rule, the algorithmic rulebook.</li>
+    <li>\(O_{\text{phys}}\) — a hypothesized physical "oracle-like" component. The source warns this must be more than ordinary quantum computing.</li>
+  </ul>
+  <p>If \(O_{\text{phys}}\) is merely a quantum computer, the machine remains Turing-computable. If it is genuinely non-computable, the physics is unestablished. That is the load-bearing fork.</p>
+</div>
+<details class="check"><summary>✓ Check yourself — why is the word "induce" dangerous here?</summary>
+<p>Because "induce consciousness" needs an operational test. Without a target such as functional report, IIT \( \Phi \), Global Workspace access, or another declared marker, the project cannot fail — and unfalsifiable projects drift into metaphor.</p></details>
+
+<figure>
+<div class="mermaid">
+flowchart TD
+    A["Owner seed:<br/>Gödel × QM → consciousness in TM"] --> B["Gödel limit:<br/>fixed rich systems incomplete"]
+    A --> C["Quantum branch"]
+    C --> D["Standard quantum computing<br/>(BQP)"]
+    C --> E["Non-computable collapse / oracle-like physics"]
+    D --> F["Turing-computable<br/>speedup only"]
+    E --> G["Speculative and contested"]
+    B --> H["Research seam:<br/>can augmentation supply a non-algorithmic step?"]
+    F --> H
+    G --> H
+</div>
+</figure>
+<figcaption>The side-quest only survives if the quantum branch means more than ordinary BQP speedup. Otherwise the Gödel link does not provide a mechanism.</figcaption>
+
+<h2 id="s2"><span class="num">2.</span>Gödel, carefully: what it says before anyone mentions minds</h2>
+<ul>
+  <li><strong>First incompleteness theorem:</strong> any consistent, effectively axiomatized formal system strong enough for basic arithmetic has a sentence it cannot prove and cannot refute. <span class="tt">[verified: SEP Gödel]</span></li>
+  <li><strong>Second incompleteness theorem:</strong> such a system cannot prove its own consistency. <span class="tt">[verified: SEP Gödel]</span></li>
+  <li><strong>What this kills:</strong> the dream of one fixed, complete, consistent, mechanical calculus of all arithmetic truth.</li>
+  <li><strong>What it does not automatically kill:</strong>
+    <ul>
+      <li>bounded calculi for useful fragments;</li>
+      <li>machines that make mistakes;</li>
+      <li>probabilistic or heuristic reasoners;</li>
+      <li>open-ended systems that add new axioms.</li>
+    </ul>
+  </li>
+</ul>
+<div class="box pitfall">
+  <span class="lbl">Wrong mental model — "Gödel proves humans are magic"</span>
+  <p>Gödel proves a limit on formal systems. The anti-mechanist step adds extra assumptions: that a human mind corresponds to a consistent formal system, that we know its consistency, and that "seeing" a Gödel sentence's truth is a reliable ability. Those are exactly the contested assumptions.</p>
+</div>
+<details class="check"><summary>✓ Check yourself — name one thing Gödel proves and one thing it does not prove</summary>
+<p>It proves incompleteness for consistent effective systems strong enough for arithmetic. It does <em>not</em> by itself prove that human consciousness is non-computable, quantum, or outside physics.</p></details>
+
+<h2 id="s3"><span class="num">3.</span>Lucas–Penrose and the standard rebuttals</h2>
+<ul>
+  <li><strong>Lucas 1961:</strong> for any machine-as-formal-system, construct a Gödel sentence it cannot prove; a human standing outside can see it is true; therefore mind ≠ machine. <span class="tt">[verified — full text read in source session]</span></li>
+  <li><strong>Penrose 1989/1994:</strong> sharpens the anti-mechanist argument and proposes non-algorithmic physics via objective reduction. <span class="tt">[unverified — books not opened in source session]</span></li>
+  <li><strong>Orch-OR:</strong> Penrose and Hameroff propose quantum-gravitational state reduction in microtubules as a substrate for consciousness. <span class="tt">[contested]</span></li>
+  <li><strong>Tegmark-style physics concern:</strong> warm/wet brain decoherence may destroy the needed quantum coherence too quickly. The source names this as a major criticism, not as settled closure.</li>
+</ul>
+<div class="box eqn">
+  <span class="lbl">The anti-mechanist inference, as a chain</span>
+  <p>$$ \text{Machine }M \Rightarrow \text{formal system }F_M \Rightarrow G(F_M)\text{ unprovable in }F_M $$</p>
+  <p>$$ \text{Human sees }G(F_M)\text{ true} \Rightarrow \text{Human}\ne M $$</p>
+  <ul>
+    <li>\(M\) — the proposed machine model of mind.</li>
+    <li>\(F_M\) — the formal system attributed to that machine.</li>
+    <li>\(G(F_M)\) — the Gödel sentence saying, schematically, "I am not provable in \(F_M\)."</li>
+    <li>The rebuttal attacks the second line: the "human sees" step assumes consistency knowledge that Gödel itself problematizes.</li>
+  </ul>
+</div>
+<ul>
+  <li><strong>Rebuttal 1 — consistency gap:</strong> seeing the Gödel sentence as true requires assuming the system is consistent; neither the system nor perhaps the human can certify its own consistency.</li>
+  <li><strong>Rebuttal 2 — symmetry gap:</strong> a machine can also be programmed to output the Gödel sentence for a specified external system. The forbidden move is proving its <em>own</em> Gödel sentence.</li>
+  <li><strong>Rebuttal 3 — idealization gap:</strong> real humans err, contradict themselves, and are not obviously sound formal systems.</li>
+</ul>
+<details class="check"><summary>✓ Check yourself — what exact assumption does the consistency-gap rebuttal target?</summary>
+<p>It targets the claim that "we can see the Gödel sentence is true." That seeing is conditional: if the formal system is consistent, then its Gödel sentence is true but unprovable. The human must know or assume consistency to use the argument.</p></details>
+
+<h2 id="s4"><span class="num">4.</span>Quantum is not magic: BQP is not non-computability</h2>
+<ul>
+  <li><strong>Standard quantum computer:</strong> uses superposition, interference, and measurement to speed up some computations.</li>
+  <li><strong>Computability status:</strong> it still computes Turing-computable functions. BQP is a complexity class, not a hypercomputer. <span class="tt">[verified by companion map]</span></li>
+  <li><strong>Penrose requirement:</strong> not just quantum computing, but genuinely non-computable physics — often tied to objective collapse / quantum gravity. <span class="tt">[speculative / contested]</span></li>
+  <li><strong>Project implication:</strong> if the design uses ordinary quantum circuits, it may be interesting AI/quantum computing, but it does not get the Gödelian non-algorithmic ingredient.</li>
+</ul>
+<div class="box pitfall">
+  <span class="lbl">Wrong mental model — "quantum randomness = non-computable mind"</span>
+  <p>Randomness alone is not mathematical insight. A random bit source can make outputs unpredictable, but unpredictability is not the same as computing the halting problem, proving unprovable truths, or satisfying a consciousness criterion.</p>
+</div>
+
+<h2 id="s5"><span class="num">5.</span>What would count as consciousness?</h2>
+<p>The source's first hard question is operational, not mystical:</p>
+<ul>
+  <li><strong>Functional markers:</strong> reportability, self-modeling, planning, metacognition, or persistent global access.</li>
+  <li><strong>IIT-style marker:</strong> integrated information \( \Phi \), if the project commits to Tononi's framework.</li>
+  <li><strong>Global Workspace marker:</strong> information becomes globally available to many subsystems.</li>
+  <li><strong>Hard-problem caution:</strong> Chalmers's "why experience exists at all" is not solved by passing a behavioral test.</li>
+</ul>
+<div class="box check">
+  <span class="lbl">Parked framing to preserve</span>
+  <ul>
+    <li>This is a <strong>holding doc</strong>, not a theory.</li>
+    <li>The useful next step is to choose a falsifiable target and a precise model of the quantum/non-computable component.</li>
+    <li>The honest verdict: closest prior art exists; the promising seam is the inversion, not the raw combination of keywords.</li>
+  </ul>
+</div>
+
+<h2 id="worked"><span class="num">6.</span>Worked example — why BQP speedup is still computable</h2>
+<p>Use the smallest counting argument: a quantum state can have many amplitudes, but a finite circuit still has a finite classical description.</p>
+<div class="box eqn">
+  <span class="lbl">Two qubits, four amplitudes, still a finite recipe</span>
+  <p>For \(n=2\) qubits, the computational basis has</p>
+  <p>$$2^n=2^2=4$$</p>
+  <p>basis states:</p>
+  <p>$$|00\rangle,\ |01\rangle,\ |10\rangle,\ |11\rangle.$$</p>
+  <p>A general state is</p>
+  <p>$$|\psi\rangle=a_{00}|00\rangle+a_{01}|01\rangle+a_{10}|10\rangle+a_{11}|11\rangle,$$</p>
+  <p>with normalization</p>
+  <p>$$|a_{00}|^2+|a_{01}|^2+|a_{10}|^2+|a_{11}|^2=1.$$</p>
+  <p>If a circuit has \(g=5\) gates from a fixed finite gate set, a classical Turing machine can simulate it to chosen precision by updating those four amplitudes gate by gate:</p>
+  <p>$$\text{updates}=g\cdot 2^n=5\cdot4=20\text{ amplitude-scale operations (schematically).}$$</p>
+  <p>The cost may blow up with \(n\), but it is still a finite algorithm. That is "possibly faster," not "non-computable."</p>
+</div>
+<details class="check"><summary>✓ Check yourself — change \(n=2\) to \(n=3\). How many basis states and schematic updates for \(g=5\)?</summary>
+<p>There are \(2^3=8\) basis states. The schematic update count is \(g\cdot2^n=5\cdot8=40\). Bigger, but still finite and algorithmic.</p></details>
+
+<h2 id="trace"><span class="num">7.</span>End-to-end trace — from seed idea to honest research question</h2>
+<table>
+  <tr><th>Step</th><th>What happens</th><th>State/value</th></tr>
+  <tr><td>0 · seed</td><td>Combine Gödel and QM to induce consciousness in a TM</td><td class="tt">bold claim</td></tr>
+  <tr><td>1 · Gödel check</td><td>Fixed rich calculi are incomplete</td><td class="tt">real theorem</td></tr>
+  <tr><td>2 · prior art</td><td>Lucas–Penrose already links Gödel to non-algorithmic mind</td><td class="tt">well-trodden</td></tr>
+  <tr><td>3 · rebuttal</td><td>Consistency and idealization assumptions are contested</td><td class="tt">not settled</td></tr>
+  <tr><td>4 · quantum fork</td><td>Ordinary BQP gives speedup, not non-computability</td><td class="tt">no Gödel lift</td></tr>
+  <tr><td>5 · seam</td><td>Only genuine non-computable physics could supply Penrose's missing ingredient</td><td class="tt">speculative</td></tr>
+  <tr><td>6 · project gate</td><td>Define a consciousness criterion and falsifiable experiment</td><td class="tt">parked next step</td></tr>
+</table>
+<div class="box intuition">
+  <span class="lbl">What the trace reveals</span>
+  <p>The project is not "Gödel + quantum = consciousness." It is: <strong>can a physically augmented machine escape the limits of a fixed calculus in a way that is operationally tied to consciousness?</strong> Every word in that sentence needs a definition before the idea can mature.</p>
+</div>
+
+<h2 id="recap">Recap — rebuild it yourself</h2>
+<div class="box check">
+  <span class="lbl">Reconstruct the chain</span>
+  <ol>
+    <li>What is the tension between Penrose's conclusion and the owner's "in a Turing machine" framing? <a class="ref" href="#s1">(§1)</a></li>
+    <li>State Gödel's two theorems without mentioning consciousness. <a class="ref" href="#s2">(§2)</a></li>
+    <li>What is the Lucas–Penrose argument, and what are its three standard rebuttal gaps? <a class="ref" href="#s3">(§3)</a></li>
+    <li>Why does ordinary quantum computing not supply genuine non-computability? <a class="ref" href="#s4">(§4)</a></li>
+    <li>Teach it back: explain the parked seam using the locked-rulebook analogy.</li>
+  </ol>
+</div>
+
+<h2 id="glossary">Glossary</h2>
+<table>
+  <tr><th>Term</th><th>Plain meaning</th></tr>
+  <tr><td>Gödel sentence</td><td>A self-referential arithmetic sentence that says, schematically, "I am not provable in this system."</td></tr>
+  <tr><td>Lucas–Penrose argument</td><td>The contested claim that Gödel shows human mathematical insight outruns any fixed algorithm.</td></tr>
+  <tr><td>Orch-OR</td><td>Penrose–Hameroff proposal that consciousness involves orchestrated objective quantum state reduction in microtubules.</td></tr>
+  <tr><td>BQP</td><td>Efficient quantum computation class; speedup class, not a non-computability class.</td></tr>
+  <tr><td>Objective reduction</td><td>Penrose-style physical collapse proposed to be non-algorithmic; speculative and contested here.</td></tr>
+  <tr><td>Hard problem</td><td>Chalmers's question of why physical processing is accompanied by subjective experience.</td></tr>
+</table>
+
+<h2 id="refs">References &amp; further study</h2>
+<h4>Sources named in the source note</h4>
+<ol class="refs">
+  <li>J.R. Lucas (1961). <strong>Minds, Machines and Gödel.</strong> <span class="tt">[verified — full text read in source session]</span></li>
+  <li>Roger Penrose, <strong>The Emperor's New Mind</strong> (1989) and <strong>Shadows of the Mind</strong> (1994). <span class="tt">[unverified — books not opened in source session]</span></li>
+  <li>Penrose–Hameroff <strong>Orch-OR</strong> papers. <span class="tt">[unverified in source note]</span></li>
+  <li>Tegmark decoherence critique; Chalmers hard problem; Tononi IIT / \( \Phi \). <span class="tt">[unverified in source note]</span></li>
+</ol>
+<h4>Best next things to read</h4>
+<ol class="refs">
+  <li>Previous → <a class="ref" href="pp-ind.html">Particle Physics · index</a>; Next → <a class="ref" href="gd-calc.html">The Calculus of Reasoning</a>.</li>
+  <li>Companion map → <a class="ref" href="gd-nc.html">The Non-Computability Map</a> for the precise meaning of "beyond Turing."</li>
+</ol>
+
+<div class="navbtns">
+  <a href="pp-ind.html">◀ Particle Physics · Index</a>
+  <a class="r" href="gd-calc.html">The Calculus of Reasoning ▶</a>
+</div>
+
+<div class="foot">
+  Gödel · QM · Consciousness — study notes · Note 41 · Built for learning (WHY→HOW · worked example · trace · check-yourself). Diagrams: Mermaid · Equations: MathJax.
+</div>
+
+</article>
+</div>
+</body>
+</html>

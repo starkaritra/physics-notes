@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OP4 · Firewalls & the AMPS Paradox</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<!-- TOC -->
+<nav class="toc">
+  <p class="kicker">On this page</p>
+  <a href="#hook">Why this matters</a>
+  <a href="#prereq">Prerequisites (30-sec)</a>
+  <a href="#s1">1 · The trilemma</a>
+  <a href="#s2">2 · Why old holes hurt</a>
+  <a href="#s3">3 · The AMPS inequality</a>
+  <a href="#s4">4 · Proposed exits</a>
+  <a href="#s5">5 · What remains open</a>
+  <a href="#worked">6 · Worked example</a>
+  <a href="#trace">7 · End-to-end trace</a>
+  <a href="#recap">Recap (as questions)</a>
+  <a href="#glossary">Glossary</a>
+  <a href="#refs">References</a>
+  <p class="prog">Black Hole · Information Paradox · Note 4 of 43</p>
+</nav>
+
+<article>
+
+<div class="hero">
+  <div class="series">Black Hole · Information Paradox · OP4</div>
+  <h1>Firewalls &amp; the AMPS Paradox</h1>
+  <p class="lead">For an old black hole, unitarity, exterior EFT, and a smooth horizon ask one Hawking mode to have two maximally entangled partners — impossible by monogamy.</p>
+  <div class="meta">
+    <span class="pill">🔥 AMPS trilemma</span>
+    <span class="pill">🧠 Monogamy of entanglement</span>
+    <span class="pill">📄 Source: OP4-firewalls-and-amps.md</span>
+  </div>
+</div>
+
+<section id="hook">
+<div class="box why">
+  <span class="lbl">Why this matters</span>
+  <ul>
+    <li>Before AMPS, black-hole complementarity looked like the comfortable compromise: information escapes and infallers see no drama.</li>
+    <li>AMPS showed the compromise is not logically stable for an <strong>old</strong> black hole. <span class="tt">[settled]</span></li>
+    <li>If their conservative exit is right, a macroscopic low-curvature horizon becomes a wall of high-energy quanta — a <strong>firewall</strong>. <span class="tt">[contested]</span></li>
+    <li>The paradox forced modern work on complexity, islands, state dependence, fuzzballs, and ER=EPR.</li>
+  </ul>
+</div>
+<div class="box analogy">
+  <span class="lbl">Running analogy — one identical-twin bond</span>
+  <p>A person can have one identical twin, not two. A late Hawking quantum \(b\) is asked to be "identical-twin entangled" with the early radiation \(R_{\text{early}}\) to preserve information, and also with its interior partner \(\tilde b\) to keep the horizon smooth. AMPS is the moment the family tree refuses to close.</p>
+</div>
+</section>
+
+<div class="box prereq" id="prereq">
+  <span class="lbl">Prerequisites — 30-second refresher</span>
+  <ul>
+    <li><strong>Hawking pair</strong> — an exterior mode \(b\) and interior partner \(\tilde b\); needed because smoothness is a statement about this pair.</li>
+    <li><strong>Page time</strong> — the halfway point in the unitary radiation entropy curve; needed because AMPS bites after it.</li>
+    <li><strong>Unitarity</strong> — pure states stay pure under \(U^\dagger U=\mathbb 1\); needed because it forces late radiation to purify early radiation.</li>
+    <li><strong>No drama</strong> — a large horizon is locally vacuum-like for a falling observer; needed because it requires \(b\)-\(\tilde b\) entanglement.</li>
+    <li><strong>Strong subadditivity</strong> — entropy inequality behind monogamy; needed because AMPS is quantum information, not a guess.</li>
+    <li><strong>Complementarity</strong> — outside and inside descriptions are not both checkable by one observer; needed because AMPS attacked this shield.</li>
+  </ul>
+</div>
+
+<h2 id="s1"><span class="num">1.</span>The trilemma — no more than two of three</h2>
+<ul>
+  <li><strong>P1 Unitarity:</strong> evaporation is described by a unitary \(S\)-matrix; final radiation is pure. <span class="tt">[believed]</span></li>
+  <li><strong>P2 Exterior EFT:</strong> low-energy effective field theory works outside the horizon until microscopic distances. <span class="tt">[believed]</span></li>
+  <li><strong>P3 No drama:</strong> a large black-hole horizon is smooth for an infalling observer. <span class="tt">[settled as classical GR; contested in quantum gravity]</span></li>
+  <li><strong>AMPS result:</strong> for an old hole, P1 + P2 + P3 are mutually inconsistent. <span class="tt">[settled]</span></li>
+</ul>
+<div class="box eqn">
+  <span class="lbl">Key equation — the two forbidden demands</span>
+  <p>$$
+  \text{P1 after Page time: } b \text{ nearly maximally entangled with }R_{\text{early}},
+  \qquad
+  \text{P3 smoothness: } b \text{ nearly maximally entangled with }\tilde b.
+  $$</p>
+  <ul>
+    <li>\(b\) — a newly escaping late Hawking mode.</li>
+    <li>\(R_{\text{early}}\) — radiation emitted long ago.</li>
+    <li>\(\tilde b\) — the infalling interior partner of \(b\).</li>
+    <li>"Nearly maximally" — enough entanglement to purify the required partner.</li>
+    <li><strong>Contradiction:</strong> one subsystem cannot be maximally entangled with two independent partners.</li>
+  </ul>
+</div>
+<figure>
+<div class="mermaid">
+flowchart LR
+    RE["R_early<br/>old radiation"] == "P1: purifies b" ==> B(("b<br/>late mode"))
+    BT["b̃<br/>interior partner"] == "P3: smooth vacuum" ==> B
+    B -. "monogamy forbids<br/>two maximal partners" .- X["AMPS clash"]
+</div>
+<figcaption>The late mode \(b\) is pulled in two incompatible directions: toward old radiation by unitarity and toward its interior partner by horizon smoothness.</figcaption>
+</figure>
+<details class="check"><summary>✓ Check yourself — which postulate does the firewall drop?</summary>
+<p>The firewall drops P3, no drama. It keeps unitarity and exterior EFT, but says the \(b\)-\(\tilde b\) vacuum entanglement is broken, so the infaller meets high-energy horizon excitations.</p></details>
+
+<h2 id="s2"><span class="num">2.</span>Why old holes hurt — Page time turns radiation into a purifier</h2>
+<ul>
+  <li><strong>Young hole:</strong> early Hawking quanta can be entangled mostly with the remaining black hole.</li>
+  <li><strong>Old hole:</strong> the radiation already carries more than half the entropy; new quanta must lower radiation entropy if evaporation is unitary.</li>
+  <li><strong>Meaning:</strong> the new mode \(b\) must be correlated with \(R_{\text{early}}\), not just thermally independent.</li>
+  <li><strong>Hayden–Preskill backdrop:</strong> old fast-scrambling holes act like mirrors if the observer holds early radiation. <span class="tt">[settled in the idealized model]</span></li>
+</ul>
+<div class="box eqn">
+  <span class="lbl">Key equation — Page's pressure</span>
+  <p>$$S(R_{\text{early}}b) < S(R_{\text{early}}).$$</p>
+  <ul>
+    <li>\(S(\cdot)\) — von Neumann entropy.</li>
+    <li>\(R_{\text{early}}b\) — old radiation plus the newly emitted mode.</li>
+    <li>The inequality says adding \(b\) makes the radiation <em>less</em> uncertain.</li>
+    <li>That can happen only if \(b\) carries purification information about \(R_{\text{early}}\).</li>
+  </ul>
+</div>
+<details class="check"><summary>✓ Check yourself — why does the same argument not bite before the Page time?</summary>
+<p>Before the Page time, the radiation entropy is still rising. A new mode can be mostly entangled with the remaining black hole without needing to purify the early radiation, so the direct \(R_{\text{early}}\)-versus-\(\tilde b\) monogamy clash is not yet forced.</p></details>
+
+<h2 id="s3"><span class="num">3.</span>The AMPS inequality — monogamy in entropy language</h2>
+<ul>
+  <li><strong>Smooth horizon condition:</strong> \(b\tilde b\) is close to a pure two-mode squeezed vacuum.</li>
+  <li><strong>Unitary old-hole condition:</strong> \(b\) helps purify \(R_{\text{early}}\).</li>
+  <li><strong>Strong subadditivity:</strong> quantum entropy refuses to satisfy both conditions for independent \(R_{\text{early}}\) and \(\tilde b\).</li>
+</ul>
+<div class="box eqn">
+  <span class="lbl">Key equation — strong subadditivity</span>
+  <p>$$S(R_{\text{early}}b)+S(b\tilde b)\ge
+  S(R_{\text{early}}b\tilde b)+S(b).$$</p>
+  <ul>
+    <li>\(S(R_{\text{early}}b)\) small relative to \(S(R_{\text{early}})\) is demanded by P1 after Page time.</li>
+    <li>\(S(b\tilde b)\approx0\) is demanded by P3 smoothness.</li>
+    <li>\(S(b)>0\) because the exterior Hawking mode alone looks thermal.</li>
+    <li>Together these terms cannot all be made consistent if \(\tilde b\) is an independent interior subsystem.</li>
+  </ul>
+</div>
+<div class="box pitfall">
+  <span class="lbl">Pitfall — "AMPS proved firewalls exist"</span>
+  <p>No. AMPS proved the <strong>trilemma</strong>: the three postulates cannot all hold. The firewall is the conservative resolution that drops no drama. Its actual physical reality remains <span class="tt">[contested]</span>.</p>
+</div>
+
+<h2 id="s4"><span class="num">4.</span>Proposed exits — what people tried to save</h2>
+<ul>
+  <li><strong>Firewall / fuzzball direction:</strong> drop P3; horizons are not smooth in typical microstates. Mathur's small-corrections theorem motivates fuzzballs. <span class="tt">[contested]</span></li>
+  <li><strong>Complexity direction:</strong> Harlow–Hayden argue the AMPS decoding measurement costs \(\sim e^S\) gates, plausibly longer than the black-hole lifetime. <span class="tt">[believed]</span></li>
+  <li><strong>ER=EPR direction:</strong> \(\tilde b\) and \(R_{\text{early}}\) are secretly connected/geometrically identical through a wormhole, so there are not two independent partners. <span class="tt">[speculative → believed by many]</span></li>
+  <li><strong>State-dependence:</strong> Papadodimas–Raju construct interior operators that depend on the state. <span class="tt">[contested]</span></li>
+  <li><strong>Islands/QEC:</strong> the partner may lie in the radiation's entanglement wedge; powerful for entropy, still not a complete smooth-interior state. <span class="tt">[contested]</span></li>
+</ul>
+<details class="check"><summary>✓ Check yourself — how can Harlow–Hayden weaken the paradox without disproving it?</summary>
+<p>It says the measurement needed to exhibit the contradiction is exponentially hard. The logical tension remains, but no physical observer may be able to run the decoding experiment before the black hole evaporates.</p></details>
+
+<h2 id="s5"><span class="num">5.</span>What remains open — a single smooth unitary state</h2>
+<ul>
+  <li><strong>Missing verdict:</strong> we do not know which of P1/P2/P3 really fails.</li>
+  <li><strong>Community bias:</strong> unitarity almost certainly stays; many expect smooth horizons survive through nonlocal/QEC/ER=EPR mechanisms. <span class="tt">[believed]</span></li>
+  <li><strong>Missing construction:</strong> no universally accepted global quantum state is manifestly unitary and manifestly smooth for an old black hole. <span class="tt">[contested]</span></li>
+  <li><strong>Missing principle:</strong> whether computational hardness counts as a physical resolution is still debated. <span class="tt">[contested/speculative]</span></li>
+  <li><strong>Connection to OP3:</strong> tiny \(e^{-S}\) errors in the holographic code are a natural place for exterior EFT to fail mildly.</li>
+</ul>
+
+<h2 id="worked"><span class="num">6.</span>Worked example — one qubit cannot be two Bell pairs</h2>
+<p>Use three qubits: \(R\), \(b\), and \(\tilde b\). First make \(b\) maximally entangled with \(R\).</p>
+<div class="box eqn">
+  <span class="lbl">Bell-pair monogamy by hand</span>
+  <p>$$|\Phi^+\rangle_{Rb}=\frac{|0_R0_b\rangle+|1_R1_b\rangle}{\sqrt2}.$$</p>
+  <p>Let the interior qubit be any state \(|0\rangle_{\tilde b}\). The full state is</p>
+  <p>$$|\Psi\rangle=\frac{|0_R0_b0_{\tilde b}\rangle+|1_R1_b0_{\tilde b}\rangle}{\sqrt2}.$$</p>
+  <p>Trace out \(R\). The \(b\tilde b\) state is</p>
+  <p>$$\rho_{b\tilde b}
+  =\frac12|0_b0_{\tilde b}\rangle\langle0_b0_{\tilde b}|
+  +\frac12|1_b0_{\tilde b}\rangle\langle1_b0_{\tilde b}|.$$</p>
+  <p>Its eigenvalues are</p>
+  <p>$$\lambda=\left\{\frac12,\frac12,0,0\right\},\qquad
+  S(b\tilde b)=-2\left(\frac12\ln\frac12\right)=\ln2.$$</p>
+  <ul>
+    <li>A smooth horizon wants \(S(b\tilde b)\approx0\).</li>
+    <li>But maximal \(R\)-\(b\) entanglement gave \(S(b\tilde b)=\ln2\).</li>
+    <li>The one-qubit version already shows the AMPS pressure.</li>
+  </ul>
+</div>
+<details class="check"><summary>✓ Check yourself — change \(\tilde b\) from \(|0\rangle\) to \(|1\rangle\). Does \(S(b\tilde b)\) change?</summary>
+<p>No. The reduced state becomes a mixture of \(|0_b1_{\tilde b}\rangle\) and \(|1_b1_{\tilde b}\rangle\) with weights \(1/2,1/2\). The eigenvalues are still \(\{1/2,1/2,0,0\}\), so \(S(b\tilde b)=\ln2\), not zero.</p></details>
+
+<h2 id="trace"><span class="num">7.</span>End-to-end trace — follow one late Hawking mode</h2>
+<table>
+  <tr><th>Step</th><th>What happens</th><th>State/value</th></tr>
+  <tr><td>0 · old hole</td><td>Black hole has passed Page time; early radiation is large.</td><td class="tt">\(R_{\text{early}}\)</td></tr>
+  <tr><td>1 · emit</td><td>A late exterior mode \(b\) emerges near the horizon.</td><td class="tt">thermal locally</td></tr>
+  <tr><td>2 · unitarity</td><td>To make radiation entropy fall, \(b\) must purify early radiation.</td><td class="tt">\(b\leftrightarrow R_{\text{early}}\)</td></tr>
+  <tr><td>3 · no drama</td><td>Smooth horizon requires \(b\) paired with \(\tilde b\).</td><td class="tt">\(b\leftrightarrow\tilde b\)</td></tr>
+  <tr><td>4 · monogamy</td><td>One mode cannot be maximally entangled with two independent partners.</td><td class="tt">contradiction</td></tr>
+  <tr><td>5 · choice</td><td>Drop unitarity, exterior EFT, or smooth horizon.</td><td class="tt">firewall if P3 fails</td></tr>
+</table>
+<div class="box intuition">
+  <span class="lbl">What the trace reveals</span>
+  <p>The firewall is not caused by Planckian curvature at the horizon. It is caused by an entanglement bookkeeping crisis at the Page time.</p>
+</div>
+
+<h2 id="recap">Recap — rebuild it yourself</h2>
+<div class="box check">
+  <span class="lbl">Reconstruct the chain</span>
+  <ol>
+    <li>Name P1, P2, and P3 in the AMPS trilemma. <a class="ref" href="#s1">(§1)</a></li>
+    <li>Why does the Page time force \(b\) to correlate with \(R_{\text{early}}\)? <a class="ref" href="#s2">(§2)</a></li>
+    <li>Write the strong-subadditivity inequality used in the argument. <a class="ref" href="#s3">(§3)</a></li>
+    <li>How do complexity, ER=EPR, and state-dependence try to escape? <a class="ref" href="#s4">(§4)</a></li>
+    <li>What construction is still missing? <a class="ref" href="#s5">(§5)</a></li>
+    <li>Teach it back: explain the paradox using the one-identical-twin analogy.</li>
+  </ol>
+</div>
+
+<h2 id="glossary">Glossary</h2>
+<table>
+  <tr><th>Term</th><th>Plain meaning</th></tr>
+  <tr><td>AMPS / AMPSS</td><td>Authors of the firewall paradox and its apologia sequel.</td></tr>
+  <tr><td>Black-hole complementarity</td><td>Interior and exterior/radiation are complementary descriptions no observer can jointly verify.</td></tr>
+  <tr><td>Effective field theory</td><td>Low-energy physics assumed valid outside the horizon.</td></tr>
+  <tr><td>Equivalence principle / no drama</td><td>Free fall through a large smooth horizon should feel locally like empty space.</td></tr>
+  <tr><td>Firewall</td><td>High-energy horizon structure produced if \(b\)-\(\tilde b\) vacuum entanglement is broken.</td></tr>
+  <tr><td>Interior partner \(\tilde b\)</td><td>The infalling Hawking-pair mode paired with exterior mode \(b\).</td></tr>
+  <tr><td>Monogamy</td><td>A maximally entangled system cannot be maximally entangled with a second independent partner.</td></tr>
+  <tr><td>Old black hole</td><td>A black hole past the Page time.</td></tr>
+  <tr><td>Page time</td><td>The moment radiation entropy peaks in unitary evaporation.</td></tr>
+  <tr><td>Strong subadditivity</td><td>Entropy inequality \(S(ABC)+S(B)\le S(AB)+S(BC)\).</td></tr>
+  <tr><td>Thermofield double</td><td>Entangled two-copy state dual to an eternal two-sided black hole.</td></tr>
+  <tr><td>Unitarity</td><td>Information-preserving quantum evolution.</td></tr>
+</table>
+
+<h2 id="refs">References &amp; further study</h2>
+<h4>Sources named in the note</h4>
+<ol class="refs">
+  <li>Almheiri–Marolf–Polchinski–Sully. <strong>Black Holes: Complementarity or Firewalls?</strong> <a class="ref" href="https://arxiv.org/abs/1207.3123" target="_blank">1207.3123</a> <span class="tt">[verified]</span>.</li>
+  <li>Almheiri–Marolf–Polchinski–Stanford–Sully. <strong>An Apologia for Firewalls.</strong> <a class="ref" href="https://arxiv.org/abs/1304.6483" target="_blank">1304.6483</a> <span class="tt">[verified]</span>.</li>
+  <li>Susskind–Thorlacius–Uglum. <strong>The Stretched Horizon and Black Hole Complementarity.</strong> <a class="ref" href="https://arxiv.org/abs/hep-th/9306069" target="_blank">hep-th/9306069</a> <span class="tt">[verified]</span>.</li>
+  <li>'t Hooft. <strong>Dimensional Reduction in Quantum Gravity.</strong> <a class="ref" href="https://arxiv.org/abs/gr-qc/9310026" target="_blank">gr-qc/9310026</a> <span class="tt">[verified]</span>.</li>
+  <li>Hayden &amp; Preskill. <strong>Black holes as mirrors.</strong> <a class="ref" href="https://arxiv.org/abs/0708.4025" target="_blank">0708.4025</a> <span class="tt">[verified]</span>.</li>
+  <li>Harlow &amp; Hayden. <strong>Quantum Computation vs. Firewalls.</strong> <a class="ref" href="https://arxiv.org/abs/1301.4504" target="_blank">1301.4504</a> <span class="tt">[verified]</span>.</li>
+  <li>Maldacena &amp; Susskind. <strong>Cool horizons for entangled black holes.</strong> <a class="ref" href="https://arxiv.org/abs/1306.0533" target="_blank">1306.0533</a> <span class="tt">[verified]</span>.</li>
+  <li>Maldacena. <strong>Eternal Black Holes in AdS.</strong> <a class="ref" href="https://arxiv.org/abs/hep-th/0106112" target="_blank">hep-th/0106112</a> <span class="tt">[verified]</span>.</li>
+  <li>Papadodimas &amp; Raju. <strong>An Infalling Observer in AdS/CFT.</strong> <a class="ref" href="https://arxiv.org/abs/1211.6767" target="_blank">1211.6767</a> <span class="tt">[verified]</span>.</li>
+  <li>Mathur. <strong>The information paradox: a pedagogical introduction.</strong> <a class="ref" href="https://arxiv.org/abs/0909.1038" target="_blank">0909.1038</a> <span class="tt">[verified]</span>.</li>
+  <li>Gao–Jafferis–Wall. <strong>Traversable Wormholes via a Double Trace Deformation.</strong> <a class="ref" href="https://arxiv.org/abs/1608.05687" target="_blank">1608.05687</a> <span class="tt">[verified]</span>.</li>
+  <li>Maldacena &amp; Qi. <strong>Eternal traversable wormhole.</strong> <a class="ref" href="https://arxiv.org/abs/1804.00491" target="_blank">1804.00491</a> <span class="tt">[verified]</span>.</li>
+</ol>
+<h4>Best next things to read</h4>
+<ol class="refs">
+  <li>Previous → <a class="ref" href="bh-op3.html">OP3 · Holography as Quantum Error Correction</a>; Next → <a class="ref" href="bh-op5.html">OP5 · ER = EPR</a>.</li>
+</ol>
+
+<div class="navbtns">
+  <a href="bh-op3.html">◀ OP3 · Holography as QEC</a>
+  <a class="r" href="bh-op5.html">OP5 · ER = EPR ▶</a>
+</div>
+
+<div class="foot">
+  Black Hole theory — study notes · Note 4 · Built for learning (WHY→HOW · worked example · trace · check-yourself).
+  Diagrams: Mermaid · Equations: MathJax · Print this page to export a PDF.
+</div>
+
+</article>
+</div>
+</body>
+</html>

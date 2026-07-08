@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OP5 · ER = EPR</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<!-- TOC -->
+<nav class="toc">
+  <p class="kicker">On this page</p>
+  <a href="#hook">Why this matters</a>
+  <a href="#prereq">Prerequisites (30-sec)</a>
+  <a href="#s1">1 · ER and EPR</a>
+  <a href="#s2">2 · Eternal AdS black hole</a>
+  <a href="#s3">3 · Firewall escape</a>
+  <a href="#s4">4 · Traversable wormholes</a>
+  <a href="#s5">5 · What is open</a>
+  <a href="#worked">6 · Worked example</a>
+  <a href="#trace">7 · End-to-end trace</a>
+  <a href="#recap">Recap (as questions)</a>
+  <a href="#glossary">Glossary</a>
+  <a href="#refs">References</a>
+  <p class="prog">Black Hole · Information Paradox · Note 5 of 43</p>
+</nav>
+
+<article>
+
+<div class="hero">
+  <div class="series">Black Hole · Information Paradox · OP5</div>
+  <h1>ER = EPR</h1>
+  <p class="lead">The audacious conjecture: quantum entanglement and Einstein–Rosen wormholes are two languages for the same connection.</p>
+  <div class="meta">
+    <span class="pill">🪱 Wormholes</span>
+    <span class="pill">🔗 Entanglement = geometry</span>
+    <span class="pill">📄 Source: OP5-er-epr.md</span>
+  </div>
+</div>
+
+<section id="hook">
+<div class="box why">
+  <span class="lbl">Why this matters</span>
+  <ul>
+    <li>AMPS says a late Hawking mode cannot have two independent entanglement partners.</li>
+    <li>ER=EPR proposes the bold escape: the "two partners" are secretly one geometric object reached through a wormhole. <span class="tt">[believed]</span></li>
+    <li>The conjecture makes the broad slogan <strong>spacetime is built from entanglement</strong> literal.</li>
+    <li>It also led to calculable traversable-wormhole protocols, making the idea more than a drawing. <span class="tt">[settled, in specific models]</span></li>
+  </ul>
+</div>
+<div class="box analogy">
+  <span class="lbl">Running analogy — the same bridge drawn on two maps</span>
+  <p>One map is a quantum-circuit map: it draws an entanglement link between two systems. The other is a spacetime map: it draws a wormhole throat between two regions. ER=EPR says these are not two bridges; they are the same bridge in two coordinate systems. The analogy breaks because most entanglement may produce only a tiny, quantum, non-classical "bridge."</p>
+</div>
+</section>
+
+<div class="box prereq" id="prereq">
+  <span class="lbl">Prerequisites — 30-second refresher</span>
+  <ul>
+    <li><strong>EPR pair</strong> — two systems in a nonclassically correlated quantum state; needed because it is the "quantum side" of the slogan.</li>
+    <li><strong>Einstein–Rosen bridge</strong> — a non-traversable wormhole in the extended black-hole geometry; needed because it is the "gravity side."</li>
+    <li><strong>AdS/CFT</strong> — boundary quantum systems dual to bulk gravity; needed because the clean example is two CFTs dual to a two-sided black hole.</li>
+    <li><strong>Thermofield double</strong> — the entangled two-copy state dual to the eternal black hole; needed as the anchor case.</li>
+    <li><strong>No-signaling</strong> — entanglement alone cannot send messages; needed because default ER=EPR wormholes are non-traversable.</li>
+    <li><strong>Negative null energy</strong> — the ingredient that can hold a wormhole open; needed for traversable wormhole protocols.</li>
+  </ul>
+</div>
+
+<h2 id="s1"><span class="num">1.</span>ER and EPR — two names for one connection?</h2>
+<ul>
+  <li><strong>ER:</strong> Einstein–Rosen bridge, a wormhole/tube of spacetime from general relativity.</li>
+  <li><strong>EPR:</strong> Einstein–Podolsky–Rosen entanglement, a quantum connection with correlations but no signaling.</li>
+  <li><strong>Claim:</strong> entanglement has a geometric dual; wormholes have an entanglement dual. <span class="tt">[believed/contested]</span></li>
+  <li><strong>Strong form:</strong> every entangled pair has some bridge, usually quantum/stringy and non-classical. <span class="tt">[speculative]</span></li>
+  <li><strong>Safe form:</strong> large, structured holographic entanglement can produce a smooth classical wormhole. <span class="tt">[believed]</span></li>
+</ul>
+<div class="box eqn">
+  <span class="lbl">Key equation — the simplest EPR pair</span>
+  <p>$$|\Phi^+\rangle=\frac{|0\rangle_L|0\rangle_R+|1\rangle_L|1\rangle_R}{\sqrt2},
+  \qquad
+  \rho_R=\mathrm{Tr}_L|\Phi^+\rangle\langle\Phi^+|=\frac12\mathbb1.$$</p>
+  <ul>
+    <li>\(L,R\) — left and right quantum systems.</li>
+    <li>\(|0\rangle,|1\rangle\) — two basis states of each qubit.</li>
+    <li>\(\rho_R\) — state of the right qubit alone after ignoring \(L\).</li>
+    <li>\(\frac12\mathbb1\) — maximally random locally, even though the joint state is perfectly correlated.</li>
+  </ul>
+</div>
+<figure>
+<div class="mermaid">
+flowchart LR
+    subgraph Q["EPR: quantum language"]
+      L["System L"] -. "entanglement<br/>no signaling" .- R["System R"]
+    end
+    subgraph G["ER: gravity language"]
+      BL["Boundary L"] === W{{"Einstein–Rosen bridge<br/>non-traversable"}} === BR["Boundary R"]
+    end
+    Q -->|"ER = EPR"| G
+</div>
+<figcaption>The conjecture identifies the entanglement link and the wormhole bridge as the same structure described in two languages.</figcaption>
+</figure>
+<details class="check"><summary>✓ Check yourself — why does ER=EPR not automatically allow faster-than-light signaling?</summary>
+<p>Because entanglement alone cannot transmit a controllable message. The geometric counterpart is that the wormhole is non-traversable unless an additional causal coupling is added.</p></details>
+
+<h2 id="s2"><span class="num">2.</span>The eternal AdS black hole — the anchor example</h2>
+<ul>
+  <li><strong>Setup:</strong> two noninteracting copies of a boundary CFT, \(L\) and \(R\).</li>
+  <li><strong>State:</strong> prepare them in the thermofield double (TFD), a special entangled pure state.</li>
+  <li><strong>Bulk dual:</strong> an eternal two-sided AdS black hole with a non-traversable wormhole connecting the two boundaries. <span class="tt">[settled, within AdS/CFT]</span></li>
+  <li><strong>Local view:</strong> tracing out one side gives a thermal black hole.</li>
+  <li><strong>Joint view:</strong> the two sides together are pure and connected.</li>
+</ul>
+<div class="box eqn">
+  <span class="lbl">Key equation — thermofield double</span>
+  <p>$$|\mathrm{TFD}\rangle=\frac{1}{\sqrt{Z(\beta)}}\sum_n e^{-\beta E_n/2}
+  |E_n\rangle_L\otimes |E_n\rangle_R,$$</p>
+  <p>$$\rho_R=\mathrm{Tr}_L|\mathrm{TFD}\rangle\langle\mathrm{TFD}|
+  =\frac{e^{-\beta H_R}}{Z(\beta)},\qquad
+  S(\rho_R)=S_{\mathrm{BH}}=\frac{A}{4G_N}.$$</p>
+  <ul>
+    <li>\(Z(\beta)\) — thermal partition function normalizing the state.</li>
+    <li>\(\beta\) — inverse temperature.</li>
+    <li>\(E_n\), \(|E_n\rangle_{L,R}\) — energy eigenvalues and left/right energy states.</li>
+    <li>\(H_R\) — right-side Hamiltonian.</li>
+    <li>\(A\) — horizon/throat area; \(G_N\) — Newton's constant.</li>
+  </ul>
+</div>
+<details class="check"><summary>✓ Check yourself — how can each side be thermal while the two sides together are pure?</summary>
+<p>Because thermal mixedness is produced by tracing out the partner. The full TFD state is pure; each single side looks thermal because its information is entangled with the other side.</p></details>
+
+<h2 id="s3"><span class="num">3.</span>The firewall escape — one partner reached two ways</h2>
+<ul>
+  <li><strong>AMPS tension:</strong> \(b\) seems entangled with both \(R_{\text{early}}\) and \(\tilde b\).</li>
+  <li><strong>ER=EPR move:</strong> \(R_{\text{early}}\) and \(\tilde b\) are not independent systems; they are connected through an ER bridge.</li>
+  <li><strong>Monogamy saved:</strong> \(b\) has one partner, not two; the horizon can remain smooth. <span class="tt">[believed by many]</span></li>
+  <li><strong>Limit:</strong> this is a powerful picture, not yet a complete explicit smooth-interior decoder for old evaporating black holes. <span class="tt">[contested]</span></li>
+</ul>
+<div class="box pitfall">
+  <span class="lbl">Pitfall — "ER=EPR already solved the information paradox"</span>
+  <p>No. It gives a compelling geometric resolution of the AMPS monogamy picture, but the explicit interior state, the actual decoder, and the factorization puzzle remain open. The source's status is <span class="tt">[believed/contested]</span>, not "proven in general."</p>
+</div>
+
+<h2 id="s4"><span class="num">4.</span>Traversable wormholes — making the slogan calculable</h2>
+<ul>
+  <li><strong>Default bridge:</strong> non-traversable, matching no-signaling. <span class="tt">[settled]</span></li>
+  <li><strong>Gao–Jafferis–Wall:</strong> a double-trace coupling between boundaries can create negative average null energy and open the bridge briefly. <span class="tt">[settled, in specific models]</span></li>
+  <li><strong>Maldacena–Qi:</strong> two coupled SYK systems form an eternal traversable wormhole. <span class="tt">[settled, in the model]</span></li>
+  <li><strong>Teleportation dictionary:</strong> traversing the wormhole is dual to quantum teleportation using entanglement plus a causal/coupling channel. <span class="tt">[believed]</span></li>
+</ul>
+<div class="box eqn">
+  <span class="lbl">Key equation — negative null energy criterion</span>
+  <p>$$\int T_{kk}\,d\lambda < 0.$$</p>
+  <ul>
+    <li>\(T_{kk}=T_{\mu\nu}k^\mu k^\nu\) — stress tensor along a null ray with tangent \(k^\mu\).</li>
+    <li>\(\lambda\) — affine parameter along that null ray.</li>
+    <li>Negative integral — violation of the averaged null energy condition, letting the throat stay open briefly.</li>
+    <li>No causality violation — the boundary coupling itself is the allowed signal channel.</li>
+  </ul>
+</div>
+<details class="check"><summary>✓ Check yourself — why is a boundary coupling not cheating?</summary>
+<p>Because the coupling is a real causal channel between the two systems. The wormhole signal never beats what the coupling already allows; the geometry is the dual description of that causal protocol.</p></details>
+
+<h2 id="s5"><span class="num">5.</span>What is open — how general is the bridge?</h2>
+<ul>
+  <li><strong>Domain of validity:</strong> ER=EPR is precise for special holographic states like the TFD, but not proven for arbitrary entangled states. <span class="tt">[contested]</span></li>
+  <li><strong>Amount vs structure:</strong> bipartite entropy alone cannot determine geometry; multipartite entanglement and perhaps magic matter. <span class="tt">[contested]</span></li>
+  <li><strong>Interior mechanism:</strong> ER=EPR reframes the firewall but does not by itself construct all interior operators. <span class="tt">[contested]</span></li>
+  <li><strong>GR=QM literalness:</strong> whether all wormholes are entanglement and all entanglement is geometry remains <span class="tt">[speculative]</span>.</li>
+  <li><strong>Lab demonstrations:</strong> quantum-processor "wormhole" experiments emulate dual protocols; whether they test gravity is <span class="tt">[contested]</span>. The source leaves the specific 2022 preprint <span class="tt">[unverified]</span>.</li>
+</ul>
+<details class="check"><summary>✓ Check yourself — what is the safest version of ER=EPR you can defend from this source?</summary>
+<p>Large, structured holographic entanglement — especially the TFD of two CFTs — has a wormhole geometry dual. The universal claim that every entangled pair has a meaningful geometric bridge is much more speculative.</p></details>
+
+<h2 id="worked"><span class="num">6.</span>Worked example — entropy of one Bell/EPR pair</h2>
+<p>Compute the entanglement in the smallest EPR pair. Start with</p>
+<div class="box eqn">
+  <span class="lbl">By-hand reduced density matrix</span>
+  <p>$$|\Phi^+\rangle=\frac{|00\rangle+|11\rangle}{\sqrt2}.$$</p>
+  <p>The full density matrix is</p>
+  <p>$$|\Phi^+\rangle\langle\Phi^+|
+  =\frac12\left(|00\rangle\langle00|+|00\rangle\langle11|+|11\rangle\langle00|+|11\rangle\langle11|\right).$$</p>
+  <p>Trace out the left qubit:</p>
+  <p>$$\rho_R=\mathrm{Tr}_L|\Phi^+\rangle\langle\Phi^+|
+  =\frac12|0\rangle\langle0|+\frac12|1\rangle\langle1|
+  =\begin{pmatrix}1/2&0\\0&1/2\end{pmatrix}.$$</p>
+  <p>Eigenvalues are \(\lambda_1=\lambda_2=1/2\), so</p>
+  <p>$$S(\rho_R)=-\sum_i\lambda_i\ln\lambda_i
+  =-\frac12\ln\frac12-\frac12\ln\frac12
+  =\ln2.$$</p>
+  <ul>
+    <li>Each side alone is maximally random.</li>
+    <li>The two sides together are pure.</li>
+    <li>In ER=EPR language, this is the smallest quantum shadow of a bridge.</li>
+  </ul>
+</div>
+<details class="check"><summary>✓ Check yourself — change the state to \(|00\rangle\). What is \(S(\rho_R)\)?</summary>
+<p>Tracing out the left qubit gives \(\rho_R=|0\rangle\langle0|\), whose eigenvalues are \(1,0\). Thus \(S=-1\ln1-0\ln0=0\). No entanglement, so no EPR link.</p></details>
+
+<h2 id="trace"><span class="num">7.</span>End-to-end trace — send a signal through a traversable-wormhole protocol</h2>
+<table>
+  <tr><th>Step</th><th>What happens</th><th>State/value</th></tr>
+  <tr><td>0 · prepare</td><td>Two systems are prepared in the TFD state.</td><td class="tt">entangled \(L,R\)</td></tr>
+  <tr><td>1 · geometry</td><td>The bulk dual is a two-sided black hole.</td><td class="tt">non-traversable ER bridge</td></tr>
+  <tr><td>2 · perturb</td><td>A message is inserted on the left side.</td><td class="tt">left infalling signal</td></tr>
+  <tr><td>3 · couple</td><td>A boundary double-trace/coupling operation is applied.</td><td class="tt">\(\int T_{kk}<0\)</td></tr>
+  <tr><td>4 · open</td><td>Negative null energy shifts the horizon and opens a causal window.</td><td class="tt">traversable briefly</td></tr>
+  <tr><td>5 · emerge</td><td>The signal appears on the right, dual to teleportation.</td><td class="tt">causal, limited transfer</td></tr>
+</table>
+<div class="box intuition">
+  <span class="lbl">What the trace reveals</span>
+  <p>Entanglement supplies the bridge; the coupling supplies the message channel. That is why traversable wormholes sharpen ER=EPR without violating no-signaling.</p>
+</div>
+
+<h2 id="recap">Recap — rebuild it yourself</h2>
+<div class="box check">
+  <span class="lbl">Reconstruct the chain</span>
+  <ol>
+    <li>What do ER and EPR stand for, and what does the conjecture identify? <a class="ref" href="#s1">(§1)</a></li>
+    <li>Write the TFD state and explain why one side is thermal. <a class="ref" href="#s2">(§2)</a></li>
+    <li>How does ER=EPR try to evade AMPS monogamy? <a class="ref" href="#s3">(§3)</a></li>
+    <li>What physical ingredient makes a wormhole traversable in GJW? <a class="ref" href="#s4">(§4)</a></li>
+    <li>What are the main limits of the conjecture? <a class="ref" href="#s5">(§5)</a></li>
+    <li>Teach it back: explain non-traversability using the no-signaling theorem.</li>
+  </ol>
+</div>
+
+<h2 id="glossary">Glossary</h2>
+<table>
+  <tr><th>Term</th><th>Plain meaning</th></tr>
+  <tr><td>ANEC</td><td>Averaged null energy condition; its violation can open a wormhole.</td></tr>
+  <tr><td>AdS/CFT</td><td>Bulk gravity / boundary CFT duality.</td></tr>
+  <tr><td>Bell or EPR pair</td><td>Two maximally entangled qubits such as \((|00\rangle+|11\rangle)/\sqrt2\).</td></tr>
+  <tr><td>BTZ black hole</td><td>Three-dimensional AdS black hole used in traversable-wormhole models.</td></tr>
+  <tr><td>Einstein–Rosen bridge</td><td>A wormhole connecting two regions of spacetime.</td></tr>
+  <tr><td>ER=EPR</td><td>Conjecture that wormholes and entanglement are one structure in two descriptions.</td></tr>
+  <tr><td>Entanglement entropy</td><td>Entropy of a subsystem due to quantum correlation with its partner.</td></tr>
+  <tr><td>Monogamy</td><td>Maximal entanglement cannot be shared with two independent partners.</td></tr>
+  <tr><td>No-signaling</td><td>Entanglement alone cannot transmit controllable information.</td></tr>
+  <tr><td>Non-traversable wormhole</td><td>A bridge no signal can pass through.</td></tr>
+  <tr><td>SYK model</td><td>Solvable many-fermion model used as a holographic laboratory.</td></tr>
+  <tr><td>Thermofield double</td><td>Entangled two-copy state dual to the eternal AdS black hole.</td></tr>
+  <tr><td>Traversable wormhole</td><td>A wormhole opened by negative energy/coupling so limited signals can cross.</td></tr>
+  <tr><td>Quantum teleportation</td><td>Protocol using entanglement plus a classical/coupling channel to transfer a quantum state.</td></tr>
+</table>
+
+<h2 id="refs">References &amp; further study</h2>
+<h4>Sources named in the note</h4>
+<ol class="refs">
+  <li>Maldacena &amp; Susskind. <strong>Cool horizons for entangled black holes.</strong> <a class="ref" href="https://arxiv.org/abs/1306.0533" target="_blank">1306.0533</a> <span class="tt">[verified]</span>.</li>
+  <li>Maldacena. <strong>Eternal Black Holes in AdS.</strong> <a class="ref" href="https://arxiv.org/abs/hep-th/0106112" target="_blank">hep-th/0106112</a> <span class="tt">[verified]</span>.</li>
+  <li>Van Raamsdonk. <strong>Comments on Quantum Gravity and Entanglement.</strong> <a class="ref" href="https://arxiv.org/abs/0907.2939" target="_blank">0907.2939</a> <span class="tt">[verified]</span>.</li>
+  <li>Van Raamsdonk. <strong>Building up spacetime with quantum entanglement.</strong> <a class="ref" href="https://arxiv.org/abs/1005.3035" target="_blank">1005.3035</a> <span class="tt">[verified]</span>.</li>
+  <li>Gao–Jafferis–Wall. <strong>Traversable Wormholes via a Double Trace Deformation.</strong> <a class="ref" href="https://arxiv.org/abs/1608.05687" target="_blank">1608.05687</a> <span class="tt">[verified]</span>.</li>
+  <li>Maldacena &amp; Qi. <strong>Eternal traversable wormhole.</strong> <a class="ref" href="https://arxiv.org/abs/1804.00491" target="_blank">1804.00491</a> <span class="tt">[verified]</span>.</li>
+  <li>Susskind. <strong>Dear Qubitzers, GR=QM.</strong> <a class="ref" href="https://arxiv.org/abs/1708.03040" target="_blank">1708.03040</a> <span class="tt">[verified]</span>.</li>
+  <li>Almheiri–Marolf–Polchinski–Sully. <strong>Black Holes: Complementarity or Firewalls?</strong> <a class="ref" href="https://arxiv.org/abs/1207.3123" target="_blank">1207.3123</a> <span class="tt">[verified]</span>.</li>
+  <li><strong>Note on lab experiments:</strong> the source mentions a widely reported 2022 quantum-processor "wormhole teleportation" demonstration but leaves the specific preprint ID <span class="tt">[unverified]</span>; no arXiv ID is invented here.</li>
+</ol>
+<h4>Best next things to read</h4>
+<ol class="refs">
+  <li>Previous → <a class="ref" href="bh-op4.html">OP4 · Firewalls &amp; the AMPS Paradox</a>; Next → <a class="ref" href="bh-op6.html">OP6</a>.</li>
+</ol>
+
+<div class="navbtns">
+  <a href="bh-op4.html">◀ OP4 · Firewalls &amp; AMPS</a>
+  <a class="r" href="bh-op6.html">OP6 ▶</a>
+</div>
+
+<div class="foot">
+  Black Hole theory — study notes · Note 5 · Built for learning (WHY→HOW · worked example · trace · check-yourself).
+  Diagrams: Mermaid · Equations: MathJax · Print this page to export a PDF.
+</div>
+
+</article>
+</div>
+</body>
+</html>

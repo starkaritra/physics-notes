@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OP6 · Entropy of de Sitter Space</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc">
+  <p class="kicker">On this page</p>
+  <a href="#hook">Why this matters</a>
+  <a href="#prereq">Prerequisites (30-sec)</a>
+  <a href="#s1">1 · The horizon in one picture</a>
+  <a href="#s2">2 · The thermodynamic facts</a>
+  <a href="#s3">3 · Why the microscopic story is hard</a>
+  <a href="#s4">4 · Current routes</a>
+  <a href="#worked">5 · Worked example</a>
+  <a href="#trace">6 · End-to-end trace</a>
+  <a href="#recap">Recap (as questions)</a>
+  <a href="#glossary">Glossary</a>
+  <a href="#refs">References</a>
+  <p class="prog">Black Hole · Cosmological Horizons · Note 6 of 43</p>
+</nav>
+
+<article>
+
+<div class="hero">
+  <div class="series">Black Hole · Cosmological Horizons · OP6</div>
+  <h1>Entropy of de Sitter Space</h1>
+  <p class="lead">The expanding universe has a horizon with temperature and entropy; the thermodynamics is solid, but the microscopic states are still unknown.</p>
+  <div class="meta">
+    <span class="pill">🌌 de Sitter entropy</span>
+    <span class="pill">🔥 Gibbons–Hawking horizon</span>
+    <span class="pill">📄 Source: OP6-de-sitter-entropy.md</span>
+  </div>
+</div>
+
+<section id="hook">
+<div class="box why">
+  <span class="lbl">Why this matters</span>
+  <ul>
+    <li>Observation says our universe is accelerating; if dark energy is a true constant, the far future approaches <strong>de Sitter space</strong>. <span class="tt">[believed — depends on dark energy being a true constant, which is itself observationally contested]</span></li>
+    <li>Every observer then sits inside a finite causal region bounded by a <strong>cosmological horizon</strong>.</li>
+    <li>Gibbons and Hawking showed that this horizon is warm and has entropy: the thermodynamic formula is <span class="tt">[settled]</span>.</li>
+    <li>The open problem is sharper: if entropy counts microstates, <strong>what are the de Sitter microstates, and where are they encoded?</strong> <span class="tt">[open]</span></li>
+  </ul>
+</div>
+<div class="box analogy">
+  <span class="lbl">Running analogy — the warm room with no wall outside</span>
+  <p>Imagine living in a round room whose glowing ceiling always stays a fixed distance away. The ceiling has a thermometer and a storage capacity, but when you ask what is stored on it, there is no external warehouse, no outer wall, and no librarian. That is de Sitter: a warm observer-dependent horizon with no AdS-style boundary to hang the catalog on.</p>
+</div>
+</section>
+
+<div class="box prereq" id="prereq">
+  <span class="lbl">Prerequisites — 30-second refresher</span>
+  <ul>
+    <li><strong>Cosmological constant \(\Lambda\)</strong> — constant energy of empty space; positive \(\Lambda\) drives accelerating expansion, the setting of de Sitter.</li>
+    <li><strong>Hubble rate \(H\)</strong> — stretch rate \(H=\dot a/a\); in pure de Sitter it is constant and fixes the horizon radius.</li>
+    <li><strong>Horizon</strong> — a causal boundary; here it surrounds the observer rather than a black-hole interior.</li>
+    <li><strong>Entropy</strong> — log of a state count or missing information; de Sitter has the number before we know the states.</li>
+    <li><strong>Holography</strong> — gravity encoded on a lower-dimensional screen; AdS has a screen at infinity, de Sitter does not.</li>
+  </ul>
+</div>
+
+<h2 id="s1"><span class="num">1.</span>The horizon in one picture</h2>
+<ul>
+  <li><strong>Plain start:</strong> positive vacuum energy makes space expand exponentially.</li>
+  <li><strong>Observer consequence:</strong> beyond a radius \(\ell=1/H\), light cannot ever reach you.</li>
+  <li><strong>Key inversion:</strong> a black-hole horizon hides an inside from an outside observer; a de Sitter horizon encloses the observer and hides the rest of the universe.</li>
+  <li><strong>Status:</strong> the causal structure and horizon thermodynamics are <span class="tt">[settled]</span>; the microscopic interpretation is <span class="tt">[open]</span>.</li>
+</ul>
+
+<figure>
+<div class="mermaid">
+flowchart TB
+    OBS(["observer worldline"])
+    PATCH["static patch<br/>causally accessible region"]
+    HOR["cosmological horizon<br/>r = 1/H"]
+    OUT["outside this observer's horizon<br/>no signal returns"]
+    OBS --> PATCH --> HOR -. "accelerating expansion" .-> OUT
+</div>
+<figcaption>Every de Sitter observer has a static patch bounded by a horizon at \(r=1/H\). The horizon is not a material shell; it is the edge of what that observer can ever causally access.</figcaption>
+</figure>
+
+<div class="box eqn">
+  <span class="lbl">Key equation — de Sitter static patch</span>
+  <p>$$ds^2 = -\left(1-H^2 r^2\right)dt^2 + \frac{dr^2}{1-H^2 r^2} + r^2 d\Omega^2.$$</p>
+  <ul>
+    <li>\(ds^2\) — spacetime interval.</li>
+    <li>\(t\) — static-patch time measured by the central observer.</li>
+    <li>\(r\) — radial distance from that observer.</li>
+    <li>\(H\) — constant Hubble rate, with \(H=\sqrt{\Lambda/3}\) in four-dimensional pure de Sitter.</li>
+    <li>\(d\Omega^2\) — angular part of a two-sphere.</li>
+    <li>The factor \(1-H^2r^2\) vanishes at \(r=1/H\): that is the cosmological horizon.</li>
+  </ul>
+</div>
+
+<details class="check"><summary>✓ Check yourself — if \(H\) gets larger, does the horizon move closer or farther away?</summary>
+<p>Closer. The radius is \(\ell=1/H\), so increasing \(H\) decreases \(\ell\). In the room analogy, faster stretching shrinks the room you can causally control.</p></details>
+
+<h2 id="s2"><span class="num">2.</span>The thermodynamic facts we trust</h2>
+<ul>
+  <li><strong>Temperature:</strong> a detector in empty de Sitter sees a thermal bath. <span class="tt">[settled]</span></li>
+  <li><strong>Entropy:</strong> the horizon carries area entropy, exactly like the Bekenstein–Hawking formula. <span class="tt">[settled]</span></li>
+  <li><strong>Maximum entropy:</strong> empty de Sitter is the most entropic state for fixed positive \(\Lambda\); adding a black hole lowers the total horizon entropy. <span class="tt">[settled]</span></li>
+  <li><strong>N-bound:</strong> Bousso's claim that observable entropy with \(\Lambda&gt;0\) is bounded by \(3\pi/(G\Lambda)\). <span class="tt">[believed]</span></li>
+</ul>
+
+<div class="box eqn">
+  <span class="lbl">Key equation — Gibbons–Hawking temperature and entropy</span>
+  <p>$$T_{\rm GH}=\frac{H}{2\pi},\qquad S_{\rm dS}=\frac{A}{4G}=\frac{\pi}{G H^2}=\frac{3\pi}{G\Lambda}.$$</p>
+  <ul>
+    <li>\(T_{\rm GH}\) — Gibbons–Hawking temperature of the cosmological horizon.</li>
+    <li>\(S_{\rm dS}\) — de Sitter horizon entropy.</li>
+    <li>\(A=4\pi\ell^2=4\pi/H^2\) — horizon area in four spacetime dimensions.</li>
+    <li>\(G\) — Newton's constant; in units with \(\hbar=c=k_B=1\).</li>
+    <li>\(\Lambda\) — cosmological constant; \(H^2=\Lambda/3\).</li>
+    <li><strong>Important sign:</strong> smaller \(\Lambda\) means larger horizon and more entropy.</li>
+  </ul>
+</div>
+
+<details class="check"><summary>✓ Check yourself — why is "bigger \(\Lambda\) means more entropy" wrong?</summary>
+<p>Because \(S_{\rm dS}=3\pi/(G\Lambda)\). Bigger \(\Lambda\) gives faster expansion, a smaller horizon radius, smaller area, and therefore smaller entropy. The source flags this misconception as <span class="tt">[settled]</span>.</p></details>
+
+<h2 id="s3"><span class="num">3.</span>Why the microscopic story is hard</h2>
+<ul>
+  <li><strong>No agreed microstate counting:</strong> for some black holes, string theory counts states; for de Sitter, no controlled analog exists. <span class="tt">[open]</span></li>
+  <li><strong>No spatial boundary:</strong> AdS/CFT lives on a timelike boundary; de Sitter has spacelike \(\mathcal I^\pm\), not a wall that lasts through time. <span class="tt">[open]</span></li>
+  <li><strong>dS/CFT is sick where state-counting matters:</strong> Strominger's Euclidean future-boundary CFT can be non-unitary and have complex conformal weights. <span class="tt">[contested]</span></li>
+  <li><strong>Finite Hilbert space would be radical:</strong> it suggests no exact observables and possible Poincaré recurrences. <span class="tt">[speculative]</span></li>
+  <li><strong>Static-patch energy is slippery:</strong> there is no boundary Hamiltonian like in AdS. <span class="tt">[open]</span></li>
+</ul>
+
+<div class="box pitfall">
+  <span class="lbl">Pitfall — "the entropy counts galaxies beyond the horizon"</span>
+  <p><strong>Wrong mental model:</strong> the hidden entropy is just ordinary matter outside your view. The source's correction is sharper: the horizon is observer-dependent, and there is no invariant outside region common to everyone. Better: \(S_{\rm dS}\) measures information inaccessible to a given static-patch observer. <span class="tt">[believed]</span></p>
+</div>
+
+<details class="check"><summary>✓ Check yourself — what structural feature makes AdS holography easier than de Sitter holography?</summary>
+<p>AdS has a timelike conformal boundary, a place where a unitary boundary theory and Hamiltonian can live. De Sitter lacks that spatial boundary; its natural infinities are spacelike moments.</p></details>
+
+<h2 id="s4"><span class="num">4.</span>Current routes: three partial attacks</h2>
+<ul>
+  <li><strong>Static-patch holography:</strong> put the dual degrees of freedom on a stretched horizon just inside the cosmological horizon; Susskind argues for hyperfast scrambling. <span class="tt">[contested]</span></li>
+  <li><strong>DSSYK / microscopic toy models:</strong> double-scaled SYK and finite matrix-style models reproduce pieces of lower-dimensional de Sitter; this is the best current computational handle. <span class="tt">[contested]</span></li>
+  <li><strong>Algebra of observers:</strong> define the static-patch-plus-observer operator algebra; CLPW/Witten recover generalized entropy using Type II von Neumann algebras. <span class="tt">[settled within semiclassical gravity]</span></li>
+</ul>
+
+<figure>
+<div class="mermaid">
+flowchart LR
+    TARGET["target:<br/>S_dS = A/4G"]
+    SP["static-patch holography<br/>stretched horizon"]
+    DSSYK["DSSYK / finite models<br/>computable lower-dimensional dS"]
+    ALG["observer algebra<br/>Type II entropy"]
+    TARGET --> SP
+    TARGET --> DSSYK
+    TARGET --> ALG
+</div>
+<figcaption>All current routes aim at the same target entropy. None yet gives a first-principles microstate count for four-dimensional de Sitter.</figcaption>
+</figure>
+
+<div class="box intuition">
+  <span class="lbl">Honest status</span>
+  <p>The source's verdict is deliberately cautious: <strong>thermodynamics settled; microscopics open; holography contested; computational tractability lowest in the holography landscape.</strong> DSSYK is promising because it is exactly solvable, but mostly for 2D/3D toy de Sitter, not our 4D universe. <span class="tt">[speculative]</span></p>
+</div>
+
+<h2 id="worked"><span class="num">5.</span>Worked example — compute the entropy from \(\Lambda\)</h2>
+<p>Use the smallest clean numbers: set \(G=1\) and choose \(\Lambda=3\). Then pure de Sitter has \(H^2=\Lambda/3=1\).</p>
+<div class="box eqn">
+  <span class="lbl">Step-by-step by hand</span>
+  <p>$$H=\sqrt{\Lambda/3}=\sqrt{3/3}=1.$$</p>
+  <p>$$\ell=\frac{1}{H}=\frac{1}{1}=1.$$</p>
+  <p>$$A=4\pi \ell^2=4\pi(1)^2=4\pi.$$</p>
+  <p>$$S_{\rm dS}=\frac{A}{4G}=\frac{4\pi}{4\cdot 1}=\pi.$$</p>
+  <p>Same result from the \(\Lambda\) form:</p>
+  <p>$$S_{\rm dS}=\frac{3\pi}{G\Lambda}=\frac{3\pi}{1\cdot 3}=\pi.$$</p>
+</div>
+<details class="check"><summary>✓ Check yourself — keep \(G=1\), change \(\Lambda\) from 3 to 12. What happens?</summary>
+<p>$$H=\sqrt{12/3}=2,\quad \ell=1/2,
+\quad A=4\pi(1/2)^2=\pi,
+\quad S=\pi/4.$$ Larger \(\Lambda\) shrinks the horizon and reduces entropy from \(\pi\) to \(\pi/4\).</p></details>
+
+<h2 id="trace"><span class="num">6.</span>End-to-end trace — one observer in asymptotic de Sitter</h2>
+<table>
+  <tr><th>Step</th><th>What happens</th><th>State/value</th></tr>
+  <tr><td>0 · assumption</td><td>Dark energy behaves like constant positive \(\Lambda\)</td><td class="tt">\(\Lambda&gt;0\) <span class="tt">[believed/contested]</span></td></tr>
+  <tr><td>1 · geometry</td><td>The far future approaches exponential expansion</td><td class="tt">\(a(t)\propto e^{Ht}\)</td></tr>
+  <tr><td>2 · patch</td><td>The observer has a finite causal diamond</td><td class="tt">\(r&lt;1/H\)</td></tr>
+  <tr><td>3 · thermality</td><td>The horizon acts warm</td><td class="tt">\(T=H/2\pi\)</td></tr>
+  <tr><td>4 · entropy</td><td>The horizon area gives finite entropy</td><td class="tt">\(S=A/4G\)</td></tr>
+  <tr><td>5 · open problem</td><td>Ask what microstates the entropy counts</td><td class="tt">unknown <span class="tt">[open]</span></td></tr>
+</table>
+<div class="box intuition">
+  <span class="lbl">What the trace reveals</span>
+  <p>The calculation reaches a crisp number before it reaches a microscopic theory. That is why OP6 is not "derive \(S=A/4G\)"; it is "explain what \(e^{A/4G}\) counts in a universe with no boundary."</p>
+</div>
+
+<h2 id="recap">Recap — rebuild it yourself</h2>
+<div class="box check">
+  <span class="lbl">Reconstruct the chain</span>
+  <ol>
+    <li>Why does positive \(\Lambda\) create a finite static patch? <a class="ref" href="#s1">(§1)</a></li>
+    <li>Derive \(S_{\rm dS}=\pi/(GH^2)=3\pi/(G\Lambda)\). <a class="ref" href="#s2">(§2)</a></li>
+    <li>Why does smaller \(\Lambda\) mean more entropy? <a class="ref" href="#worked">(worked)</a></li>
+    <li>Why is dS/CFT not a normal state-counting solution? <a class="ref" href="#s3">(§3)</a></li>
+    <li>Teach it back: explain the warm-room analogy and where the missing microstates would have to live.</li>
+  </ol>
+</div>
+
+<h2 id="glossary">Glossary</h2>
+<table>
+  <tr><th>Term</th><th>Plain meaning</th></tr>
+  <tr><td>de Sitter space</td><td>Empty spacetime with positive \(\Lambda\), expanding exponentially.</td></tr>
+  <tr><td>Static patch</td><td>The finite region one observer can causally access in de Sitter.</td></tr>
+  <tr><td>Cosmological horizon</td><td>Observer-dependent boundary beyond which signals never reach the observer.</td></tr>
+  <tr><td>Gibbons–Hawking temperature</td><td>\(T_{\rm GH}=H/2\pi\), the warmth of the de Sitter horizon.</td></tr>
+  <tr><td>Gibbons–Hawking entropy</td><td>\(S_{\rm dS}=A/4G=3\pi/(G\Lambda)\), the horizon entropy.</td></tr>
+  <tr><td>N-bound</td><td>Bousso's conjectured upper bound on observable entropy for \(\Lambda&gt;0\).</td></tr>
+  <tr><td>dS/CFT</td><td>A proposed Euclidean CFT at future infinity; powerful but non-unitary/contested.</td></tr>
+  <tr><td>DSSYK</td><td>Double-scaled SYK, an exactly-solvable toy model proposed to mimic lower-dimensional de Sitter.</td></tr>
+  <tr><td>Type II algebra</td><td>Operator algebra with a trace and entropy, used in observer-centered de Sitter analyses.</td></tr>
+</table>
+
+<h2 id="refs">References &amp; further study</h2>
+<h4>Sources named in the source file</h4>
+<ol class="refs">
+  <li>Gibbons &amp; Hawking (1977), <strong>Cosmological event horizons, thermodynamics, and particle creation</strong>, Phys. Rev. D 15, 2738 — foundational \(T=H/2\pi\), \(S=A/4G\). <span class="tt">[verified — journal; predates arXiv, no arXiv ID]</span></li>
+  <li>Strominger, <a class="ref" href="https://arxiv.org/abs/hep-th/0106113" target="_blank">hep-th/0106113</a>, <strong>The dS/CFT Correspondence</strong>. <span class="tt">[verified]</span></li>
+  <li>Bousso, <a class="ref" href="https://arxiv.org/abs/hep-th/0010252" target="_blank">hep-th/0010252</a>, <strong>Positive vacuum energy and the N-bound</strong>. <span class="tt">[verified]</span></li>
+  <li>Banks, <a class="ref" href="https://arxiv.org/abs/hep-th/0007146" target="_blank">hep-th/0007146</a>; Banks, Fischler &amp; Paban, <a class="ref" href="https://arxiv.org/abs/hep-th/0210160" target="_blank">hep-th/0210160</a>. <span class="tt">[verified]</span></li>
+  <li>A, Banks &amp; Fischler, <a class="ref" href="https://arxiv.org/abs/2306.05264" target="_blank">2306.05264</a>; Susskind, <a class="ref" href="https://arxiv.org/abs/2109.14104" target="_blank">2109.14104</a>, <a class="ref" href="https://arxiv.org/abs/2109.01322" target="_blank">2109.01322</a>. <span class="tt">[verified]</span></li>
+  <li>Shaghoulian, <a class="ref" href="https://arxiv.org/abs/2110.13210" target="_blank">2110.13210</a>; CLPW, <a class="ref" href="https://arxiv.org/abs/2206.10780" target="_blank">2206.10780</a>; CPW, <a class="ref" href="https://arxiv.org/abs/2209.10454" target="_blank">2209.10454</a>; Witten, <a class="ref" href="https://arxiv.org/abs/2303.02837" target="_blank">2303.02837</a>. <span class="tt">[verified]</span></li>
+  <li>Narovlansky &amp; Verlinde, <a class="ref" href="https://arxiv.org/abs/2310.16994" target="_blank">2310.16994</a>; Verlinde, <a class="ref" href="https://arxiv.org/abs/2402.00635" target="_blank">2402.00635</a>; Verlinde &amp; Zhang, <a class="ref" href="https://arxiv.org/abs/2402.02584" target="_blank">2402.02584</a>; Tietto &amp; Verlinde, <a class="ref" href="https://arxiv.org/abs/2502.03869" target="_blank">2502.03869</a>; Narovlansky et al., <a class="ref" href="https://arxiv.org/abs/2506.02109" target="_blank">2506.02109</a>; Goel, Narovlansky &amp; Verlinde, <a class="ref" href="https://arxiv.org/abs/2301.05732" target="_blank">2301.05732</a>. <span class="tt">[verified]</span></li>
+  <li>Anninos, <a class="ref" href="https://arxiv.org/abs/1205.3855" target="_blank">1205.3855</a>, <strong>De Sitter Musings</strong>. <span class="tt">[verified]</span></li>
+</ol>
+<h4>Best next things to read</h4>
+<ol class="refs">
+  <li>Previous → <a class="ref" href="bh-op5.html">OP5</a>; Next → <a class="ref" href="bh-op7.html">OP7 · Cosmological Islands</a>.</li>
+</ol>
+
+<div class="navbtns">
+  <a href="bh-op5.html">◀ OP5</a>
+  <a class="r" href="bh-op7.html">OP7 · Cosmological Islands ▶</a>
+</div>
+
+<div class="foot">
+  Black Hole theory — study notes · Note 6 · Built for learning (WHY→HOW · worked example · trace · check-yourself).
+  Diagrams: Mermaid · Equations: MathJax · Print this page to export a PDF.
+</div>
+
+</article>
+</div>
+</body>
+</html>

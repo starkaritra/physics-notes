@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landscape · Particle Physics Open Problems</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc">
+  <p class="kicker">On this page</p>
+  <a href="#hook">Why this matters</a>
+  <a href="#prereq">Prerequisites (30-sec)</a>
+  <a href="#s1">1 · The SM machine</a>
+  <a href="#s2">2 · Two kinds of cracks</a>
+  <a href="#s3">3 · Dated anomaly discipline</a>
+  <a href="#s4">4 · Where to contribute</a>
+  <a href="#worked">Worked example</a>
+  <a href="#trace">End-to-end trace</a>
+  <a href="#recap">Recap (as questions)</a>
+  <a href="#glossary">Glossary</a>
+  <a href="#refs">References</a>
+  <p class="prog">Particle Physics · Note 34 of 43</p>
+</nav>
+
+<article>
+<div class="hero">
+  <div class="series">Particle Physics · Landscape</div>
+  <h1>Landscape · Particle Physics Open Problems</h1>
+  <p class="lead">The Standard Model is a precision triumph with a small set of cracks so sharp that they define the modern research program.</p>
+  <div class="meta"><span class="pill">🧭 orientation map</span><span class="pill">✅ SM triumph</span><span class="pill">⚠️ current anomaly status</span><span class="pill">📄 Source: landscape.PPHY.md</span></div>
+</div>
+
+<section id="hook">
+<div class="box why"><span class="lbl">Why this matters</span>
+<ul>
+  <li>The Standard Model (SM) is not a failed theory; it is the most precisely tested non-gravitational theory we have. <span class="tt">[established]</span></li>
+  <li>The field is hard because the SM works <em>too</em> well: new physics must hide without spoiling thousands of successful predictions.</li>
+  <li>The source's highest-value warning is dated: muon $g\!-\!2$ is now about $0.9\sigma$ with the 2025 lattice-HVP consensus, and $R_K$ is gone while $R(D^*)$ is only mild. <span class="tt">[verified]</span></li>
+</ul>
+</div>
+<div class="box analogy"><span class="lbl">Running analogy — the precision machine</span>
+<p>Think of the SM as a beautifully machined clock. Most gears mesh perfectly. The open problems are not random broken parts; they are a few <strong>missing gears</strong> and a few <strong>dials set to absurd values</strong>. The job is to diagnose exactly which is which.</p>
+</div>
+</section>
+
+<div class="box prereq" id="prereq"><span class="lbl">Prerequisites — 30-second refresher</span>
+<ul>
+  <li><strong>Quantum field theory</strong> — particles are field excitations; needed because every puzzle is phrased in fields/couplings.</li>
+  <li><strong>Gauge symmetry</strong> — the rule behind $SU(3)_C\times SU(2)_L\times U(1)_Y$; needed to see why the SM is rigid.</li>
+  <li><strong>Higgs mechanism</strong> — gives masses to $W,Z$ and fermions; needed for hierarchy and flavor.</li>
+  <li><strong>Effective field theory</strong> — low-energy fingerprints of high-scale physics; needed for precision/flavor/collider fits.</li>
+  <li><strong>Standard deviation</strong> — significance unit; needed because few-$\sigma$ anomalies can fade.</li>
+</ul>
+</div>
+
+<h2 id="s1"><span class="num">1.</span>The SM machine</h2>
+<ul>
+  <li><strong>Content:</strong> quarks, leptons, gauge bosons, and the Higgs field.</li>
+  <li><strong>Forces:</strong> strong QCD, electroweak interactions; gravity is absent.</li>
+  <li><strong>Triumphs:</strong> Higgs discovery at $125$ GeV, precision electroweak fits, QCD jets, CKM flavor consistency. <span class="tt">[established]</span></li>
+  <li><strong>Lesson:</strong> new physics must be compatible with a very overconstrained machine.</li>
+</ul>
+<div class="box eqn"><span class="lbl">Key equation — the SM gauge skeleton</span>
+<p>$$G_{\rm SM}=SU(3)_C\times SU(2)_L\times U(1)_Y.$$</p>
+<ul><li>$SU(3)_C$ is color/QCD.</li><li>$SU(2)_L\times U(1)_Y$ is electroweak.</li><li>The product is the locked-in symmetry structure of known non-gravitational particle physics.</li></ul>
+</div>
+<figure><div class="mermaid">
+flowchart LR
+  Q["quarks + leptons"] --> SM["Standard Model"]
+  B["gauge bosons"] --> SM
+  H["Higgs field"] --> SM
+  SM --> T["precision triumph"]
+  SM --> C["cracks / omissions"]
+</div><figcaption>The SM is the reference clock; the cracks are what remain after respecting its success.</figcaption></figure>
+<details class="check"><summary>✓ Check yourself — what is not in the SM?</summary><p>Gravity, dark matter, dark energy, neutrino masses in the original minimal form, and the matter-antimatter origin.</p></details>
+
+<h2 id="s2"><span class="num">2.</span>Two kinds of cracks</h2>
+<ul>
+  <li><strong>Type A empirical gaps:</strong> facts the SM cannot accommodate — neutrino mass, dark matter, baryon asymmetry, dark energy, quantum gravity. <span class="tt">[established]</span></li>
+  <li><strong>Type B structural puzzles:</strong> the SM fits the data but leaves suspicious patterns — hierarchy, strong-CP, flavor. <span class="tt">[established]</span></li>
+  <li><strong>Cross-cutting anomalies:</strong> few-$\sigma$ tensions; interesting only if current, robust, and systematics-aware.</li>
+</ul>
+<table><tr><th>Class</th><th>Example</th><th>What would solve it?</th></tr>
+<tr><td>Empirical</td><td>Neutrino mass</td><td>New mass mechanism / field content</td></tr>
+<tr><td>Structural</td><td>Higgs hierarchy</td><td>Symmetry, dynamics, or new principle</td></tr>
+<tr><td>Anomaly</td><td>Muon $g-2$</td><td>Current theory/experiment comparison</td></tr></table>
+<div class="box pitfall"><span class="lbl">Pitfall — "the SM is just wrong"</span><p>Too blunt. The honest statement is: the SM is an extraordinarily accurate low-energy theory that is incomplete and structurally mysterious in specific places.</p></div>
+<details class="check"><summary>✓ Check yourself — classify strong-CP</summary><p>Structural: QCD allows CP violation, but experiments force $\bar\theta\lesssim10^{-10}$ with no SM reason.</p></details>
+
+<h2 id="s3"><span class="num">3.</span>Dated anomaly discipline</h2>
+<ul>
+  <li><strong>Muon $g\!-\!2$:</strong> the 2020 data-driven SM gave a famous $\sim4.2\sigma$ tension; the 2025 Theory Initiative adopted lattice HVP, moving the SM prediction up so experiment and SM differ by only about $0.9\sigma$. <span class="tt">[verified]</span></li>
+  <li><strong>B anomalies:</strong> LHCb's Dec 2022 $R_K/R_{K^*}$ updates are SM-consistent; $R(D^*)$ persists only at roughly $2$–$3\sigma$ after 2023–2025 updates. <span class="tt">[verified]</span></li>
+  <li><strong>Rule:</strong> never cite a 2021 anomaly headline without checking the dated current source.</li>
+</ul>
+<div class="box eqn"><span class="lbl">Key equation — significance</span>
+<p>$$N_\sigma={|x_{\rm exp}-x_{\rm SM}|\over\sqrt{\sigma_{\rm exp}^2+\sigma_{\rm SM}^2}}.$$</p>
+<ul><li>$x_{\rm exp}$ is a measurement.</li><li>$x_{\rm SM}$ is the theory prediction.</li><li>The denominator includes experimental and theory uncertainty; changing the theory input changes the headline.</li></ul>
+</div>
+<figure><div class="mermaid">
+flowchart TB
+  A["2021 headlines"] --> B["few-sigma excitement"]
+  B --> C["better data / theory"]
+  C --> D["g-2 ≈ 0.9σ"]
+  C --> E["R_K gone; R(D*) mild"]
+</div><figcaption>The source treats anomaly status as time-sensitive, not folklore.</figcaption></figure>
+<details class="check"><summary>✓ Check yourself — what moved in muon g−2?</summary><p>The Standard-Model prediction, through the hadronic vacuum polarization choice; the experimental value stayed stable and precise.</p></details>
+
+<h2 id="s4"><span class="num">4.</span>Where to contribute</h2>
+<ul>
+  <li><strong>Energy frontier:</strong> LHC/HL-LHC and future-collider proposals make new particles directly. <span class="tt">[established]</span></li>
+  <li><strong>Precision/intensity frontier:</strong> LHCb, Belle II, $g-2$, EDMs, DUNE/Hyper-K/JUNO, KATRIN, $0\nu\beta\beta$.</li>
+  <li><strong>Theory toolkits:</strong> lattice QCD, SMEFT/WET, global fits, and ML anomaly detection.</li>
+  <li><strong>Solo on-ramp:</strong> model-independent anomaly detection on LHC Olympics / Dark Machines; or public-data fits in flavor, neutrinos, or $g-2$. <span class="tt">[believed]</span></li>
+</ul>
+<figure><div class="mermaid">
+flowchart LR
+  P["pick one lane"] --> R["reproduce known result"]
+  R --> E["extend one adjacent question"]
+  E --> W["write clear artifact"]
+  W --> X["contact experts with result"]
+</div><figcaption>The source's career discipline: reproduce before claiming novelty.</figcaption></figure>
+<details class="check"><summary>✓ Check yourself — best solo starting point?</summary><p>The source calls model-independent collider anomaly detection on public challenge data the best single solo on-ramp.</p></details>
+
+<h2 id="worked">Worked numeric micro-example</h2>
+<p>Compute the hierarchy ratio that motivates the next note.</p>
+<div class="box eqn"><span class="lbl">By hand</span>
+<p>Take a weak/Higgs scale $m_{\rm weak}\sim10^2$ GeV and Planck scale $M_{\rm Pl}\sim10^{19}$ GeV.</p>
+<p>$$r={m_{\rm weak}^2\over M_{\rm Pl}^2}=\left({10^2\over10^{19}}\right)^2=(10^{-17})^2=10^{-34}.$$</p>
+<ul><li>The number $10^{-34}$ is the tuning scale behind the hierarchy problem.</li><li>It is not a measurement error; it is a structural ratio between known scales.</li></ul>
+</div>
+<details class="check"><summary>✓ Check yourself — if the cutoff were $10^{10}$ GeV?</summary><p>$$r=(10^2/10^{10})^2=10^{-16}.$$ Still tiny, but far less brutal than Planck-scale sensitivity.</p></details>
+
+<h2 id="trace">End-to-end trace — choosing a particle-physics lane</h2>
+<table><tr><th>Step</th><th>What happens</th><th>State/value</th></tr>
+<tr><td>0 · respect</td><td>Start from the SM's precision success</td><td class="tt">baseline theory</td></tr>
+<tr><td>1 · sort</td><td>Separate empirical gaps from structural puzzles</td><td class="tt">Type A / Type B</td></tr>
+<tr><td>2 · update</td><td>Apply dated anomaly verdicts</td><td class="tt">g−2 ≈ 0.9σ; R_K gone</td></tr>
+<tr><td>3 · select</td><td>Pick one tractable toolkit</td><td class="tt">EFT / fits / lattice / ML</td></tr>
+<tr><td>4 · contribute</td><td>Reproduce a known result, then extend</td><td class="tt">citable artifact</td></tr></table>
+<div class="box intuition"><span class="lbl">What the trace reveals</span><p>The landscape is not a list of mysteries; it is a triage system for deciding which claims are settled, which are structural, and which are time-sensitive.</p></div>
+
+<h2 id="recap">Recap — rebuild it yourself</h2>
+<div class="box check"><span class="lbl">Reconstruct the chain</span><ol>
+<li>What does the SM contain, and what symmetry group organizes it? <a class="ref" href="#s1">(§1)</a></li>
+<li>Distinguish an empirical gap from a structural puzzle. <a class="ref" href="#s2">(§2)</a></li>
+<li>State the current muon $g-2$ and $R_K/R(D^*)$ verdicts. <a class="ref" href="#s3">(§3)</a></li>
+<li>Why is reproduce-then-extend the right solo strategy? <a class="ref" href="#s4">(§4)</a></li>
+<li>Teach it back: explain the precision-machine analogy in three bullets.</li>
+</ol></div>
+
+<h2 id="glossary">Glossary</h2>
+<table><tr><th>Term</th><th>Plain meaning</th></tr>
+<tr><td>Standard Model</td><td>Gauge QFT of known non-gravitational particles and forces.</td></tr>
+<tr><td>Gauge group</td><td>Symmetry structure fixing force interactions.</td></tr>
+<tr><td>Type A gap</td><td>Fact the SM cannot accommodate, such as neutrino mass.</td></tr>
+<tr><td>Type B puzzle</td><td>Suspicious number/pattern the SM accepts but does not explain.</td></tr>
+<tr><td>Naturalness</td><td>Small numbers should have symmetry or dynamical reasons.</td></tr>
+<tr><td>SMEFT/WET</td><td>Effective theories for unknown heavy physics.</td></tr>
+<tr><td>Lattice QCD</td><td>Numerical first-principles strong-force calculation.</td></tr>
+<tr><td>Anomaly</td><td>A data-theory tension; not a discovery until robust and high significance.</td></tr>
+</table>
+
+<h2 id="refs">References &amp; further study</h2>
+<h4>Sources named in the note</h4>
+<ol class="refs">
+<li>ATLAS Higgs discovery <a class="ref" href="https://arxiv.org/abs/1207.7214" target="_blank">arXiv:1207.7214</a> and CMS <a class="ref" href="https://arxiv.org/abs/1207.7235" target="_blank">1207.7235</a> <span class="tt">[verified]</span>.</li>
+<li>Muon $g\!-\!2$: 2025 Theory Initiative <a class="ref" href="https://arxiv.org/abs/2505.21476" target="_blank">2505.21476</a>, 2020 WP <a class="ref" href="https://arxiv.org/abs/2006.04822" target="_blank">2006.04822</a>, Fermilab final <a class="ref" href="https://arxiv.org/abs/2506.03069" target="_blank">2506.03069</a> <span class="tt">[verified]</span>.</li>
+<li>Neutrino anchors: NuFIT <a class="ref" href="https://arxiv.org/abs/2410.05380" target="_blank">2410.05380</a>, KATRIN <a class="ref" href="https://arxiv.org/abs/2105.08533" target="_blank">2105.08533</a>, KamLAND-Zen <a class="ref" href="https://arxiv.org/abs/2406.11438" target="_blank">2406.11438</a> <span class="tt">[verified]</span>.</li>
+<li>B-anomaly updates: LHCb <a class="ref" href="https://arxiv.org/abs/2212.09152" target="_blank">2212.09152</a>, <a class="ref" href="https://arxiv.org/abs/2212.09153" target="_blank">2212.09153</a>, <a class="ref" href="https://arxiv.org/abs/2302.02886" target="_blank">2302.02886</a>; Belle II <a class="ref" href="https://arxiv.org/abs/2504.11220" target="_blank">2504.11220</a> <span class="tt">[verified]</span>.</li>
+<li>LHC Olympics <a class="ref" href="https://arxiv.org/abs/2101.08320" target="_blank">2101.08320</a> and Dark Machines <a class="ref" href="https://arxiv.org/abs/2105.14027" target="_blank">2105.14027</a> <span class="tt">[verified]</span>.</li>
+</ol>
+<h4>Best next things to read</h4><ol class="refs"><li>Previous → <a class="ref" href="ca-ariel.html">CA · ARIEL biosignatures</a>; Next → <a class="ref" href="pp-hier.html">The Hierarchy Problem</a>.</li></ol>
+<div class="navbtns"><a href="ca-ariel.html">◀ CA · ARIEL biosignatures</a><a class="r" href="pp-hier.html">The Hierarchy Problem ▶</a></div>
+<div class="foot">Particle Physics — study notes · Note 34 · Built for learning (WHY→HOW · worked example · trace · check-yourself). Diagrams: Mermaid · Equations: MathJax · Print this page to export a PDF.</div>
+</article>
+</div>
+</body>
+</html>

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OP3 · Holography as Quantum Error Correction</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<!-- TOC -->
+<nav class="toc">
+  <p class="kicker">On this page</p>
+  <a href="#hook">Why this matters</a>
+  <a href="#prereq">Prerequisites (30-sec)</a>
+  <a href="#s1">1 · The hologram puzzle</a>
+  <a href="#s2">2 · RT: area is entropy</a>
+  <a href="#s3">3 · The code idea</a>
+  <a href="#s4">4 · Entanglement wedges</a>
+  <a href="#s5">5 · What is open</a>
+  <a href="#worked">6 · Worked example</a>
+  <a href="#trace">7 · End-to-end trace</a>
+  <a href="#recap">Recap (as questions)</a>
+  <a href="#glossary">Glossary</a>
+  <a href="#refs">References</a>
+  <p class="prog">Black Hole · Information Paradox · Note 3 of 43</p>
+</nav>
+
+<article>
+
+<div class="hero">
+  <div class="series">Black Hole · Information Paradox · OP3</div>
+  <h1>Holography as Quantum Error Correction</h1>
+  <p class="lead">AdS/CFT says the bulk is stored on the boundary; holographic QEC says it is stored redundantly, like protected quantum data.</p>
+  <div class="meta">
+    <span class="pill">🕳 Quantum gravity</span>
+    <span class="pill">🧩 Bulk reconstruction</span>
+    <span class="pill">📄 Source: OP3-holographic-error-correction.md</span>
+  </div>
+</div>
+
+<section id="hook">
+<div class="box why">
+  <span class="lbl">Why this matters</span>
+  <ul>
+    <li><strong>The core question:</strong> if a whole gravitational universe is encoded on its boundary, where is a local bulk point stored?</li>
+    <li><strong>The surprising answer:</strong> not in one boundary pixel, but redundantly across many boundary regions.</li>
+    <li><strong>The physics payoff:</strong> this explains why the interior can be reconstructed from different places without cloning — the equalities hold only inside a protected <strong>code subspace</strong>.</li>
+    <li><strong>The black-hole payoff:</strong> islands and interior retrieval are entanglement-wedge/QEC statements; the tiny \(e^{-1/G_N}\sim e^{-N^2}\) failures are exactly where information-paradox puzzles hide.</li>
+  </ul>
+</div>
+<div class="box analogy">
+  <span class="lbl">Running analogy — RAID for quantum spacetime</span>
+  <p>Do not picture a movie projected on a screen. Picture a file spread over many drives with parity checks: lose one drive and the file is still recoverable. The <strong>bulk operator</strong> is the file; the <strong>boundary regions</strong> are the drives; <strong>entanglement</strong> is the redundancy pattern. The analogy breaks because this is quantum data: copying is forbidden, so redundancy must be error-correcting rather than literal duplication.</p>
+</div>
+</section>
+
+<div class="box prereq" id="prereq">
+  <span class="lbl">Prerequisites — 30-second refresher</span>
+  <ul>
+    <li><strong>AdS/CFT</strong> — gravity in AdS$_{d+1}$ equals a nongravitational CFT$_d$ on the boundary; needed because the boundary is the physical storage medium. <span class="tt">[believed, with overwhelming evidence]</span></li>
+    <li><strong>Entanglement entropy</strong> — \(S_A=-\mathrm{Tr}(\rho_A\ln\rho_A)\); needed because boundary entanglement measures bulk geometry.</li>
+    <li><strong>RT/HRT surface</strong> — the minimal/extremal bulk surface anchored to a boundary region; needed because its area gives \(S_A\).</li>
+    <li><strong>Quantum error correction</strong> — logical information is embedded nonlocally in physical qubits; needed because bulk locality behaves like protected logical data.</li>
+    <li><strong>Code subspace</strong> — the low-energy sector where semiclassical bulk physics is valid; needed because many boundary reconstructions agree only there.</li>
+    <li><strong>Entanglement wedge</strong> — the bulk zone reconstructable from a boundary region; needed because it is the modern map from boundary access to bulk access.</li>
+  </ul>
+</div>
+
+<h2 id="s1"><span class="num">1.</span>The hologram puzzle — where is the room stored?</h2>
+<ul>
+  <li><strong>Plain version:</strong> a 3D room is somehow perfectly written on its 2D walls. Point to an atom in the middle: which wall marks encode it?</li>
+  <li><strong>Naive answer:</strong> one boundary location should encode one bulk location.</li>
+  <li><strong>Actual holographic answer:</strong> a bulk operator \(\phi(x)\) can be represented on many different boundary regions \(\mathcal O_A,\mathcal O_B,\ldots\).</li>
+  <li><strong>Why that is not cloning:</strong> those different boundary operators act the same only on \(\mathcal H_{\text{code}}\), the protected low-energy bulk Hilbert space.</li>
+</ul>
+<div class="box eqn">
+  <span class="lbl">Key equation — bulk operator as a logical operator</span>
+  <p>$$\mathcal H_{\text{code}}\subset\mathcal H_{\text{CFT}},\qquad
+  P_{\text{code}}\,\mathcal O_A\,P_{\text{code}}
+  =
+  P_{\text{code}}\,\mathcal O_B\,P_{\text{code}}
+  =
+  \phi(x).$$</p>
+  <ul>
+    <li>\(\mathcal H_{\text{code}}\) — low-energy bulk states where semiclassical geometry makes sense.</li>
+    <li>\(\mathcal H_{\text{CFT}}\) — the full boundary Hilbert space.</li>
+    <li>\(P_{\text{code}}\) — projector onto the code subspace.</li>
+    <li>\(\mathcal O_A,\mathcal O_B\) — different boundary reconstructions of the same bulk operator.</li>
+    <li>\(\phi(x)\) — the logical bulk observable at point \(x\).</li>
+  </ul>
+</div>
+
+<figure>
+<div class="mermaid">
+flowchart LR
+    subgraph BDY["Boundary CFT: physical qubits"]
+      A["region A"]
+      B["region B"]
+      C["region C"]
+    end
+    X(["bulk operator φ(x)<br/>logical information"])
+    A --- X
+    B --- X
+    C --- X
+    A -. "erase one part" .- C
+</div>
+<figcaption>Holographic storage is redundant: a deep bulk operator can be reconstructed from several boundary regions, just as a protected quantum code survives erasure.</figcaption>
+</figure>
+
+<details class="check"><summary>✓ Check yourself — why does this not violate the no-cloning theorem?</summary>
+<p>Because the boundary reconstructions are not independent copies of \(\phi(x)\). They are different physical representatives of one logical operator, and their equality is restricted to the code subspace by the projector \(P_{\text{code}}\).</p></details>
+
+<h2 id="s2"><span class="num">2.</span>RT: the bridge between information and geometry</h2>
+<ul>
+  <li><strong>Build intuition first:</strong> to learn how entangled a boundary region \(A\) is with the rest, stretch a soap film into the bulk ending on \(\partial A\).</li>
+  <li><strong>The minimal film's area is not an analogy:</strong> in holography it equals entropy in Planck units.</li>
+  <li><strong>Status:</strong> RT is <span class="tt">[settled]</span> for static cases, proven by Lewkowycz–Maldacena; HRT is the covariant generalization.</li>
+</ul>
+<div class="box eqn">
+  <span class="lbl">Key equation — RT plus quantum correction</span>
+  <p>$$S_A=\frac{\mathrm{Area}(\gamma_A)}{4G_N}
+  \quad\longrightarrow\quad
+  S_A=\frac{\mathrm{Area}(\gamma_A)}{4G_N}+S_{\text{bulk}}(\mathcal W(A))+\cdots.$$</p>
+  <ul>
+    <li>\(S_A\) — von Neumann entropy of boundary region \(A\).</li>
+    <li>\(\gamma_A\) — minimal or extremal bulk surface anchored on \(\partial A\).</li>
+    <li>\(G_N\) — Newton's constant; small \(G_N\) means classical geometry and huge entropy.</li>
+    <li>\(S_{\text{bulk}}(\mathcal W(A))\) — quantum-field entropy inside \(A\)'s entanglement wedge.</li>
+    <li>\(\cdots\) — higher quantum/gravitational corrections.</li>
+  </ul>
+</div>
+<ul>
+  <li><strong>Interpretation:</strong> geometry measures entanglement bandwidth.</li>
+  <li><strong>Consequence:</strong> if boundary entanglement changes, the bulk geometry changes.</li>
+  <li><strong>Linearized result:</strong> perturbing entanglement makes the bulk obey linearized Einstein equations <span class="tt">[settled]</span>.</li>
+</ul>
+<details class="check"><summary>✓ Check yourself — what does the factor \(1/4G_N\) tell you?</summary>
+<p>As \(G_N\to0\), a fixed geometric area corresponds to a very large entropy. Classical smooth geometry therefore requires a huge amount of underlying quantum entanglement.</p></details>
+
+<h2 id="s3"><span class="num">3.</span>The code idea — radial locality becomes error correction</h2>
+<ul>
+  <li><strong>The old paradox:</strong> how can the same bulk point be reconstructable from different boundary regions?</li>
+  <li><strong>ADH's answer:</strong> this is exactly what a quantum error-correcting code does. <span class="tt">[believed, very strong]</span></li>
+  <li><strong>Logical vs physical:</strong> the bulk is the logical data; the CFT degrees of freedom are physical qubits.</li>
+  <li><strong>Operator-algebra QEC:</strong> the relevant object is not just states but algebras of reconstructable operators.</li>
+  <li><strong>HaPPY code:</strong> perfect tensors tile hyperbolic space and realize RT-like reconstruction in a toy model. <span class="tt">[settled, as toy models]</span></li>
+  <li><strong>Harlow's theorem:</strong> suitable operator-algebra QEC implies an RT-type entropy formula. <span class="tt">[settled, conceptually]</span></li>
+</ul>
+<div class="box pitfall">
+  <span class="lbl">Pitfall — "the bulk point has many copies on the boundary"</span>
+  <p>Wrong mental model. The bulk operator is not copied. It is <strong>encoded</strong>. Different boundary representatives are like different ways to recover one logical qubit from a code; they agree only on the code subspace and can fail outside it.</p>
+</div>
+<details class="check"><summary>✓ Check yourself — what is the practical meaning of "equal only in the code subspace"?</summary>
+<p>If you act on ordinary low-energy bulk states, the reconstructions agree. If you leave that protected sector — e.g. by using states too energetic or too non-geometric — the equality can fail, just as a code protects only against errors it was designed to correct.</p></details>
+
+<h2 id="s4"><span class="num">4.</span>Entanglement wedges — who can reconstruct what?</h2>
+<ul>
+  <li><strong>Boundary region \(A\):</strong> not responsible for all of the bulk.</li>
+  <li><strong>RT surface \(\gamma_A\):</strong> cuts off a bulk region.</li>
+  <li><strong>Entanglement wedge \(\mathcal W(A)\):</strong> the domain bounded by \(A\) and \(\gamma_A\).</li>
+  <li><strong>Reconstruction rule:</strong> every bulk operator inside \(\mathcal W(A)\) can be represented on \(A\). <span class="tt">[believed, strongly supported]</span></li>
+  <li><strong>Technical backbone:</strong> Dong–Harlow–Wall, JLMS relative entropy, and universal recovery channels.</li>
+</ul>
+<figure>
+<div class="mermaid">
+flowchart TB
+    A["boundary region A"] --> G["RT/HRT surface γ_A"]
+    G --> W["entanglement wedge W(A)"]
+    W --> R["bulk operators in W(A)<br/>reconstruct on A"]
+    X["operator outside W(A)"] -. "not recoverable from A alone" .-> A
+</div>
+<figcaption>The entanglement wedge is the boundary region's recoverable bulk zone. This is the precise QEC version of "the boundary stores the interior."</figcaption>
+</figure>
+<div class="box intuition">
+  <span class="lbl">Why islands fit here</span>
+  <p>After the Page time, the radiation's entanglement wedge can include an interior island. That statement is not magic; it is the same reconstruction rule applied to a new region: the Hawking radiation.</p>
+</div>
+
+<h2 id="s5"><span class="num">5.</span>What is open — the exact code and its tiny failures</h2>
+<ul>
+  <li><strong>Exact code unknown:</strong> we do not have the precise QEC code for a real CFT such as \(\mathcal N=4\) SYM. <span class="tt">[contested/open]</span></li>
+  <li><strong>Toy models are not the universe:</strong> HaPPY and random tensor networks teach principles but omit full CFT dynamics, gauge constraints, and continuum locality.</li>
+  <li><strong>Approximate recovery:</strong> exact codes are obstructed by continuous symmetries; realistic holographic codes must have small errors.</li>
+  <li><strong>Non-perturbative errors:</strong> failures of order \(e^{-1/G_N}\sim e^{-N^2}\) are central. <span class="tt">[open, central]</span></li>
+  <li><strong>Emergence mechanism:</strong> why the entanglement pattern becomes smooth Einstein geometry remains <span class="tt">[speculative]</span>.</li>
+  <li><strong>State dependence:</strong> behind-horizon reconstruction may need operators depending on the state, which is <span class="tt">[contested]</span>.</li>
+</ul>
+<details class="check"><summary>✓ Check yourself — name two things RT/QEC explains and two things it does not yet explain.</summary>
+<p>Explains: redundant bulk reconstruction and why entropy equals an area term plus bulk entropy. Does not yet explain: the exact microscopic code of a real CFT and the non-perturbative \(e^{-N^2}\) failure mechanism.</p></details>
+
+<h2 id="worked"><span class="num">6.</span>Worked example — a tiny erasure code by hand</h2>
+<p>Use the smallest honest classical shadow of the idea: store one bit \(m\) across three physical bits so losing one still lets you reconstruct. It is not a full quantum code, but it cleanly shows redundancy without single-location storage.</p>
+<div class="box eqn">
+  <span class="lbl">Encoding and recovery</span>
+  <ul>
+    <li>Message bit: \(m=1\).</li>
+    <li>Encoding rule: repeat it three times.</li>
+  </ul>
+  <p>$$m=1\quad\Rightarrow\quad (b_1,b_2,b_3)=(1,1,1).$$</p>
+  <p>Erase the second storage location:</p>
+  <p>$$(b_1,b_2,b_3)=(1,?,1).$$</p>
+  <p>Recover by majority vote:</p>
+  <p>$$\mathrm{majority}(1,1)=1\quad\Rightarrow\quad \hat m=1.$$</p>
+  <ul>
+    <li>\(b_i\) — physical storage locations, like boundary subregions.</li>
+    <li>\(\hat m\) — reconstructed logical message, like the bulk operator.</li>
+    <li>The holographic version is quantum and nonlocal, so "majority vote" becomes an operator-algebra recovery map.</li>
+  </ul>
+</div>
+<details class="check"><summary>✓ Check yourself — change the message to \(m=0\), erase \(b_3\), and recover it.</summary>
+<p>The encoding is \((0,0,0)\). After erasing \(b_3\): \((0,0,?)\). Majority vote gives \(\hat m=0\). The lesson is the same: the message was not stored in only one place.</p></details>
+
+<h2 id="trace"><span class="num">7.</span>End-to-end trace — reconstruct one bulk operator</h2>
+<table>
+  <tr><th>Step</th><th>What happens</th><th>State/value</th></tr>
+  <tr><td>0 · choose</td><td>Pick a low-energy bulk operator \(\phi(x)\) inside the code subspace.</td><td class="tt">logical bulk data</td></tr>
+  <tr><td>1 · anchor</td><td>Choose boundary region \(A\) and find its RT/HRT surface.</td><td class="tt">\(\gamma_A\)</td></tr>
+  <tr><td>2 · wedge</td><td>Check whether \(x\in\mathcal W(A)\).</td><td class="tt">inside wedge</td></tr>
+  <tr><td>3 · reconstruct</td><td>Represent \(\phi(x)\) by a boundary operator on \(A\).</td><td class="tt">\(\mathcal O_A\)</td></tr>
+  <tr><td>4 · erase</td><td>Lose a different boundary patch that is not needed for \(A\)'s wedge reconstruction.</td><td class="tt">logical info survives</td></tr>
+  <tr><td>5 · fail mode</td><td>Leave the code subspace or probe non-perturbative precision.</td><td class="tt">errors \(e^{-1/G_N}\)</td></tr>
+</table>
+<div class="box intuition">
+  <span class="lbl">What the trace reveals</span>
+  <p>Bulk locality is not fundamental storage locality. A point in the interior is a protected logical observable whose boundary representation depends on which wedge has enough information to reconstruct it.</p>
+</div>
+
+<h2 id="recap">Recap — rebuild it yourself</h2>
+<div class="box check">
+  <span class="lbl">Reconstruct the chain</span>
+  <ol>
+    <li>Why is "which boundary pixel stores this bulk point?" the wrong question? <a class="ref" href="#s1">(§1)</a></li>
+    <li>State RT and explain every symbol in one sentence. <a class="ref" href="#s2">(§2)</a></li>
+    <li>How does QEC solve the radial-locality paradox? <a class="ref" href="#s3">(§3)</a></li>
+    <li>What is an entanglement wedge, and what can it reconstruct? <a class="ref" href="#s4">(§4)</a></li>
+    <li>Where do the unresolved \(e^{-N^2}\) errors enter? <a class="ref" href="#s5">(§5)</a></li>
+    <li>Teach it back: use the RAID analogy to explain why the bulk is recoverable after erasure.</li>
+  </ol>
+</div>
+
+<h2 id="glossary">Glossary</h2>
+<table>
+  <tr><th>Term</th><th>Plain meaning</th></tr>
+  <tr><td>AdS/CFT</td><td>Duality between gravity in AdS bulk and a lower-dimensional CFT boundary.</td></tr>
+  <tr><td>Bulk / boundary</td><td>The gravitational interior / the nongravitational edge theory that encodes it.</td></tr>
+  <tr><td>Bulk reconstruction</td><td>Writing an interior observable as boundary operators.</td></tr>
+  <tr><td>Code subspace</td><td>The protected low-energy sector where semiclassical bulk physics and QEC reconstruction work.</td></tr>
+  <tr><td>Entanglement wedge</td><td>The bulk region reconstructable from a boundary region.</td></tr>
+  <tr><td>HaPPY code</td><td>Perfect-tensor toy model of holographic quantum error correction.</td></tr>
+  <tr><td>HRT surface</td><td>Time-dependent extremal surface generalizing RT.</td></tr>
+  <tr><td>JLMS</td><td>Statement equating boundary relative entropy with bulk relative entropy; supports wedge reconstruction.</td></tr>
+  <tr><td>Logical operator</td><td>Operator acting on encoded bulk information.</td></tr>
+  <tr><td>Operator-algebra QEC</td><td>Error correction phrased for algebras of observables, natural for subregion reconstruction.</td></tr>
+  <tr><td>Quantum extremal surface</td><td>Surface extremizing area plus bulk entropy; basis of island formula.</td></tr>
+  <tr><td>RT formula</td><td>\(S_A=\mathrm{Area}(\gamma_A)/(4G_N)\): boundary entropy equals bulk area.</td></tr>
+  <tr><td>Tensor network</td><td>Contracted tensors whose wiring can mimic emergent geometry.</td></tr>
+</table>
+
+<h2 id="refs">References &amp; further study</h2>
+<h4>Sources named in the note</h4>
+<ol class="refs">
+  <li>Maldacena (1997). <strong>The Large N Limit of Superconformal Field Theories and Supergravity.</strong> <a class="ref" href="https://arxiv.org/abs/hep-th/9711200" target="_blank">hep-th/9711200</a> <span class="tt">[verified]</span>.</li>
+  <li>Ryu &amp; Takayanagi (2006). <strong>Holographic Derivation of Entanglement Entropy from AdS/CFT.</strong> <a class="ref" href="https://arxiv.org/abs/hep-th/0603001" target="_blank">hep-th/0603001</a> <span class="tt">[verified]</span>.</li>
+  <li>Hubeny–Rangamani–Takayanagi (2007). <strong>A Covariant Holographic Entanglement Entropy Proposal.</strong> <a class="ref" href="https://arxiv.org/abs/0705.0016" target="_blank">0705.0016</a> <span class="tt">[verified]</span>.</li>
+  <li>Nishioka–Ryu–Takayanagi (2009). <strong>Holographic Entanglement Entropy: An Overview.</strong> <a class="ref" href="https://arxiv.org/abs/0905.0932" target="_blank">0905.0932</a> <span class="tt">[verified]</span>.</li>
+  <li>Van Raamsdonk (2009). <strong>Comments on Quantum Gravity and Entanglement.</strong> <a class="ref" href="https://arxiv.org/abs/0907.2939" target="_blank">0907.2939</a> <span class="tt">[verified]</span>.</li>
+  <li>Swingle (2009). <strong>Entanglement Renormalization and Holography.</strong> <a class="ref" href="https://arxiv.org/abs/0905.1317" target="_blank">0905.1317</a> <span class="tt">[verified]</span>.</li>
+  <li>Van Raamsdonk (2010). <strong>Building up Spacetime with Quantum Entanglement.</strong> <a class="ref" href="https://arxiv.org/abs/1005.3035" target="_blank">1005.3035</a> <span class="tt">[verified]</span>.</li>
+  <li>Maldacena (2001). <strong>Eternal Black Holes in AdS.</strong> <a class="ref" href="https://arxiv.org/abs/hep-th/0106112" target="_blank">hep-th/0106112</a> <span class="tt">[verified]</span>.</li>
+  <li>Lewkowycz &amp; Maldacena (2013). <strong>Generalized Gravitational Entropy.</strong> <a class="ref" href="https://arxiv.org/abs/1304.4926" target="_blank">1304.4926</a> <span class="tt">[verified]</span>.</li>
+  <li>Faulkner–Lewkowycz–Maldacena (2013). <strong>Quantum Corrections to Holographic Entanglement Entropy.</strong> <a class="ref" href="https://arxiv.org/abs/1307.2892" target="_blank">1307.2892</a> <span class="tt">[verified]</span>.</li>
+  <li>Maldacena &amp; Susskind (2013). <strong>Cool Horizons for Entangled Black Holes.</strong> <a class="ref" href="https://arxiv.org/abs/1306.0533" target="_blank">1306.0533</a> <span class="tt">[verified]</span>.</li>
+  <li>Engelhardt &amp; Wall (2014). <strong>Quantum Extremal Surfaces.</strong> <a class="ref" href="https://arxiv.org/abs/1408.3203" target="_blank">1408.3203</a> <span class="tt">[verified]</span>.</li>
+  <li>Almheiri–Dong–Harlow (2014). <strong>Bulk Locality and Quantum Error Correction in AdS/CFT.</strong> <a class="ref" href="https://arxiv.org/abs/1411.7041" target="_blank">1411.7041</a> <span class="tt">[verified]</span>.</li>
+  <li>Pastawski–Yoshida–Harlow–Preskill (2015). <strong>Holographic Quantum Error-Correcting Codes.</strong> <a class="ref" href="https://arxiv.org/abs/1503.06237" target="_blank">1503.06237</a> <span class="tt">[verified]</span>.</li>
+  <li>Jafferis–Lewkowycz–Maldacena–Suh (2015). <strong>Relative Entropy Equals Bulk Relative Entropy.</strong> <a class="ref" href="https://arxiv.org/abs/1512.06431" target="_blank">1512.06431</a> <span class="tt">[verified]</span>.</li>
+  <li>Dong–Harlow–Wall (2016). <strong>Reconstruction of Bulk Operators within the Entanglement Wedge.</strong> <a class="ref" href="https://arxiv.org/abs/1601.05416" target="_blank">1601.05416</a> <span class="tt">[verified]</span>.</li>
+  <li>Freedman &amp; Headrick (2016). <strong>Bit Threads and Holographic Entanglement.</strong> <a class="ref" href="https://arxiv.org/abs/1604.00354" target="_blank">1604.00354</a> <span class="tt">[verified]</span>.</li>
+  <li>Harlow (2016). <strong>The Ryu–Takayanagi Formula from Quantum Error Correction.</strong> <a class="ref" href="https://arxiv.org/abs/1607.03901" target="_blank">1607.03901</a> <span class="tt">[verified]</span>.</li>
+  <li>Pastawski &amp; Preskill (2016). <strong>Code Properties from Holographic Geometries.</strong> <a class="ref" href="https://arxiv.org/abs/1612.00017" target="_blank">1612.00017</a> <span class="tt">[verified]</span>.</li>
+  <li>Cotler et al. (2017). <strong>Entanglement Wedge Reconstruction via Universal Recovery Channels.</strong> <a class="ref" href="https://arxiv.org/abs/1704.05839" target="_blank">1704.05839</a> <span class="tt">[verified]</span>.</li>
+  <li>Penington (2019). <strong>Entanglement Wedge Reconstruction and the Information Paradox.</strong> <a class="ref" href="https://arxiv.org/abs/1905.08255" target="_blank">1905.08255</a> <span class="tt">[verified]</span>.</li>
+  <li>Almheiri–Mahajan–Maldacena–Zhao (2019). <strong>The Entropy of Bulk Quantum Fields and the Entanglement Wedge of an Evaporating Black Hole.</strong> <a class="ref" href="https://arxiv.org/abs/1905.08762" target="_blank">1905.08762</a> <span class="tt">[verified]</span>.</li>
+</ol>
+<h4>Best next things to read</h4>
+<ol class="refs">
+  <li>Previous → <a class="ref" href="bh-op2.html">OP2 · Retrieval &amp; the Interior</a>; Next → <a class="ref" href="bh-op4.html">OP4 · Firewalls &amp; the AMPS Paradox</a>.</li>
+</ol>
+
+<div class="navbtns">
+  <a href="bh-op2.html">◀ OP2 · Retrieval &amp; the Interior</a>
+  <a class="r" href="bh-op4.html">OP4 · Firewalls &amp; AMPS ▶</a>
+</div>
+
+<div class="foot">
+  Black Hole theory — study notes · Note 3 · Built for learning (WHY→HOW · worked example · trace · check-yourself).
+  Diagrams: Mermaid · Equations: MathJax · Print this page to export a PDF.
+</div>
+
+</article>
+</div>
+</body>
+</html>

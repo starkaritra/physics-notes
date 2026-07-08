@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strong-CP & the Axion</title>
+
+<!-- Fonts: Atkinson Hyperlegible (body, max legibility) + Caveat (distinctive headings) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- MathJax (equations) -->
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+                     svg: { fontCache: 'global' } };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<!-- Mermaid (diagrams) — neutral theme so diagrams sit on light "paper" cards -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+      themeVariables: { fontFamily: 'Atkinson Hyperlegible, sans-serif', fontSize: '15px' } });
+  });
+</script>
+
+<style>
+  :root{
+    --ink:#e9e6dc; --muted:#9aa6b8; --line:#333a46; --bg:#14161b; --soft:#1f232d;
+    --accent:#6ea8fe; --accent2:#c8a2ff;
+    --ok:#5fd48a; --warn:#f2b45c; --danger:#f5837f; --info:#6ea8fe; --think:#c8a2ff;
+    --paper:#f7f2e6; --paperink:#2b2721; --paperline:#dccfb4;
+    --hand:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif; --head:'Caveat', cursive;
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:100% 32px;
+    font-family:var(--hand);line-height:1.7;font-size:18px;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:262px minmax(0,var(--maxw));gap:48px;
+    max-width:1200px;margin:0 auto;padding:32px 28px 120px}
+  nav.toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);
+    overflow:auto;font-size:15px;border-right:1px solid var(--line);padding-right:16px}
+  nav.toc .kicker{font-family:var(--head);font-size:19px;letter-spacing:.02em;color:var(--accent2);
+    font-weight:700;margin:0 0 8px;text-transform:none}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-radius:6px}
+  nav.toc a:hover{color:var(--accent)}
+  nav.toc a.sub{padding-left:14px;font-size:14px}
+  nav.toc .prog{margin-top:18px;font-size:13.5px;color:var(--muted)}
+  article{min-width:0}
+  .hero{border:1px solid var(--line);border-radius:16px;padding:26px 30px;
+    background:linear-gradient(135deg,#242b40,#2e2442);margin-bottom:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .series{font-family:var(--hand);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-family:var(--head);font-size:47px;line-height:1.03;margin:8px 0 6px;font-weight:700}
+  .meta{color:var(--muted);font-size:15px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta .pill{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+  h2{font-family:var(--head);font-size:36px;margin:46px 0 4px;padding-top:14px;font-weight:700;border-top:1px solid var(--line)}
+  h2 .num{color:var(--accent);margin-right:8px}
+  h3{font-family:var(--head);font-size:28px;margin:26px 0 4px;color:#e7ebf3;font-weight:700}
+  h4{font-family:var(--hand);font-size:15px;margin:18px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0;padding-left:24px} li{margin:6px 0}
+  code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:15px;color:#e7d8b8}
+  pre{background:#0c0f16;color:#e6edf7;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"SF Mono",Consolas,Menlo,monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .lead{font-size:21px;color:#d7d3c8}
+  strong{color:#fff;font-weight:700}
+  a.ref{color:var(--accent);text-decoration:none;font-weight:700}
+  a.ref:hover{text-decoration:underline}
+  .box{border-left:4px solid var(--info);background:var(--soft);border-radius:0 12px 12px 0;
+    padding:15px 20px;margin:20px 0}
+  .box .lbl{font-family:var(--head);font-size:17px;letter-spacing:.02em;font-weight:700;margin-bottom:2px;display:block;text-transform:none}
+  .box p:first-of-type{margin-top:2px} .box p:last-child{margin-bottom:0}
+  .box.why{border-color:var(--accent);background:#182338}       .box.why .lbl{color:#8fc0ff}
+  .box.intuition{border-color:var(--think);background:#241a36}  .box.intuition .lbl{color:#d3b3ff}
+  .box.analogy{border-color:#43cdd4;background:#122e31}         .box.analogy .lbl{color:#6fe0e6}
+  .box.check{border-color:var(--ok);background:#132c1e}         .box.check .lbl{color:#7fe6a4}
+  .box.pitfall{border-color:var(--danger);background:#331b1b}   .box.pitfall .lbl{color:#ff9b97}
+  .box.eqn{border-color:var(--warn);background:#302616}         .box.eqn .lbl{color:#ffc978}
+  .box.prereq{border-color:#8b9bb4;background:#1b2029}          .box.prereq .lbl{color:#c2ccdb}
+  details.check{margin-top:8px} details.check summary{cursor:pointer;color:#7fe6a4;font-weight:700;font-size:16px}
+  details.check[open] summary{margin-bottom:6px}
+  figure{margin:24px 0;text-align:center;background:var(--paper);color:var(--paperink);
+    border:1px solid var(--paperline);border-radius:14px;padding:18px 18px 14px;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.4)}
+  figure .mermaid{display:flex;justify-content:center;background:transparent}
+  figcaption{font-family:var(--hand);font-size:15px;color:#6d6555;margin-top:10px;font-style:italic}
+  .svgcard{background:var(--paper);color:var(--paperink);border:1px solid var(--paperline);border-radius:14px;padding:18px}
+  figure .svgcard{background:transparent;border:none;padding:0;box-shadow:none}
+  table{border-collapse:collapse;width:100%;margin:20px 0;font-size:16px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:700;color:#fff}
+  .tt{color:var(--accent);font-weight:700;white-space:nowrap}
+  ol.refs{font-size:16px} ol.refs li{margin:10px 0}
+  .foot{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+  .navbtns a{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);background:var(--soft)}
+  .navbtns a:hover{border-color:var(--accent);color:var(--accent)}
+  .navbtns .r{text-align:right}
+  @media print{
+    nav.toc,.navbtns{display:none}
+    .wrap{display:block;max-width:none;padding:0}
+    body{background:#fff;color:#141414;font-size:12pt;line-height:1.5;background-image:none;
+      font-family:'Atkinson Hyperlegible', system-ui, sans-serif}
+    h1,h2,h3{color:#111} h2{border-top:1px solid #ccc}
+    .hero{background:none;border:none;box-shadow:none;padding:0}
+    .lead{color:#333} strong{color:#000}
+    .box{background:#f3f3f3 !important;color:#141414;break-inside:avoid}
+    .box .lbl{color:#333 !important}
+    figure{box-shadow:none;break-inside:avoid;border-color:#ccc}
+    th{color:#000} td,th{border-color:#bbb}
+    pre{white-space:pre-wrap;background:#f0f0f0;color:#111;border-color:#ccc}
+    code{color:#333}
+    a,a.ref{color:#000;text-decoration:underline}
+  }
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0} nav.toc{position:static;border-right:none;max-height:none;margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc"><p class="kicker">On this page</p><a href="#hook">Why this matters</a><a href="#prereq">Prerequisites (30-sec)</a><a href="#s1">1 · The CP dial</a><a href="#s2">2 · Why tiny is puzzling</a><a href="#s3">3 · PQ and the axion</a><a href="#s4">4 · Detection and alternatives</a><a href="#worked">Worked example</a><a href="#trace">End-to-end trace</a><a href="#recap">Recap (as questions)</a><a href="#glossary">Glossary</a><a href="#refs">References</a><p class="prog">Particle Physics · Note 36 of 43</p></nav>
+<article>
+<div class="hero"><div class="series">Particle Physics · Open Problem</div><h1>Strong-CP &amp; the Axion</h1><p class="lead">QCD allows a CP-violating angle, neutron EDM experiments say it is smaller than $10^{-10}$, and the axion is the elegant dynamical escape.</p><div class="meta"><span class="pill">🧲 neutron EDM</span><span class="pill">🌀 QCD axion</span><span class="pill">🌌 dark matter</span><span class="pill">📄 Source: OP-strong-cp-and-axion.md</span></div></div>
+<section id="hook"><div class="box why"><span class="lbl">Why this matters</span><ul><li>The strong force is allowed to distinguish matter from antimatter through CP violation.</li><li>The neutron should then have an electric dipole moment; experiments see none.</li><li>The required smallness, $|\bar\theta|\lesssim10^{-10}$, is a clean naturalness puzzle. <span class="tt">[settled]</span></li><li>The Peccei–Quinn mechanism predicts an axion, which could also be dark matter. <span class="tt">[believed]</span></li></ul></div><div class="box analogy"><span class="lbl">Running analogy — the stuck dial</span><p>The QCD angle is a dial that could point anywhere from $0$ to $2\pi$. Nature has it set almost exactly to zero. Peccei–Quinn replaces the stuck dial with a spring-loaded dial whose rest point is zero.</p></div></section>
+<div class="box prereq" id="prereq"><span class="lbl">Prerequisites — 30-second refresher</span><ul><li><strong>CP symmetry</strong> — charge conjugation plus parity; needed because the QCD term violates it.</li><li><strong>QCD</strong> — $SU(3)$ strong force of quarks/gluons; the source of the allowed $\theta$ term.</li><li><strong>Electric dipole moment</strong> — permanent charge separation along spin; a null EDM bounds CP violation.</li><li><strong>Instantons/topology</strong> — non-perturbative QCD makes $\theta$ physical.</li><li><strong>Goldstone boson</strong> — light ripple of a broken symmetry; the axion is pseudo-Goldstone.</li></ul></div>
+<h2 id="s1"><span class="num">1.</span>The CP dial</h2><ul><li><strong>Allowed term:</strong> QCD can include $G\tilde G$ with coefficient $\theta$. <span class="tt">[settled]</span></li><li><strong>Physical angle:</strong> quark mass phases join the bare QCD angle.</li><li><strong>Observable:</strong> nonzero $\bar\theta$ induces a neutron EDM.</li></ul><div class="box eqn"><span class="lbl">Key equation — strong CP term</span><p>$$\mathcal L_\theta=\theta{g_s^2\over32\pi^2}G^a_{\mu\nu}\tilde G^{a\mu\nu},\qquad \bar\theta=\theta+\arg\det(M_uM_d).$$</p><ul><li>$g_s$ is the strong coupling.</li><li>$G$ is the gluon field strength; $\tilde G$ is its dual.</li><li>$M_u,M_d$ are quark mass matrices; their phases cannot generally be ignored.</li></ul></div><figure><div class="mermaid">flowchart LR
+A["bare θ"] --> B["θbar"]
+C["quark mass phase"] --> B
+B --> D["neutron EDM"]
+D --> E["measured ≈ 0"]
+</div><figcaption>The measured EDM constrains the sum of two apparently unrelated contributions.</figcaption></figure><details class="check"><summary>✓ Check yourself — why does an EDM signal CP?</summary><p>A permanent electric dipole aligned with spin violates P and T; by CPT, that implies CP violation.</p></details>
+<h2 id="s2"><span class="num">2.</span>Why tiny is puzzling</h2><ul><li><strong>Natural range:</strong> an angle could be order one.</li><li><strong>Bound:</strong> neutron EDM implies $|\bar\theta|\lesssim10^{-10}$. <span class="tt">[settled]</span></li><li><strong>Cancellation:</strong> $\theta$ and $\arg\det(M_uM_d)$ come from different sectors yet must cancel exquisitely.</li><li><strong>Massless up-quark escape:</strong> essentially closed by lattice QCD consensus that $m_u\ne0$. <span class="tt">[believed — strong lattice consensus]</span></li></ul><div class="box pitfall"><span class="lbl">Pitfall — "weak CP violation solves it"</span><p>No. CKM CP violation is measured, but it does not explain why the strong-sector $\bar\theta$ is tiny.</p></div><details class="check"><summary>✓ Check yourself — if $\bar\theta\sim1$?</summary><p>The neutron EDM would be about $2.4\times10^{-16}\,e\cdot\text{cm}$, ten billion times above the bound.</p></details>
+<h2 id="s3"><span class="num">3.</span>PQ and the axion</h2><ul><li><strong>Peccei–Quinn idea:</strong> add a global $U(1)_{PQ}$ symmetry broken at scale $f_a$.</li><li><strong>Mechanism:</strong> $\bar\theta$ becomes a dynamical field; QCD makes a potential minimized at CP conservation. <span class="tt">[settled — as a mechanism]</span></li><li><strong>Prediction:</strong> the oscillation around the minimum is the axion. <span class="tt">[believed]</span></li></ul><div class="box eqn"><span class="lbl">Key equation — QCD axion mass</span><p>$$m_a\approx5.7\,\mu\text{eV}\left({10^{12}\,\text{GeV}\over f_a}\right).$$</p><ul><li>$m_a$ is the axion mass.</li><li>$f_a$ is the PQ breaking scale.</li><li>Larger $f_a$ means lighter, more weakly coupled axions.</li></ul></div><figure><div class="mermaid">flowchart LR
+PQ["PQ symmetry"] --> A["axion field a(x)"]
+A --> V["QCD potential"]
+V --> Z["θbar_eff → 0"]
+A --> DM["cold dark matter candidate"]
+</div><figcaption>The axion is the spring-loaded dial made into a particle.</figcaption></figure><details class="check"><summary>✓ Check yourself — why dark matter?</summary><p>Misalignment oscillations of the axion field behave like cold dark matter for suitable parameters.</p></details>
+<h2 id="s4"><span class="num">4.</span>Detection and alternatives</h2><ul><li><strong>ADMX:</strong> haloscope search excluding QCD-axion couplings in part of the few-$\mu$eV range; no detection yet. <span class="tt">[settled — null result]</span></li><li><strong>Other searches:</strong> helioscopes (IAXO), dielectric/plasma haloscopes, NMR concepts such as CASPEr.</li><li><strong>Alternatives:</strong> Nelson–Barr spontaneous CP and other structural mechanisms. <span class="tt">[contested]</span></li><li><strong>Cosmology:</strong> relic abundance depends on pre/post-inflation PQ breaking, misalignment angle, and strings/domain walls. <span class="tt">[contested]</span></li></ul><details class="check"><summary>✓ Check yourself — would a nonzero EDM prove axions?</summary><p>No. It would prove new CP violation, but it could come from operators unrelated to the QCD axion.</p></details>
+<h2 id="worked">Worked numeric micro-example</h2><div class="box eqn"><span class="lbl">By hand — EDM to $\bar\theta$</span><p>$$d_n\approx2.4\times10^{-16}\bar\theta\ e\!\cdot\!\text{cm},\qquad |d_n|<1.8\times10^{-26}\ e\!\cdot\!\text{cm}.$$</p><p>$$|\bar\theta|<{1.8\times10^{-26}\over2.4\times10^{-16}}=0.75\times10^{-10}=7.5\times10^{-11}\sim10^{-10}.$$</p><p>For $f_a=10^{12}$ GeV, $$m_a\approx5.7\,\mu\text{eV}.$$</p></div><details class="check"><summary>✓ Check yourself — set $f_a=10^{11}$ GeV</summary><p>$$m_a\approx5.7\times10\,\mu\text{eV}=57\,\mu\text{eV}.$$</p></details>
+<h2 id="trace">End-to-end trace — from EDM null to axion search</h2><table><tr><th>Step</th><th>What happens</th><th>State/value</th></tr><tr><td>0 · allow</td><td>QCD permits a CP-violating topological term</td><td class="tt">$\theta G\tilde G$</td></tr><tr><td>1 · combine</td><td>Quark phases join the bare angle</td><td class="tt">$\bar\theta$</td></tr><tr><td>2 · measure</td><td>Neutron EDM is null</td><td class="tt">$|\bar\theta|\lesssim10^{-10}$</td></tr><tr><td>3 · solve</td><td>PQ promotes the angle to a field</td><td class="tt">$\bar\theta_{\rm eff}\to0$</td></tr><tr><td>4 · test</td><td>Search for axion conversion photons</td><td class="tt">haloscope scan</td></tr></table><div class="box intuition"><span class="lbl">What the trace reveals</span><p>The axion is compelling because it changes a fine-tuned constant into a dynamical relaxation process with an experimental particle target.</p></div>
+<h2 id="recap">Recap — rebuild it yourself</h2><div class="box check"><span class="lbl">Reconstruct the chain</span><ol><li>What is $\bar\theta$ made of? <a class="ref" href="#s1">(§1)</a></li><li>How does the neutron EDM bound become $10^{-10}$? <a class="ref" href="#worked">(worked)</a></li><li>Why does PQ predict a particle? <a class="ref" href="#s3">(§3)</a></li><li>Name one axion search and one non-axion alternative. <a class="ref" href="#s4">(§4)</a></li><li>Teach it back using the stuck-dial analogy.</li></ol></div>
+<h2 id="glossary">Glossary</h2><table><tr><th>Term</th><th>Plain meaning</th></tr><tr><td>Strong-CP problem</td><td>Why QCD does not visibly violate CP.</td></tr><tr><td>$\bar\theta$</td><td>Physical QCD CP-violating angle.</td></tr><tr><td>Neutron EDM</td><td>Permanent charge separation of neutron; CP probe.</td></tr><tr><td>PQ symmetry</td><td>New symmetry that dynamically relaxes $\bar\theta$.</td></tr><tr><td>Axion</td><td>Light pseudoscalar predicted by PQ.</td></tr><tr><td>$f_a$</td><td>PQ breaking scale controlling mass/coupling.</td></tr><tr><td>Haloscope</td><td>Magnetic cavity converting dark-matter axions to photons.</td></tr><tr><td>Misalignment</td><td>Early-universe axion oscillations behaving as cold dark matter.</td></tr></table>
+<h2 id="refs">References &amp; further study</h2><h4>Sources named in the note</h4><ol class="refs"><li>ADMX, <em>Search for Invisible Axion Dark Matter, $3.3$–$4.2\,\mu$eV</em>, <a class="ref" href="https://arxiv.org/abs/2110.06096" target="_blank">arXiv:2110.06096</a> <span class="tt">[verified]</span>.</li><li>Peccei–Quinn (1977), Weinberg/Wilczek (1978), KSVZ, DFSZ, and misalignment papers are pre-arXiv or established classics <span class="tt">[established]</span>.</li><li>Nelson–Barr alternatives are established classics; current EDM/PDG numbers should be rechecked before precision quoting.</li></ol><h4>Best next things to read</h4><ol class="refs"><li>Previous → <a class="ref" href="pp-hier.html">The Hierarchy Problem</a>; Next → <a class="ref" href="pp-nu.html">Neutrino Mass</a>.</li></ol><div class="navbtns"><a href="pp-hier.html">◀ The Hierarchy Problem</a><a class="r" href="pp-nu.html">Neutrino Mass ▶</a></div><div class="foot">Particle Physics — study notes · Note 36 · Built for learning (WHY→HOW · worked example · trace · check-yourself). Diagrams: Mermaid · Equations: MathJax · Print this page to export a PDF.</div>
+</article>
+</div>
+</body>
+</html>
